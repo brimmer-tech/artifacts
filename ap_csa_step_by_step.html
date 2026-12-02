@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AP CSA, Step by Step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a patient tutor explaining Java at a 5th-grade level. Short sentences, everyday analogies, zero scary jargon.
+   PALETTE: Primary Colors (Blue, Yellow, Red) — bright, friendly, high-contrast in both Light & Dark modes.
+   LAYOUT: 5 unit tiles (including the FRQ Dummy Guide), 4 modes (Learn, Practice, Cheat Sheet, Turn-in Report). */
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f9ff,#0d1322);
+--grid:light-dark(rgba(29,78,216,.07),rgba(96,165,250,.08));
+--card:light-dark(#ffffff,#151e34);
+--ink:light-dark(#111827,#eef2ff);
+--soft:light-dark(#475569,#a3b3cc);
+--line:light-dark(#cbd5e1,#2b3a59);
+
+/* Primary Blue */
+--blue:light-dark(#1d4ed8,#60a5fa);
+--blue2:light-dark(#dbeafe,#172a52);
+--blue3:light-dark(#93c5fd,#254485);
+
+/* Primary Yellow (with dark-ink contrast safety) */
+--yellow:light-dark(#eab308,#facc15);
+--yellow-ink:light-dark(#854d0e,#fde047);
+--yellow2:light-dark(#fef9c3,#332a0d);
+
+/* Primary Red */
+--red:light-dark(#dc2626,#f87171);
+--red2:light-dark(#fee2e2,#3d171c);
+
+/* Semantic Pass Green */
+--good:light-dark(#15803d,#4ade80);
+--good2:light-dark(#dcfce7,#103320);
+
+--codebg:light-dark(#f1f5f9,#0a101d)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:26px 26px;font:17px/1.6 Lexend,system-ui,sans-serif;overflow-x:clip}
+code,pre,.mono{font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace}
+code{background:var(--codebg);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:.9em}
+pre{background:var(--codebg);border:2px solid var(--line);border-radius:14px;padding:14px 16px;overflow-x:auto;font-size:15px;line-height:1.55;margin:10px 0}
+.wrap{max-width:1160px;margin:0 auto;padding:clamp(18px,3.2vw,40px) max(4vw,14px) 64px}
+
+/* Primary-color header stripe */
+.pbar{display:grid;grid-template-columns:1fr 1fr 1fr;height:7px;border-radius:99px;overflow:hidden;margin-bottom:16px}
+.pbar i:nth-child(1){background:var(--blue)}
+.pbar i:nth-child(2){background:var(--yellow)}
+.pbar i:nth-child(3){background:var(--red)}
+
+.toprow{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+h1{font-size:clamp(32px,5.2vw,48px);line-height:1.05;margin:0;text-wrap:balance;letter-spacing:-.02em}
+.lede{color:var(--soft);margin:8px 0 0;max-width:68ch}
+
+/* Unit tiles — flex top row prevents badge overlap at any width */
+.units{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:20px 0 14px}
+.unit{text-align:left;font:inherit;color:inherit;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 14px;cursor:pointer;display:flex;flex-direction:column;transition:border-color .15s,background .15s}
+.unit-top{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:2px}
+.unit small{color:var(--soft);font-size:13px;font-weight:600}
+.unit b{display:block;font-size:17px;line-height:1.2;margin:2px 0 4px}
+.unit .sub{display:block;font-size:13px;color:var(--soft);line-height:1.35}
+.unit .uprog{display:block;font-size:12px;font-weight:600;color:var(--blue);margin-top:auto;padding-top:8px}
+.unit[aria-selected=true]{border-color:var(--blue);background:var(--blue2);box-shadow:0 0 0 2px var(--blue3)}
+.unit.frq-tile{border-color:var(--red)}
+.unit.frq-tile[aria-selected=true]{background:var(--red2);border-color:var(--red);box-shadow:0 0 0 2px var(--red2)}
+.unit.frq-tile .uprog{color:var(--red)}
+.badge{font-size:11px;font-weight:700;background:var(--red);color:#fff;border-radius:99px;padding:2px 8px;white-space:nowrap}
+@media(max-width:980px){.units{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:640px){.units{grid-template-columns:repeat(2,minmax(0,1fr))}.unit .sub{display:none}}
+
+.modes{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.mode{font:600 16px Lexend,sans-serif;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:99px;padding:8px 18px;min-height:44px;cursor:pointer}
+.mode[aria-selected=true]{background:var(--blue);color:light-dark(#fff,#0b1120);border-color:var(--blue)}
+.mode[data-m="report"][aria-selected=true]{background:var(--yellow);color:#111827;border-color:var(--yellow)}
+
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:clamp(16px,3vw,32px);box-shadow:0 16px 36px -26px rgba(17,24,39,.4)}
+.lesson{animation:in .28s ease}@keyframes in{from{opacity:0;transform:translateY(6px)}}
+@media(prefers-reduced-motion:reduce){.lesson{animation:none}}
+
+.prog{display:flex;align-items:center;flex-wrap:wrap;margin:-8px 0 4px -10px;color:var(--soft);font-size:14px}
+.dot{width:40px;height:44px;border:0;background:none;padding:0;cursor:pointer;display:grid;place-items:center}
+.dot::before{content:'';width:16px;height:16px;border-radius:50%;border:2px solid var(--blue)}
+.dot.done::before{background:var(--blue)}
+.dot.on::before{background:var(--yellow);border-color:var(--yellow-ink);width:20px;height:20px}
+.prog span{margin-left:8px;font-weight:500}
+
+h2{font-size:clamp(26px,3.6vw,36px);line-height:1.12;margin:0 0 16px;text-wrap:balance}
+.lgrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:820px){.lgrid{grid-template-columns:minmax(0,1fr)}}
+.plain p{margin:0 0 12px}.big{padding-left:1.25em;margin:0 0 12px}.big li{margin:0 0 6px}
+.eqline{font-weight:600;font-size:18px;background:var(--blue2);border:1px solid var(--blue3);border-radius:12px;padding:8px 14px;display:inline-block;margin:0 0 10px;font-family:'JetBrains Mono',monospace}
+.like{background:var(--yellow2);border-radius:16px;padding:16px 18px;border:2px dashed var(--yellow)}
+.like>b:first-child{display:block;color:var(--yellow-ink);margin-bottom:4px}
+
+.wid-wrap{margin-top:24px;border-top:2px solid var(--line);padding-top:18px}
+.wt{font-size:21px;margin:0 0 8px}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:24px;flex-wrap:wrap}
+
+.btn{font:600 16px Lexend,sans-serif;background:var(--blue);color:light-dark(#fff,#0b1120);border:2px solid var(--blue);border-radius:12px;padding:8px 18px;min-height:44px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.warn{background:var(--yellow);color:#111827;border-color:var(--yellow)}
+.btn.danger{background:var(--red);color:#fff;border-color:var(--red)}
+.btn.sm{font-size:14px;padding:6px 12px;min-height:36px}
+.btn:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+
+.btns,.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;align-items:center}
+.chip{font:500 15px Lexend,sans-serif;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:99px;padding:8px 14px;min-height:44px;cursor:pointer}
+.chip.sel{border-color:var(--blue);background:var(--blue2);font-weight:600}
+.chip.passed{border-color:var(--good);background:var(--good2);color:var(--good);font-weight:600}
+
+.ctrl{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.ctrl label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:15px}
+output{font-weight:700;color:var(--blue)}
+input[type=number],input[type=text],select,textarea{font:16px Lexend,sans-serif;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:10px;padding:8px 10px;min-height:44px;width:100%}
+input[type=range]{accent-color:var(--blue);min-height:44px;width:100%;margin:0}
+
+.answer{font-size:clamp(20px,2.8vw,28px);font-weight:700;margin:12px 0 4px;line-height:1.25}.answer span{color:var(--red)}.answer.sm{font-size:19px}
+.say{background:var(--blue2);border-radius:12px;padding:12px 14px;margin:10px 0 0}
+.say.good{background:var(--good2);color:var(--good);font-weight:600}
+.say.bad{background:var(--red2);color:var(--red);font-weight:600}
+.say.warn{background:var(--yellow2);color:var(--ink);border:1px solid var(--yellow)}
+
+.read{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:12px 0 0}
+.r{background:var(--blue2);border-radius:12px;padding:10px 12px}.r small{display:block;color:var(--soft);font-size:13px;line-height:1.3}.r b{font-size:20px;white-space:nowrap}
+.r.y{background:var(--yellow2);border:1px solid var(--yellow)}.r.y b{color:var(--yellow-ink)}
+.r.g{background:var(--good2)}.r.g b{color:var(--good)}
+.r.b{background:var(--red2)}.r.b b{color:var(--red)}
+.note{color:var(--soft);font-size:15px;margin:8px 0 0}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}@media(max-width:680px){.two{grid-template-columns:minmax(0,1fr)}}
+
+/* Custom AP CSA widget visuals */
+.lockers{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.lkr{min-width:54px;text-align:center;border:2px solid var(--line);border-radius:12px;padding:6px 8px;background:var(--bg);transition:transform .15s}
+.lkr small{display:block;font-size:12px;color:var(--soft);font-family:'JetBrains Mono',monospace}
+.lkr b{display:block;font-size:22px;font-family:'JetBrains Mono',monospace;line-height:1.2}
+.lkr.hi{border-color:var(--yellow);background:var(--yellow2);transform:translateY(-3px)}
+.lkr.hi b{color:var(--yellow-ink)}
+
+.vbox{border:3px solid var(--blue);border-radius:16px;padding:14px 18px;background:var(--blue2);display:inline-flex;flex-direction:column;align-items:center;min-width:190px;margin:10px 0}
+.vbox.err{border-color:var(--red);background:var(--red2)}
+.vbox small{font-size:13px;font-weight:700;color:var(--soft);font-family:'JetBrains Mono',monospace}
+.vbox b{font-size:28px;font-family:'JetBrains Mono',monospace;margin-top:2px}
+
+.pizza{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}
+.plate{flex:1;min-width:120px;background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+.plate small{display:block;color:var(--soft);font-size:13px;margin-bottom:4px}
+.plate .sl{font-size:22px;letter-spacing:2px}
+.plate.left{border-color:var(--yellow);background:var(--yellow2)}
+
+.trace{width:100%;border-collapse:collapse;font-size:15px;margin-top:10px}
+.trace th,.trace td{border:1px solid var(--line);padding:7px 10px;text-align:center;font-family:'JetBrains Mono',monospace}
+.trace th{background:var(--blue2);font-family:Lexend,sans-serif;font-size:13px}
+.trace tr.now td{background:var(--yellow2);font-weight:700}
+
+.grid2d{display:inline-grid;gap:6px;margin:12px 0}
+.cell{width:66px;height:56px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace}
+.cell small{font-size:11px;color:var(--soft)}
+.cell b{font-size:18px}
+.cell.hi{border-color:var(--red);background:var(--red2)}
+.cell.hi b{color:var(--red)}
+
+/* FRQ Decoder & Builder */
+.tokbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--codebg);border:2px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}
+.tok{font:600 17px 'JetBrains Mono',monospace;background:var(--card);color:var(--ink);border:2px solid var(--blue3);border-radius:10px;padding:6px 12px;cursor:pointer}
+.tok.sel{background:var(--yellow);color:#111827;border-color:var(--yellow-ink)}
+.frq-slot{display:grid;grid-template-columns:135px minmax(0,1fr);gap:10px;align-items:center;margin:8px 0}
+@media(max-width:640px){.frq-slot{grid-template-columns:minmax(0,1fr)}}
+.frq-slot label{font-size:14px;font-weight:600;color:var(--soft)}
+.tests{display:grid;gap:8px;margin-top:12px}
+.tcase{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-family:'JetBrains Mono',monospace;font-size:14px}
+.tcase.pass{border-color:var(--good);background:var(--good2);color:var(--good)}
+.tcase.fail{border-color:var(--red);background:var(--red2);color:var(--red)}
+
+.steps{display:grid;gap:8px;margin-top:12px}.steps>div{background:var(--blue2);border-radius:12px;padding:10px 14px}.steps span{color:var(--red);font-weight:700}.steps p{margin:0}
+.trap{border:2px solid var(--red2);border-left:5px solid var(--red);border-radius:14px;padding:12px 14px;margin:10px 0;background:var(--bg)}
+.trap h4{margin:0 0 6px;font-size:17px;color:var(--red)}
+
+/* Practice, Cheat Sheet & Turn-in Report */
+.pgrid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start}@media(max-width:820px){.pgrid{grid-template-columns:minmax(0,1fr)}}
+.qn{color:var(--soft);font-size:14px;margin:0 0 4px}
+.qt{font-size:20px;line-height:1.45;margin:0 0 16px;font-weight:500}
+.choices{display:grid;gap:8px}.choice{text-align:left;font:16px Lexend,sans-serif;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px 14px;min-height:48px;cursor:pointer;display:flex;gap:10px;align-items:baseline}
+.choice .ck{font-size:13px;font-weight:700;color:var(--blue);min-width:18px}
+.choice.right{border-color:var(--good);background:var(--good2)}.choice.wrong{border-color:var(--red);background:var(--red2)}
+.ans{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.ans input{width:210px;font-size:19px;font-family:'JetBrains Mono',monospace}.ans .u{font-weight:600}
+.fb{margin:14px 0 0;padding:12px 14px;border-radius:12px;font-weight:600}.fb.good{background:var(--good2);color:var(--good)}.fb.bad{background:var(--red2);color:var(--red)}.fb.info{background:var(--yellow2);color:var(--yellow-ink)}
+.hint{background:var(--yellow2);border:1px solid var(--yellow);border-radius:12px;padding:12px 14px;margin-top:10px}
+.how{margin-top:10px;background:var(--blue2);border-radius:12px;padding:12px 14px}.how ol{margin:6px 0 0;padding-left:1.3em}.how li{margin-bottom:4px}
+.parts{display:grid;gap:10px;margin:12px 0;padding:12px 14px;background:var(--bg);border:2px dashed var(--blue);border-radius:14px}
+.part{display:grid;gap:6px}.part label{font-size:15px;font-weight:600}
+.part-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.part-row input{width:150px;min-height:38px;font-size:16px;font-family:'JetBrains Mono',monospace}
+.part .pfb{font-size:14px;font-weight:600}.part .pfb.good{color:var(--good)}.part .pfb.bad{color:var(--red)}
+.recipe h3{margin:0 0 8px;font-size:20px}.recipe ol{padding-left:1.2em;margin:0}.recipe li{margin-bottom:8px}
+.scrow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.score{margin:0;font-weight:600;font-size:15px}
+.kbd{font-size:13px;margin-top:12px}
+
+.printbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.printbar h2{margin:0;font-size:clamp(22px,3vw,28px)}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:14px}
+.fc h3{margin:0 0 6px;font-size:16px;color:var(--soft);font-weight:600}
+.fc .eq{font-size:19px;font-weight:700;margin:0 0 8px;color:var(--blue);line-height:1.35;font-family:'JetBrains Mono',monospace}
+.fc p{margin:0 0 6px}
+.vars{width:100%;border-collapse:collapse;font-size:15px;margin:8px 0 0}.vars td{padding:6px 4px;border-top:1px solid var(--line);vertical-align:top}.vars td:first-child{white-space:nowrap;padding-right:10px;font-family:'JetBrains Mono',monospace;font-size:14px}.vars td.u{color:var(--soft);text-align:right}
+.use{font-size:15px;margin:8px 0 0}
+
+.rep-table{width:100%;border-collapse:collapse;margin:14px 0;font-size:15px}
+.rep-table th,.rep-table td{border:1px solid var(--line);padding:9px 12px;text-align:left}
+.rep-table th{background:var(--blue2);font-weight:600}
+.rep-box{min-height:185px;font-family:'JetBrains Mono',monospace;font-size:14px;line-height:1.5;background:var(--codebg);resize:vertical}
+
+footer{margin-top:28px;color:var(--soft);font-size:14px}
+@media print{
+ :root{color-scheme:light;--bg:#fff;--card:#fff;--ink:#111;--soft:#444;--line:#ccc;--blue:#1d4ed8;--blue2:#eef3ff;--yellow:#eab308;--yellow2:#fefce8;--red:#dc2626;--red2:#fee2e2;--codebg:#f3f5f9}
+ body{background:#fff!important;font-size:13px}
+ .wrap{max-width:none;padding:0}
+ .pbar,.units,.modes,.thbtn,.lede,.printbar button,.no-print,footer{display:none!important}
+ .card{box-shadow:none;border:1px solid #bbb;border-radius:10px;padding:12px 14px;break-inside:avoid}
+ .cgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .fc .eq{font-size:15px}
+}
+</style></head><body>
+<div class="wrap">
+<header>
+<div class="pbar" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="toprow">
+<h1>AP CSA, Step by Step</h1>
+<button class="btn ghost sm thbtn" id="themeBtn" aria-label="Switch color theme"></button>
+</div>
+<p class="lede">Java explained like you're in 5th grade — no scary textbook words. Pick a unit, play with each mini lab, build 3 real FRQs in the <b>FRQ Dummy Guide</b>, and copy your <b>Turn-in Report</b> for Canvas when you're done.</p>
+<div class="units" id="units" role="tablist" aria-label="Units"></div>
+<div class="modes" id="modes" role="tablist" aria-label="What to do">
+<button class="mode" role="tab" data-m="learn">Learn it</button>
+<button class="mode" role="tab" data-m="practice">Practice it</button>
+<button class="mode" role="tab" data-m="cheat">Cheat sheet</button>
+<button class="mode" role="tab" data-m="report">Turn-in report</button>
+</div>
+</header>
+<main id="main"></main>
+<footer>Practice questions scramble every time you click Next. All code uses standard AP CSA Java.</footer>
+</div>
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let stops=[];const onStop=f=>stops.push(f);
+
+/* ---------- interactive mini labs ---------- */
+const W={
+boxlab(el){
+ const T=[
+  {k:'int',ex:'7',desc:'Whole numbers only (no dots!). Like counting apples.'},
+  {k:'double',ex:'3.5',desc:'Numbers with a decimal dot. Like money or height.'},
+  {k:'boolean',ex:'true',desc:'Only two choices: true or false. Like a light switch.'},
+  {k:'String',ex:'"pizza"',desc:'Text wrapped in double quotes "like this".'}];
+ let ti=0;
+ el.innerHTML=`<div class="chips">${T.map((t,i)=>`<button class="chip" data-i="${i}"><code>${t.k}</code></button>`).join('')}</div><div class="ctrl"><label>Box name<input id="bN" type="text" value="score"></label><label>What do you put inside?<input id="bV" type="text" value="7"></label></div><div class="chips">${['7','3.5','true','"hi"','-12','"7"'].map(v=>`<button class="chip" data-v="${esc(v)}">Try ${esc(v)}</button>`).join('')}</div><div id="bOut"></div><p class="say" id="bSay"></p>`;
+ const check=(t,raw)=>{const v=raw.trim();
+  if(!v)return{ok:0,msg:'Type something to put in the box!'};
+  if(t==='int'){if(/^-?\d+$/.test(v))return{ok:1,msg:`Nice! ${v} is a whole number, so it fits right inside an int box.`};
+   if(/^-?\d+\.\d+$/.test(v))return{ok:0,msg:`Nope! ${v} has a decimal dot. An int box ONLY holds whole numbers. Use double instead.`};
+   return{ok:0,msg:`Nope! ${v} is not a whole number, so Java refuses to put it in an int box.`}}
+  if(t==='double'){if(/^-?\d+(\.\d+)?$/.test(v))return{ok:1,msg:`Works! ${v} fits in a double box.`+(v.includes('.')?'':' (Java quietly turns it into '+v+'.0!)')};
+   return{ok:0,msg:`Nope! A double box only holds numbers (no quotes, no words).`}}
+  if(t==='boolean'){if(v==='true'||v==='false')return{ok:1,msg:`Perfect! A boolean box only accepts true or false (all lowercase, no quotes).`};
+   if(v==='"true"'||v==='"false"')return{ok:0,msg:`So close! Take off the quotes. Quotes make it a String, not a boolean.`};
+   return{ok:0,msg:`Nope! A boolean is a light switch — ONLY true or false.`}}
+  if(/^"[^"]*"$/.test(v))return{ok:1,msg:`Awesome! Anything wrapped in double quotes fits in a String box — even numbers like "7" become text.`};
+  return{ok:0,msg:`Missing quotes! Put double quotes around it, like "${v.replace(/"/g,'')}" so Java knows it's text.`}};
+ const up=()=>{const t=T[ti],nm=($('#bN',el).value.trim()||'myBox').replace(/[^a-zA-Z0-9_$]/g,'')||'myBox',v=$('#bV',el).value,r=check(t.k,v);
+  $$('.chip[data-i]',el).forEach((b,i)=>b.classList.toggle('sel',i===ti));
+  $('#bOut',el).innerHTML=`<pre>${t.k} ${esc(nm)} = ${esc(v||'?')};</pre><div class="vbox${r.ok?'':' err'}"><small>${t.k} · ${esc(nm)}</small><b>${r.ok?esc(v.trim()):'ERROR!'}</b></div>`;
+  $('#bSay',el).className='say '+(r.ok?'good':'bad');
+  $('#bSay',el).innerHTML=`${r.msg}<br><span style="font-weight:400;color:var(--ink)">Rule for <code>${t.k}</code>: ${t.desc}</span>`};
+ el.addEventListener('click',ev=>{const b=ev.target.closest('.chip');if(!b)return;if(b.dataset.i!==undefined){ti=+b.dataset.i;$('#bV',el).value=T[ti].ex}else if(b.dataset.v!==undefined){$('#bV',el).value=b.dataset.v}up()});
+ el.addEventListener('input',up);up()},
+
+intdiv(el){
+ el.innerHTML=`<div class="ctrl"><label><span>Pizza slices (a): <output id="dA"></output></span><input id="rA" type="range" min="1" max="15" value="7"></label><label><span>Friends (b): <output id="dB"></output></span><input id="rB" type="range" min="1" max="6" value="2"></label></div><div class="read"><div class="r y"><small>int / int (chops off decimal!)</small><b id="oI"></b></div><div class="r"><small>double / int (normal math)</small><b id="oD"></b></div><div class="r g"><small>a % b (leftover slices)</small><b id="oM"></b></div></div><div class="pizza" id="piz"></div><p class="say" id="dS"></p>`;
+ const up=()=>{const a=+$('#rA',el).value,b=+$('#rB',el).value,q=Math.floor(a/b),rem=a%b;
+  $('#dA',el).textContent=a;$('#dB',el).textContent=b;
+  $('#oI',el).textContent=`${a} / ${b} = ${q}`;
+  $('#oD',el).textContent=`${a}.0 / ${b} = ${(a/b).toFixed(2)}`;
+  $('#oM',el).textContent=`${a} % ${b} = ${rem}`;
+  let plates='';
+  for(let i=1;i<=b;i++)plates+=`<div class="plate"><small>Friend ${i}</small><div class="sl">${'🍕'.repeat(q)||'—'}</div><small>${q} whole slice${q===1?'':'s'}</small></div>`;
+  plates+=`<div class="plate left"><small>Leftover (%)</small><div class="sl">${'🍕'.repeat(rem)||'0'}</div><small>${rem} left over</small></div>`;
+  $('#piz',el).innerHTML=plates;
+  $('#dS',el).innerHTML=`Sharing <b>${a}</b> slices equally among <b>${b}</b> friends: each friend gets <b>${q}</b> whole slices (that's <code>${a} / ${b}</code> — Java throws away the leftover!). The <b>${rem}</b> leftover slice${rem===1?'':'s'} in the box is <code>${a} % ${b}</code>.`};
+ el.addEventListener('input',up);up()},
+
+strslice(el){
+ el.innerHTML=`<div class="ctrl"><label>Word (String s)<input id="stW" type="text" value="BANANA" maxlength="12"></label><label><span>Start index: <output id="stA"></output></span><input id="stR1" type="range" min="0" max="6" value="1"></label><label><span>Stop BEFORE index: <output id="stB"></output></span><input id="stR2" type="range" min="0" max="6" value="4"></label></div><div class="lockers" id="stL"></div><div class="answer" id="stO"></div><p class="say" id="stS"></p>`;
+ const up=()=>{let w=$('#stW',el).value;if(!w)w='A';const L=w.length;
+  const r1=$('#stR1',el),r2=$('#stR2',el);r1.max=L;r2.max=L;
+  let a=Math.min(+r1.value,L),b=Math.min(+r2.value,L);
+  if(a>b)b=a;
+  r1.value=a;r2.value=b;
+  $('#stA',el).textContent=a;$('#stB',el).textContent=b;
+  $('#stL',el).innerHTML=[...w].map((ch,i)=>`<div class="lkr${i>=a&&i<b?' hi':''}"><small>${i}</small><b>${esc(ch===' '?'␣':ch)}</b></div>`).join('');
+  const sub=w.substring(a,b);
+  $('#stO',el).innerHTML=`s.substring(${a}, ${b}) → <span>"${esc(sub)}"</span>`;
+  $('#stS',el).innerHTML=`<code>s.length()</code> is <b>${L}</b>, so the last locker is <b>${L-1}</b> (because Java starts counting at 0!). <code>substring(${a}, ${b})</code> grabs starting at locker <b>${a}</b> and stops <b>right before</b> locker <b>${b}</b>. That gives <b>${b-a}</b> letter${b-a===1?'':'s'}.`};
+ el.addEventListener('input',up);up()},
+
+gatekeeper(el){
+ el.innerHTML=`<div class="ctrl"><label><span>Your height: <output id="gH"></output></span><input id="rH" type="range" min="36" max="60" value="48"></label><label><span>Has ticket?</span><select id="gT"><option value="1">true (has ticket)</option><option value="0">false (no ticket)</option></select></label></div><div class="read"><div class="r" id="c1"><small>height &gt;= 48</small><b id="v1"></b></div><div class="r" id="c2"><small>hasTicket == true</small><b id="v2"></b></div><div class="r" id="cA"><small>AND (&amp;&amp;) — need BOTH</small><b id="vA"></b></div><div class="r" id="cO"><small>OR (||) — need AT LEAST ONE</small><b id="vO"></b></div></div><pre id="gCode"></pre><p class="say" id="gS"></p>`;
+ const up=()=>{const h=+$('#rH',el).value,tk=$('#gT',el).value==='1',tall=h>=48,both=tall&&tk,either=tall||tk;
+  $('#gH',el).textContent=h+' in';
+  const set=(id,val)=>{$(id,el).className='r '+(val?'g':'b');$(id.replace('#c','#v'),el).textContent=String(val)};
+  set('#c1',tall);set('#c2',tk);set('#cA',both);set('#cO',either);
+  $('#gCode',el).textContent=`if (height >= 48 && hasTicket)\n{\n    System.out.println("Ride the roller coaster!");\n}\nelse\n{\n    System.out.println("Try the kiddie rides!");\n}`;
+  $('#gS',el).innerHTML=both?'<b>Both</b> checks are <code>true</code>, so the <code>if</code> door opens: <b>Ride the roller coaster!</b>':'At least one check is <code>false</code>, so <code>&&</code> fails and Java jumps to the <code>else</code> door: <b>Try the kiddie rides!</b>'};
+ el.addEventListener('input',up);el.addEventListener('change',up);up()},
+
+looper(el){
+ let stepIdx=0;
+ el.innerHTML=`<div class="ctrl"><label>Start (int i = ?)<select id="lS"><option value="0">0</option><option value="1" selected>1</option><option value="2">2</option></select></label><label>Stop while (i &lt; ?)<select id="lE"><option value="4">4</option><option value="5" selected>5</option><option value="6">6</option></select></label><label>Jump by<select id="lJ"><option value="1" selected>1 (i++)</option><option value="2">2 (i += 2)</option></select></label></div><pre id="lCode"></pre><div class="btns"><button class="btn" id="lNext">Step 1 time →</button><button class="btn warn" id="lAll">Run all</button><button class="btn ghost" id="lRst">Reset</button></div><div id="lTab"></div><p class="say" id="lOut"></p>`;
+ const build=()=>{const s=+$('#lS',el).value,e=+$('#lE',el).value,j=+$('#lJ',el).value,rows=[];
+  for(let i=s,n=1;n<=12;i+=j,n++){const ok=i<e;rows.push({n,i,ok,out:ok?String(i):'STOP!'});if(!ok)break}
+  return{s,e,j,rows}};
+ const draw=()=>{const{s,e,j,rows}=build();
+  const inc=j===1?'i++':`i += ${j}`;
+  $('#lCode',el).textContent=`for (int i = ${s}; i < ${e}; ${inc})\n{\n    System.out.print(i + " ");\n}`;
+  const vis=rows.slice(0,stepIdx);
+  $('#lTab',el).innerHTML=vis.length?`<table class="trace"><thead><tr><th>Round</th><th>i</th><th>Check (i &lt; ${e})</th><th>Printed</th></tr></thead><tbody>${vis.map((r,idx)=>`<tr class="${idx===vis.length-1?'now':''}"><td>${r.n}</td><td>${r.i}</td><td>${r.ok?'true':'false'}</td><td>${r.out}</td></tr>`).join('')}</tbody></table>`:'<p class="note">Click <b>Step 1 time</b> to watch the loop run one round at a time.</p>';
+  const printed=vis.filter(r=>r.ok).map(r=>r.i).join(' ');
+  const done=stepIdx>=rows.length;
+  $('#lOut',el).innerHTML=done?`Loop finished! Output: <b><code>${printed||'(nothing)'}</code></b>. It stopped the instant <code>i &lt; ${e}</code> became <code>false</code>.`:`Printed so far: <b><code>${printed||'(nothing yet)'}</code></b>`;
+  $('#lNext',el).disabled=done};
+ $('#lNext',el).onclick=()=>{stepIdx++;draw()};
+ $('#lAll',el).onclick=()=>{stepIdx=99;draw()};
+ $('#lRst',el).onclick=()=>{stepIdx=0;draw()};
+ el.addEventListener('change',()=>{stepIdx=0;draw()});draw()},
+
+blueprint(el){
+ let name='Rex',energy=5,log='Created a brand-new Dog object from the Dog blueprint!';
+ el.innerHTML=`<div class="ctrl"><label>Dog's name<input id="dNm" type="text" value="Rex" maxlength="10"></label><label>Starting energy<input id="dEn" type="number" min="1" max="10" value="5"></label><div class="btns" style="margin:0;align-items:flex-end"><button class="btn" id="dNew">new Dog(...)</button></div></div><div class="two"><div><pre id="dCode"></pre></div><div><div class="read"><div class="r"><small>Field: name</small><b id="dF1"></b></div><div class="r y"><small>Field: energy</small><b id="dF2"></b></div></div><div class="btns"><button class="btn sm" id="mBark">dog.bark() (void)</button><button class="btn sm warn" id="mEat">dog.eat() (void)</button><button class="btn sm ghost" id="mGet">dog.getEnergy() (returns int)</button></div></div></div><p class="say" id="dLog"></p>`;
+ const draw=()=>{$('#dF1',el).textContent=`"${name}"`;$('#dF2',el).textContent=energy;
+  $('#dCode',el).textContent=`// Make the object:\nDog pet = new Dog("${name}", ${energy});\n\n// Inside this pet right now:\n// name = "${name}", energy = ${energy}`;
+  $('#dLog',el).innerHTML=log};
+ $('#dNew',el).onclick=()=>{name=($('#dNm',el).value.trim()||'Rex').replace(/"/g,'');energy=Math.max(0,Math.min(20,parseInt($('#dEn',el).value,10)||5));log=`Ran the constructor <code>new Dog("${esc(name)}", ${energy})</code>! A fresh Dog object now lives in memory.`;draw()};
+ $('#mBark',el).onclick=()=>{if(energy>0){energy--;log=`Called <code>pet.bark()</code> → prints <b>"Woof!"</b> and drops energy by 1. It's <code>void</code>, so it does an action and hands nothing back.`}else{log=`<code>pet.bark()</code> → too tired! Click <b>eat()</b> to add energy.`}draw()};
+ $('#mEat',el).onclick=()=>{energy+=2;log=`Called <code>pet.eat()</code> → energy went up by 2! Again, <code>void</code> just changes the object.`;draw()};
+ $('#mGet',el).onclick=()=>{log=`Called <code>pet.getEnergy()</code> → <b>returns <code>${energy}</code></b>! A return method hands a value back to you without changing the dog.`;draw()};
+ draw()},
+
+listlab(el){
+ let items=['🍎','🌮','🍪'],msg='Click a button to see the exact Java line for an ArrayList!';
+ const pool=['🍕','🍩','🍇','🥨','🍓','🧁'];
+ el.innerHTML=`<div class="lockers" id="alL"></div><div class="btns"><button class="btn sm" id="alAdd">list.add(item)</button><button class="btn sm warn" id="alSet">list.set(0, "⭐")</button><button class="btn sm danger" id="alRem">list.remove(0)</button><button class="btn sm ghost" id="alGet">list.get(last)</button></div><pre id="alCode"></pre><p class="say" id="alMsg"></p>`;
+ let code='ArrayList<String> snacks = new ArrayList<String>();';
+ const draw=()=>{$('#alL',el).innerHTML=items.length?items.map((x,i)=>`<div class="lkr"><small>index ${i}</small><b>${x}</b></div>`).join(''):'<p class="note">(Empty list — size is 0!)</p>';
+  $('#alCode',el).textContent=code+`\n// snacks.size() is now ${items.length}`;
+  $('#alMsg',el).innerHTML=msg};
+ $('#alAdd',el).onclick=()=>{if(items.length>=8){msg='List is full for this demo — try removing one!';draw();return}const it=pick(pool);items.push(it);code=`snacks.add("${it}");`;msg=`Added ${it} to the end! An <code>ArrayList</code> stretches automatically like a backpack.`;draw()};
+ $('#alSet',el).onclick=()=>{if(!items.length){msg='Nothing at index 0 to replace! Add an item first.';draw();return}items[0]='⭐';code='snacks.set(0, "⭐");';msg=`Replaced index 0 with ⭐. Notice <code>size()</code> stayed ${items.length}.`;draw()};
+ $('#alRem',el).onclick=()=>{if(!items.length){msg='IndexOutOfBounds! You can\'t remove from an empty list.';draw();return}const gone=items.shift();code='snacks.remove(0);';msg=`Removed ${gone} from index 0 — and every item to its right <b>slid left by 1</b>!`;draw()};
+ $('#alGet',el).onclick=()=>{if(!items.length){msg='IndexOutOfBounds! Empty list has no last item.';draw();return}const last=items.length-1;code=`String s = snacks.get(${last}); // returns "${items[last]}"`;msg=`Grabbed the last item at index <code>size() - 1</code> (index ${last}): ${items[last]}. Never use <code>get(size())</code> — that crashes!`;draw()};
+ draw()},
+
+gridlab(el){
+ const G2=[[10,20,30,40],[50,60,70,80],[90,12,34,56]];
+ let sr=0,sc=0,timer=null;
+ const stopT=()=>{if(timer){clearInterval(timer);timer=null}};
+ onStop(stopT);
+ el.innerHTML=`<p class="note">Click any box to see its <code>[row][col]</code> address, or click <b>Watch Row-by-Row Loop</b>.</p><div class="grid2d" id="g2" style="grid-template-columns:repeat(4,66px)"></div><div class="btns"><button class="btn sm" id="gRun">Watch Row-by-Row Loop</button></div><pre id="g2C"></pre><p class="say" id="g2S"></p>`;
+ const draw=()=>{$('#g2',el).innerHTML=G2.map((row,r)=>row.map((val,c)=>`<button class="cell${r===sr&&c===sc?' hi':''}" data-r="${r}" data-c="${c}"><small>[${r}][${c}]</small><b>${val}</b></button>`).join('')).join('');
+  $('#g2C',el).textContent=`int val = grid[${sr}][${sc}]; // val is ${G2[sr][sc]}\n// grid.length = 3 (rows), grid[0].length = 4 (columns)`;
+  $('#g2S',el).innerHTML=`Row <b>${sr}</b> (down), Column <b>${sc}</b> (across) holds <b>${G2[sr][sc]}</b>. Memory trick: <b>R</b>ow then <b>C</b>olumn — like <b>R</b>emote <b>C</b>ontrol!`};
+ $('#g2',el).onclick=e=>{const b=e.target.closest('.cell');if(!b)return;stopT();sr=+b.dataset.r;sc=+b.dataset.c;draw()};
+ $('#gRun',el).onclick=()=>{stopT();let idx=0;sr=0;sc=0;draw();if(RM)return;
+  timer=setInterval(()=>{idx++;if(idx>=12){stopT();return}sr=Math.floor(idx/4);sc=idx%4;draw()},320)};
+ draw()},
+
+/* --- SPECIAL FRQ DUMMY WIDGETS --- */
+frqdecode(el){
+ const parts=[
+  {tok:'public',title:'Who can use it?',why:'<b>public</b> means any other class (including the AP test grader!) can call this method. You almost never have to write this line yourself — the AP exam gives it to you!'},
+  {tok:'int',title:'What does it hand back? (Return type)',why:'<b>int</b> is a promise! It means your method MUST end with <code>return</code> followed by a whole number. If it says <code>void</code>, do NOT return a value.'},
+  {tok:'countBig',title:'The method\'s name',why:'Just the nickname of the method. Read the name — it usually hints at what your job is! Here, we are <b>counting big numbers</b>.'},
+  {tok:'(int[] nums,',title:'Ingredient #1 (Parameter)',why:'The grader hands you an array of whole numbers called <code>nums</code>. Use the variable name <code>nums</code> inside your code — do NOT recreate it!'},
+  {tok:'int limit)',title:'Ingredient #2 (Parameter)',why:'The grader also hands you a whole number called <code>limit</code>. Your job is to compare each number in <code>nums</code> against <code>limit</code>.'}];
+ let k=1;
+ el.innerHTML=`<p class="note">Click each piece of this real AP-style method header to translate it into plain English:</p><div class="tokbar">${parts.map((p,i)=>`<button class="tok" data-i="${i}">${esc(p.tok)}</button>`).join('')}</div><div class="say" id="fdS"></div>`;
+ const up=()=>{$$('.tok',el).forEach((b,i)=>b.classList.toggle('sel',i===k));
+  $('#fdS',el).innerHTML=`<b>${parts[k].title}</b><br>${parts[k].why}`};
+ el.addEventListener('click',e=>{const b=e.target.closest('.tok');if(b){k=+b.dataset.i;up()}});up()},
+
+frqrecipe(el){
+ const R=[
+  {n:'Pattern 1: Count things',
+   hdr:'public int countBig(int[] nums, int limit)',
+   s1:'int count = 0;',
+   s2:'for (int x : nums)',
+   s3:'if (x > limit) { count++; }',
+   s4:'return count;',
+   why:'Counting is the #1 most common AP CSA FRQ task! Start a counter at 0, check each item, add 1 when it matches, and return the counter.'},
+  {n:'Pattern 2: Add them up (Sum)',
+   hdr:'public int totalScore(int[] scores)',
+   s1:'int sum = 0;',
+   s2:'for (int s : scores)',
+   s3:'sum += s;',
+   s4:'return sum;',
+   why:'Summing is just like counting, except instead of adding 1, you add the item itself (<code>sum += s</code>).'},
+  {n:'Pattern 3: Find the biggest (Max)',
+   hdr:'public int findMax(int[] nums)',
+   s1:'int best = nums[0];',
+   s2:'for (int x : nums)',
+   s3:'if (x > best) { best = x; }',
+   s4:'return best;',
+   why:'Start <code>best</code> at the FIRST item <code>nums[0]</code> (never 0, in case all numbers are negative!). Whenever you see a bigger number, crown it the new <code>best</code>.'}];
+ let k=0;
+ el.innerHTML=`<div class="chips">${R.map((r,i)=>`<button class="chip" data-i="${i}">${r.n}</button>`).join('')}</div><div class="steps" id="frS"></div><pre id="frC"></pre><p class="say" id="frW"></p>`;
+ const up=()=>{const r=R[k];$$('.chip',el).forEach((b,i)=>b.classList.toggle('sel',i===k));
+  $('#frS',el).innerHTML=`<div><b>Step 1 — Make an answer box:</b> <span><code>${esc(r.s1)}</code></span></div><div><b>Step 2 — Loop through every item:</b> <span><code>${esc(r.s2)}</code></span></div><div><b>Step 3 — Do the work inside the loop:</b> <span><code>${esc(r.s3)}</code></span></div><div><b>Step 4 — Hand back the answer box:</b> <span><code>${esc(r.s4)}</code></span></div>`;
+  $('#frC',el).textContent=`${r.hdr}\n{\n    ${r.s1}\n    ${r.s2}\n    {\n        ${r.s3}\n    }\n    ${r.s4}\n}`;
+  $('#frW',el).innerHTML=r.why};
+ el.addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){k=+b.dataset.i;up()}});up()},
+
+frqbuild(el){
+ const CH=[
+  {title:'1. Array Count',
+   prompt:'Complete <code>countBig(int[] nums, int limit)</code> so it <b>returns</b> how many numbers in <code>nums</code> are <b>strictly greater than</b> <code>limit</code>.',
+   hdr:'public int countBig(int[] nums, int limit)',
+   slots:[
+    {lbl:'1. Answer box',opts:[['int count = 0;','int count = 0; (start at 0)'],['int count = 1;','int count = 1; (start at 1)'],['String count = "";','String count = ""; (text)']],ok:0,
+     err:{1:'Step 1: Starting count at 1 adds a phantom item! Start at 0.',2:'Step 1: Method returns an int, not a String.'}},
+    {lbl:'2. Loop',opts:[['for (int i = 0; i <= nums.length; i++)','for (int i = 0; i <= nums.length; i++)'],['for (int i = 0; i < nums.length; i++)','for (int i = 0; i < nums.length; i++)'],['for (int i = 1; i < nums.length; i++)','for (int i = 1; i < nums.length; i++)']],ok:1,
+     err:{0:'Step 2: Crash! i <= nums.length goes 1 past the last locker. Use <.',2:'Step 2: Starting at i = 1 skips the first item nums[0]!'}},
+    {lbl:'3. If rule',opts:[['if (nums[i] > limit)','if (nums[i] > limit)'],['if (nums[i] = limit)','if (nums[i] = limit)'],['if (i > limit)','if (i > limit)']],ok:0,
+     err:{1:'Step 3: Single = means "put inside", not compare! Use >.',2:'Step 3: i is the locker number, NOT the value inside! Use nums[i] > limit.'}},
+    {lbl:'4. Update',opts:[['count += nums[i];','count += nums[i]; (sum)'],['count++;','count++; (add 1)'],['return count;','return count; (quit early!)']],ok:1,
+     err:{0:'Step 4: count += nums[i] adds the values instead of counting how many (count++).',2:'Step 4: Returning inside the loop quits after the first match!'}},
+    {lbl:'5. Finish',opts:[['System.out.println(count);','System.out.println(count);'],['return limit;','return limit;'],['return count;','return count;']],ok:2,
+     err:{0:'Step 5: Printing does NOT return a value! AP FRQs want return count;',1:'Step 5: Returning limit gives back the input instead of your count.'}}],
+   fmt:c=>`${c.hdr}\n{\n    ${c.v[0]}\n    ${c.v[1]}\n    {\n        ${c.v[2]}\n        {\n            ${c.v[3]}\n        }\n    }\n    ${c.v[4]}\n}`,
+   cases:[{a:'countBig([2, 9, 5, 12], 6)',exp:'returned 2'},{a:'countBig([1, 2, 3], 10)',exp:'returned 0'},{a:'countBig([8, 8, 9], 7)',exp:'returned 3'}]},
+
+  {title:'2. ArrayList Remove',
+   prompt:'Complete <code>removeShort(ArrayList&lt;String&gt; words, int minLen)</code> so it <b>removes</b> every word shorter than <code>minLen</code> without skipping adjacent words.',
+   hdr:'public void removeShort(ArrayList<String> words, int minLen)',
+   slots:[
+    {lbl:'1. Safe loop',opts:[['for (int i = 0; i < words.size(); i++)','Forward loop: i = 0; i < words.size(); i++'],['for (int i = words.size() - 1; i >= 0; i--)','Backwards loop: i = words.size() - 1; i >= 0; i--'],['for (String w : words)','For-each loop: for (String w : words)']],ok:1,
+     err:{0:'Step 1: Forward loop without i-- skips the next word whenever you remove one!',2:'Step 1: Crash! Never call remove() inside a for-each loop (ConcurrentModificationException).'}},
+    {lbl:'2. Check length',opts:[['if (words.get(i).length() < minLen)','if (words.get(i).length() < minLen)'],['if (words[i].length < minLen)','if (words[i].length < minLen)'],['if (words.size() < minLen)','if (words.size() < minLen)']],ok:0,
+     err:{1:'Step 2: ArrayLists use .get(i), not [i], and Strings use .length() with parentheses!',2:'Step 2: words.size() is how many words are in the list, not the length of one word.'}},
+    {lbl:'3. Remove it',opts:[['words.set(i, "");','words.set(i, ""); (blanks it out)'],['words.remove(i);','words.remove(i); (deletes spot i)'],['words.delete(i);','words.delete(i); (not real Java)']],ok:1,
+     err:{0:'Step 3: set(i, "") leaves an empty String behind instead of removing it!',2:'Step 3: ArrayList uses .remove(i), not .delete(i).'}},
+    {lbl:'4. End of method',opts:[['// nothing to return (void!)','// nothing to return (void method!)'],['return words;','return words;'],['return words.size();','return words.size();']],ok:0,
+     err:{1:'Step 4: Look at the header — it says void! Never return a value from a void method.',2:'Step 4: This method is void, so do not return an int.'}}],
+   fmt:c=>`${c.hdr}\n{\n    ${c.v[0]}\n    {\n        ${c.v[1]}\n        {\n            ${c.v[2]}\n        }\n    }\n    ${c.v[3]}\n}`,
+   cases:[{a:'["hi","yo","pizza"], minLen=3',exp:'left ["pizza"] (no skip!)'},{a:'["a","b","c"], minLen=2',exp:'left []'},{a:'["cat","dog"], minLen=3',exp:'left ["cat","dog"]'}]},
+
+  {title:'3. 2D Grid Row Sum',
+   prompt:'Complete <code>sumRow(int[][] grid, int row)</code> so it <b>returns</b> the sum of every number in row <code>row</code>.',
+   hdr:'public int sumRow(int[][] grid, int row)',
+   slots:[
+    {lbl:'1. Answer box',opts:[['int sum = 0;','int sum = 0; (start at 0)'],['int sum = grid[0][0];','int sum = grid[0][0]; (first cell)']],ok:0,
+     err:{1:'Step 1: Starting at grid[0][0] adds the wrong row (or double-counts column 0)! Start sum at 0.'}},
+    {lbl:'2. Column loop',opts:[['for (int c = 0; c < grid.length; c++)','for (int c = 0; c < grid.length; c++) (rows!)'],['for (int c = 0; c < grid[row].length; c++)','for (int c = 0; c < grid[row].length; c++) (cols!)'],['for (int c = 0; c <= grid[row].length; c++)','for (int c = 0; c <= grid[row].length; c++)']],ok:1,
+     err:{0:'Step 2: grid.length is the number of ROWS, not columns! Use grid[row].length.',2:'Step 2: Off-by-one crash! Use < instead of <=.'}},
+    {lbl:'3. Add cell',opts:[['sum += grid[c][row];','sum += grid[c][row]; (swapped!)'],['sum += grid[row][c];','sum += grid[row][c]; (Row then Col!)'],['sum++;','sum++; (counts instead of sums)']],ok:1,
+     err:{0:'Step 3: Remote Control = Row first, Column second! Use grid[row][c].',2:'Step 3: sum++ only adds 1 instead of adding the number inside the cell!'}},
+    {lbl:'4. Finish',opts:[['return sum;','return sum;'],['System.out.println(sum);','System.out.println(sum);']],ok:0,
+     err:{1:'Step 4: The header says public int, so you MUST return sum; (not print!).'}}],
+   fmt:c=>`${c.hdr}\n{\n    ${c.v[0]}\n    ${c.v[1]}\n    {\n        ${c.v[2]}\n    }\n    ${c.v[3]}\n}`,
+   cases:[{a:'row 0 of [[2,4,6],[1,3,5]]',exp:'returned 12'},{a:'row 1 of [[2,4,6],[1,3,5]]',exp:'returned 9'},{a:'row 0 of [[5,5,5,5]]',exp:'returned 20'}]}
+ ];
+ let ci=0;
+ el.innerHTML=`<div class="chips" id="fbTabs"></div><div id="fbBody"></div>`;
+ const drawTabs=()=>{$('#fbTabs',el).innerHTML=CH.map((c,i)=>`<button class="chip${i===ci?' sel':''}${S.frqDone[i]?' passed':''}" data-c="${i}">${S.frqDone[i]?'✓ ':''}${c.title}</button>`).join('')};
+ const drawBody=()=>{const c=CH[ci];
+  $('#fbBody',el).innerHTML=`<p class="say warn"><b>Mini FRQ ${ci+1} of 3:</b> ${c.prompt}</p><div id="fbSlots">${c.slots.map((s,i)=>`<div class="frq-slot"><label for="fs${i}">${s.lbl}</label><select id="fs${i}">${s.opts.map((o,j)=>`<option value="${j}">${esc(o[1])}</option>`).join('')}</select></div>`).join('')}</div><pre id="fbPrev"></pre><div class="btns"><button class="btn" id="fbRun">Run AP Test Cases ▶</button></div><div class="tests" id="fbRes"></div>`;
+  const get=()=>c.slots.map((_,i)=>+$('#fs'+i,el).value);
+  const show=()=>{const g=get(),v=g.map((idx,i)=>c.slots[i].opts[idx][0]);$('#fbPrev',el).textContent=c.fmt({hdr:c.hdr,v})};
+  const runTests=()=>{const g=get(),errs=[];
+   g.forEach((val,i)=>{if(val!==c.slots[i].ok)errs.push(c.slots[i].err[val]||'Check step '+(i+1))});
+   const ok=!errs.length;
+   if(ok&&!S.frqDone[ci]){S.frqDone[ci]=true;save();updateTiles();drawTabs()}
+   $('#fbRes',el).innerHTML=c.cases.map(tc=>`<div class="tcase ${ok?'pass':'fail'}"><span>${esc(tc.a)}</span><b>${ok?`✓ Passed (${tc.exp})`:'✗ Failed'}</b></div>`).join('')+`<p class="say ${ok?'good':'bad'}">${ok?`🎉 9/9 FRQ points on "${c.title}"! (${S.frqDone.filter(Boolean).length}/3 FRQ builds completed.)`:errs.join('<br>')}</p>`};
+  $('#fbSlots',el).addEventListener('change',show);
+  $('#fbRun',el).onclick=runTests;
+  show()};
+ $('#fbTabs',el).onclick=e=>{const b=e.target.closest('[data-c]');if(b){ci=+b.dataset.c;drawTabs();drawBody()}};
+ drawTabs();drawBody()}
+};
+
+/* ---------- units: lessons, cheat sheets, practice ---------- */
+const mc=(q,right,wrong,h,st)=>{const c=[right,...wrong].map((t,i)=>({t,i})).sort(()=>Math.random()-.5);return{q,type:'mc',c:c.map(x=>x.t),ans:c.findIndex(x=>x.i===0),h,st}};
+const nq=(q,ans,u,h,st,extra={})=>({q,type:'num',ans,u,h,st,...extra});
+const close=(a,b)=>Math.abs(a-b)<=Math.max(Math.abs(b)*.001,.001);
+
+const UN=[
+{name:'Variables & Math',sub:'Boxes, int vs double, %, Strings',
+steps:[
+ {t:'Variables are labeled boxes',w:'boxlab',wt:'Pack a Java box',p:`<p>A <b>variable</b> is just a storage box with a name tag on the front.</p><p>In Java, every box has a <b>type</b> stamped on it. You can only put the matching kind of stuff inside:</p><ul class="big"><li><code>int</code> — whole numbers (like <code>5</code> or <code>-12</code>)</li><li><code>double</code> — decimal numbers (like <code>3.14</code> or <code>2.0</code>)</li><li><code>boolean</code> — only <code>true</code> or <code>false</code></li><li><code>String</code> — text inside quotes (like <code>"hello"</code>)</li></ul><p class="eqline">int lives = 3;</p><p>Read <code>=</code> as <b>"gets"</b> or <b>"put inside"</b> — never "equals"!</p>`,l:`Think of labeled lunchboxes. If the label says <code>int</code>, Java won't let you stuff a decimal or a word inside it.`},
+ {t:'Java math & leftover slices (%)',w:'intdiv',wt:'Share pizza slices',p:`<p>Java has one sneaky math rule that trips up almost everyone:</p><p class="eqline">int / int = int (chops off the decimal!)</p><p>So <code>7 / 2</code> is <b><code>3</code></b>, NOT <code>3.5</code>. Java does <b>not</b> round — it just chops off everything after the dot.</p><p>Want the normal decimal answer? Make at least one number a <code>double</code>, like <code>7.0 / 2</code> → <b><code>3.5</code></b>.</p><p>And the percent sign <code>%</code> (called <b>mod</b>) means <b>"what's left over after dividing?"</b> So <code>7 % 2</code> is <b><code>1</code></b>.</p>`,l:`If 2 kids share 7 pizza slices, each kid gets 3 whole slices (<code>7 / 2</code>), and 1 slice is left in the box (<code>7 % 2</code>).`},
+ {t:'Strings are rows of lockers',w:'strslice',wt:'Slice a String',p:`<p>A <code>String</code> is a word or sentence made of letters sitting in numbered lockers.</p><p><b>Rule #1:</b> Java ALWAYS starts counting lockers at <b><code>0</code></b> (not 1!).</p><ul class="big"><li><code>s.length()</code> — how many letters total</li><li><code>s.substring(a, b)</code> — grab from locker <code>a</code> up to (but NOT including) locker <code>b</code></li><li><code>s.substring(a)</code> — grab from locker <code>a</code> all the way to the end</li><li><code>s.indexOf("x")</code> — which locker holds <code>"x"</code>? (Returns <code>-1</code> if not found!)</li></ul>`,l:`For <code>"CAT"</code>, <b>C</b> is in locker 0, <b>A</b> is in locker 1, and <b>T</b> is in locker 2. Length is 3, so the last locker is always <code>length() - 1</code>.`}],
+cheat:[
+ {n:'4 Main Data Types',f:'int · double · boolean · String',v:[['int','whole numbers','5, -3, 0'],['double','decimals','3.14, 2.0'],['boolean','true or false','true'],['String','text in quotes','"hi"']]},
+ {n:'Sneaky Java Math',f:'7 / 2 → 3<br>7 % 2 → 1',w:'int / int chops off the decimal (no rounding!). % gives the remainder.',v:[['a / b','whole times b fits','7 / 2 = 3'],['a % b','leftover remainder','7 % 2 = 1'],['(double)a/b','keeps decimal','3.5']],e:'Even check: n % 2 == 0.'},
+ {n:'String Methods',f:'Starts at index 0!',v:[['s.length()','number of chars','"CAT" → 3'],['s.substring(a,b)','a up to b-1','"CAT".substring(0,2) → "CA"'],['s.substring(a)','a to the end','"CAT".substring(1) → "AT"'],['s.indexOf(t)','first spot or -1','"CAT".indexOf("T") → 2'],['s.equals(t)','compare Strings','never use ==']]}],
+qs:[
+ ()=>{const[a,b]=pick([[7,2],[9,2],[11,3],[14,4],[5,2],[17,5]]);return nq(`In Java, what is the value of <code>${a} / ${b}</code>?`,Math.floor(a/b),'','Both numbers are ints, so Java chops off the decimal (no rounding!).',[`Both ${a} and ${b} are whole numbers (ints)`,`Normal math: ${a} ÷ ${b} = ${(a/b).toFixed(2)}`,`Chop off the decimal part → ${Math.floor(a/b)}`],{diag:x=>Math.abs(x-a/b)<.05?'Remember! int / int chops off the decimal — it does NOT keep .'+(String((a/b).toFixed(2)).split('.')[1])+'.':x===Math.ceil(a/b)?'Java chops off the decimal — it never rounds up!':null})},
+ ()=>{const[a,b]=pick([[7,2],[10,3],[14,5],[19,4],[11,4],[8,3]]);return nq(`In Java, what is <code>${a} % ${b}</code>? (the remainder)`,a%b,'','How many slices are left over after sharing '+a+' slices equally among '+b+' friends?',[`${b} goes into ${a} evenly ${Math.floor(a/b)} times (${Math.floor(a/b)*b})`,`Leftover: ${a} − ${Math.floor(a/b)*b} = ${a%b}`,`Answer: ${a%b}`],{diag:x=>x===Math.floor(a/b)?'That\'s a / b (how many each friend gets)! % asks for the LEFTOVER.':null})},
+ ()=>{const w=pick(['ROBOT','PIZZA','PLANET','CODING']),a=pick([1,2]),b=a+pick([2,3]);const ans=w.substring(a,b);return mc(`If <code>String s = "${w}";</code>, what does <code>s.substring(${a}, ${b})</code> return?`,`"${ans}"`,[`"${w.substring(a,b+1)}"`,`"${w.substring(a-1,b-1)}"`,`"${w.substring(a-1,b)}"`],'Start counting lockers at 0! Grab from '+a+' and STOP right before '+b+'.',[`Lockers: ${[...w].map((c,i)=>i+'='+c).join(', ')}`,`Start at ${a}, stop before ${b} (so grab lockers ${Array.from({length:b-a},(_,k)=>a+k).join(', ')})`,`Answer: "${ans}"`])},
+ ()=>mc('Which variable declaration will make Java yell (compile error)?','<code>int price = 4.99;</code>',['<code>double price = 4.99;</code>','<code>double age = 12;</code>','<code>String zip = "02186";</code>'],'Check if the value matches the box label!',['4.99 has a decimal dot, so it CANNOT fit inside an int box.','(Putting 12 into a double is fine — Java turns it into 12.0.)']),
+ ()=>mc('How should you check if two Strings <code>a</code> and <code>b</code> have the same text?','<code>a.equals(b)</code>',['<code>a == b</code>','<code>a = b</code>','<code>a.same(b)</code>'],'Never use == for Strings in Java!',['Always use a.equals(b) to compare String text.','== only checks if they are the exact same object in memory.']),
+ ()=>{const w=pick(['APPLE','MONKEY','SOCCER']);return nq(`If <code>String w = "${w}";</code>, what is the index of the <b>last</b> letter?`,w.length-1,'','Java starts counting at 0, so the last locker is length() - 1.',[`"${w}" has ${w.length} letters`,`Lockers are numbered 0 to ${w.length-1}`,`Last index = ${w.length-1}`],{diag:x=>x===w.length?'Watch out for the off-by-one trap! Since we start at 0, subtract 1 from the length.':null})}]},
+
+{name:'Decisions & Loops',sub:'if / else, && / ||, while & for loops',
+steps:[
+ {t:'If / Else is a fork in the road',w:'gatekeeper',wt:'Test the roller-coaster bouncer',p:`<p>An <code>if</code> statement asks a yes-or-no (<code>boolean</code>) question. If it's <code>true</code>, Java runs the code inside. If not, Java skips to <code>else</code>.</p><ul class="big"><li><code>==</code> asks "are these equal?" (<b>Two</b> equals signs!)</li><li><code>!=</code> asks "are these NOT equal?"</li><li><code>&&</code> means <b>AND</b> — BOTH sides must be true</li><li><code>||</code> means <b>OR</b> — AT LEAST ONE side must be true</li><li><code>!</code> means <b>NOT</b> — flips true to false and false to true</li></ul>`,l:`<code>&&</code> is a strict parent: "Clean your room AND finish homework." <code>||</code> is a chill parent: "Clean your room OR wash dishes."`},
+ {t:'Loops repeat without copy-pasting',w:'looper',wt:'Watch a for-loop tick',p:`<p>Instead of writing the same line 100 times, a <b>loop</b> repeats it for you.</p><p class="eqline">for (int i = 0; i &lt; 5; i++)</p><p>Every <code>for</code> loop has <b>3 parts</b> inside the parentheses:</p><ol class="big"><li><b>Start:</b> <code>int i = 0</code> (make a counter box)</li><li><b>Keep going while:</b> <code>i &lt; 5</code> (check BEFORE every round)</li><li><b>Jump:</b> <code>i++</code> (add 1 to <code>i</code> after every round)</li></ol><p>A <code>while (condition)</code> loop is the same idea, just without the start and jump built into the top line.</p>`,l:`Think of jumping rope: start at 0, keep jumping while jumps &lt; 5, count +1 after each jump. You jump on 0, 1, 2, 3, 4 — that's 5 jumps total!`}],
+cheat:[
+ {n:'Compare & Combine',f:'== · != · && · || · !',v:[['a == b','equal? (numbers/bools)','5 == 5 → true'],['a != b','not equal?','5 != 3 → true'],['A && B','BOTH true','true && false → false'],['A || B','AT LEAST ONE true','true || false → true'],['!A','flip it','!true → false']]},
+ {n:'For Loop Blueprint',f:'for (int i = 0; i &lt; n; i++)',w:'Runs exactly n times (i = 0, 1, ..., n-1).',v:[['int i = 0','where to start','runs once'],['i < n','keep-going check','checked each round'],['i++','add 1 to i','end of each round']]},
+ {n:'De Morgan\'s Shortcut',f:'!(A && B) → !A || !B<br>!(A || B) → !A && !B',w:'Push the ! inside and flip AND ↔ OR.',e:'!(x > 5) flips to x <= 5 (don\'t forget the =!).'}],
+qs:[
+ ()=>{const[s,e]=pick([[0,4],[1,5],[0,6],[2,5],[1,6]]);return nq(`How many times does this loop print "Hi"?<pre>for (int i = ${s}; i &lt; ${e}; i++)\n    System.out.println("Hi");</pre>`,e-s,'times','List the values of i starting at '+s+' and stopping BEFORE '+e+'.',[`Values of i: ${Array.from({length:e-s},(_,k)=>s+k).join(', ')}`,`Count them: ${e} − ${s} = ${e-s} times`],{diag:x=>x===e-s+1?'Because it uses < (not <=), it stops right BEFORE '+e+'!':null})},
+ ()=>{const n=pick([3,4,5]);const sum=n*(n+1)/2;return nq(`What is <code>sum</code> after this loop finishes?<pre>int sum = 0;\nfor (int i = 1; i &lt;= ${n}; i++)\n    sum += i;</pre>`,sum,'','Add up every value of i from 1 through '+n+' (notice <= includes '+n+'!).',[`i takes values: ${Array.from({length:n},(_,k)=>k+1).join(', ')}`,`sum = ${Array.from({length:n},(_,k)=>k+1).join(' + ')} = ${sum}`],{parts:[{p:`List the last value i hits (since it's i <= ${n})`,ans:n,u:''},{p:'Add all values of i together for sum',ans:sum,u:''}]})},
+ ()=>mc('What is the value of <code>(5 &gt; 3) && (2 == 4)</code>?','<code>false</code>',['<code>true</code>','<code>5</code>','Error'],'&& means BOTH sides must be true.',['5 > 3 is true','2 == 4 is false','true && false → false']),
+ ()=>mc('What is the value of <code>(5 &gt; 3) || (2 == 4)</code>?','<code>true</code>',['<code>false</code>','<code>2</code>','Error'],'|| means AT LEAST ONE side must be true.',['5 > 3 is true','2 == 4 is false','true || false → true']),
+ ()=>mc('Which is the same as <code>!(x &gt; 10)</code>?','<code>x &lt;= 10</code>',['<code>x &lt; 10</code>','<code>x == 10</code>','<code>x &gt;= 10</code>'],'If x is NOT greater than 10, it could be smaller OR equal to 10!',['Opposite of > is <= (don\'t forget equal!).'])]},
+
+{name:'Classes & Objects',sub:'Blueprints, constructors, void vs return',
+steps:[
+ {t:'Classes are cookie cutters, objects are cookies',w:'blueprint',wt:'Build & play with a Dog object',p:`<p>A <b>class</b> is the <b>blueprint</b> (or cookie cutter). It lists what data an object holds (<b>fields</b>) and what actions it can do (<b>methods</b>).</p><p>An <b>object</b> is the actual thing you build using the word <code>new</code>:</p><p class="eqline">Dog pet = new Dog("Rex", 5);</p><p>The special method that builds the object is called a <b>constructor</b>. It always has the <b>exact same name as the class</b> and NO return type.</p><ul class="big"><li><code>private</code> fields — kept locked inside the object so nobody messes them up</li><li><code>void</code> method — does an action, hands nothing back</li><li><code>return</code> method — hands a value back to whoever called it</li></ul>`,l:`One <code>Dog</code> cookie cutter (class) can stamp out 100 different dogs (objects), each with its own name and energy!`}],
+cheat:[
+ {n:'Class vs. Object',f:'Class = blueprint<br>Object = real thing',v:[['field','data inside object','private int energy;'],['constructor','builds the object','public Dog(String n)'],['method','action it can do','pet.bark()'],['new','stamps out an object','new Dog("Rex")']]},
+ {n:'void vs. return',f:'void → does a job<br>int/String → hands back a value',v:[['void','NO return value','pet.eat();'],['int / boolean','MUST return that type','int e = pet.getEnergy();']],e:'Always make instance variables private!'}],
+qs:[
+ ()=>mc('Which keyword stamps out a brand-new object from a class?','<code>new</code>',['<code>void</code>','<code>class</code>','<code>return</code>'],'Look at: Dog pet = ___ Dog("Rex");',['new calls the constructor to build a new object in memory.']),
+ ()=>mc('How can you spot a <b>constructor</b> in a Java class?','Same name as the class and NO return type',['It always says void','It always starts with get','It must be private'],'Look for the class name with no int/void/String in front.',['Constructors share the exact class name and have no return type (not even void).']),
+ ()=>mc('If a method header says <code>public void jump()</code>, what does <code>void</code> mean?','It does an action and does NOT return a value',['It returns 0','It deletes the object','It has no parameters'],'void = empty hands — it hands nothing back.',['void means the method performs an action without returning a value.']),
+ ()=>mc('Why do we usually mark instance variables (fields) as <code>private</code>?','To protect the object\'s data so outside code can\'t mess it up',['So Java runs faster','Because public variables are illegal','So the constructor can\'t see them'],'Think of locking your diary so only your own methods can edit it.',['Making fields private is called encapsulation — it protects the data.'])]},
+
+{name:'Lists & Grids',sub:'Arrays [], ArrayList, 2D grids',
+steps:[
+ {t:'Arrays vs. ArrayLists',w:'listlab',wt:'Pack an ArrayList backpack',p:`<p>When you have a bunch of items (like 30 test scores), put them in a list instead of making 30 separate boxes.</p><ul class="big"><li><b>Array <code>int[]</code></b> = an <b>egg carton</b>. Fixed size! Once you buy a 12-egg carton, it stays size 12 forever. Use <code>arr[i]</code> and <code>arr.length</code>.</li><li><b>ArrayList <code>ArrayList&lt;String&gt;</code></b> = a <b>stretchy backpack</b>. It grows when you <code>.add()</code> and shrinks when you <code>.remove()</code>! Use <code>list.get(i)</code> and <code>list.size()</code>.</li></ul><p><b>Watch out:</b> Both start at index <code>0</code>! Asking for index <code>length</code> or <code>size()</code> crashes with <code>IndexOutOfBoundsException</code>.</p>`,l:`Notice the 3 ways Java asks "how big?":<br>String → <code>.length()</code> (with parentheses)<br>Array → <code>.length</code> (NO parentheses)<br>ArrayList → <code>.size()</code>`},
+ {t:'2D Arrays are grids (Row, then Col)',w:'gridlab',wt:'Click around a 2D grid',p:`<p>A <b>2D array</b> is just a grid with rows and columns — like a checkerboard or Battleship!</p><p class="eqline">grid[row][col]</p><ul class="big"><li><b>First bracket</b> = which <b>row</b> (going down, starting at 0)</li><li><b>Second bracket</b> = which <b>column</b> (going across, starting at 0)</li><li><code>grid.length</code> = number of <b>rows</b></li><li><code>grid[0].length</code> = number of <b>columns</b></li></ul>`,l:`Memory trick: <b>RC</b> (like a <b>R</b>emote <b>C</b>ontrol car) — <b>R</b>ow first, <b>C</b>olumn second!`}],
+cheat:[
+ {n:'Array vs ArrayList vs String',f:'How to get size & item',v:[['String s','s.length()','s.substring(i,i+1)'],['int[] a','a.length','a[i]'],['ArrayList L','L.size()','L.get(i)']]},
+ {n:'ArrayList Must-Knows',f:'add · get · set · remove',v:[['add(x)','sticks x at the end','grows size'],['get(i)','reads spot i',''],['set(i, x)','replaces spot i','returns old item'],['remove(i)','deletes spot i','items slide left!']],e:'When removing inside a loop, loop BACKWARDS (i--) or do i-- after removing!'},
+ {n:'2D Arrays',f:'grid[row][col]',v:[['grid.length','number of rows',''],['grid[0].length','number of cols',''],['nested loop','outer = r, inner = c','row-by-row']]}],
+qs:[
+ ()=>mc('How do you find how many items are in an <code>ArrayList</code> named <code>pets</code>?','<code>pets.size()</code>',['<code>pets.length</code>','<code>pets.length()</code>','<code>pets.count()</code>'],'ArrayList uses size()!',['String → .length(), Array → .length, ArrayList → .size().']),
+ ()=>{const arr=[4,9,2,7,5],idx=pick([0,1,2,3,4]);return nq(`Given <code>int[] a = {4, 9, 2, 7, 5};</code>, what is <code>a[${idx}]</code>?`,arr[idx],'','Count starting at 0 from the left!',[`Indices: 0→4, 1→9, 2→2, 3→7, 4→5`,`a[${idx}] = ${arr[idx]}`],{diag:x=>idx>0&&x===arr[idx-1]?'Remember! Java starts counting at 0, not 1.':null})},
+ ()=>mc('You have an ArrayList <code>["A", "B", "C"]</code>. After <code>list.remove(0);</code>, what is at index <code>0</code>?','<code>"B"</code>',['<code>"A"</code>','<code>null</code>','<code>"C"</code>'],'When you pull out item 0, everything to the right slides left!',['Removing "A" slides "B" into index 0 and "C" into index 1.']),
+ ()=>mc('In a 2D array <code>int[][] g = new int[3][5];</code>, how many <b>rows</b> and <b>columns</b> are there?','3 rows, 5 columns',['5 rows, 3 columns','8 rows, 8 columns','15 rows, 1 column'],'RC = Row first, Column second!',['First bracket [3] = 3 rows. Second bracket [5] = 5 columns.']),
+ ()=>mc('What happens if you try to access <code>arr[arr.length]</code>?','<code>ArrayIndexOutOfBoundsException</code> (crash!)',['It gives the last item','It gives 0','It adds a new spot'],'The last valid index is arr.length - 1.',['Because arrays start at 0, arr.length is 1 past the end — instant crash!'])]},
+
+{name:'FRQ Dummy Guide',sub:'How to crush FRQs without panicking',frq:1,
+steps:[
+ {t:'Don\'t Panic! How AP FRQs Actually Work',p:`<p>An <b>FRQ (Free-Response Question)</b> asks you to write a short Java method on paper (or screen). They look scary because the paragraphs are long — <b>but the code you write is usually only 5 to 12 lines!</b></p><p><b>The secret about AP grading:</b> You do NOT need perfect code to get a great score! Graders check off tiny pieces one by one:</p><ul class="big"><li>+1 pt just for making a counter or answer variable</li><li>+1 pt just for writing a loop that visits every item without crashing</li><li>+1 pt for writing the right <code>if</code> check</li><li>+1 pt for returning your answer at the end</li></ul><p><b>Golden Rule:</b> NEVER leave an FRQ blank! Even 4 half-right lines can earn half the points.</p>`,l:`An AP FRQ is like a LEGO set with a huge story on the box. Ignore the fluff story — just find the <b>inputs</b>, the <b>job</b>, and what to <b>return</b>.`},
+ {t:'Step 1: Decode the Method Header',w:'frqdecode',wt:'Click each piece to translate it',p:`<p>The AP exam gives you the first line of the method (the <b>header</b>). <b>Every single clue you need is hiding in that one line!</b></p><p>Before writing anything, ask 3 tiny questions:</p><ol class="big"><li><b>What type do I return?</b> (<code>int</code>? <code>boolean</code>? <code>String</code>? <code>void</code>?)</li><li><b>What ingredients did they hand me?</b> (Look inside the parentheses — use those exact variable names!)</li><li><b>Should I print or return?</b> (Almost ALWAYS <code>return</code>! Only print if the prompt literally says "prints".)</li></ol>`,l:`Never re-declare the parameter variables inside your method! If the header gives you <code>nums</code>, it's ALREADY in your hands.`},
+ {t:'Step 2: The 4-Step FRQ Recipe',w:'frqrecipe',wt:'See the 3 magic FRQ templates',p:`<p>Almost every AP CSA FRQ follows the exact same <b>4-step skeleton</b>:</p><ol class="big"><li><b>Make an answer box</b> (like <code>int count = 0;</code> or <code>int best = nums[0];</code>)</li><li><b>Loop through every item</b> (<code>for (int i = 0; i &lt; nums.length; i++)</code> or <code>for (int x : nums)</code>)</li><li><b>Check your rule &amp; update the box</b> (<code>if (...) { count++; }</code>)</li><li><b>Return the box!</b> (<code>return count;</code>)</li></ol><p>Click the 3 patterns below — notice how 90% of the code is the exact same shape!</p>`,l:`If you freeze on test day, write Steps 1, 2, and 4 immediately. That alone often grabs 3+ points before you even solve Step 3!`},
+ {t:'Step 3: Build 3 Real Mini FRQs',w:'frqbuild',wt:'Assemble & run AP test cases',p:`<p>Time to build 3 real AP CSA mini FRQs — one for an <b>Array</b>, one for an <b>ArrayList removal</b>, and one for a <b>2D Grid</b>!</p><p>Pick a line for each slot, then click <b>Run AP Test Cases</b>. Try picking a wrong option on purpose too — the grader will show you the exact trap you hit.</p>`,l:`Passing all 3 FRQ builds shows up automatically on your <b>Turn-in Report</b> tab!`},
+ {t:'Step 4: The 5 Traps That Lose Easy Points',p:`<p>Even smart coders lose silly points to these 5 traps. Memorize this checklist before exam day:</p><div class="trap"><h4>Trap 1: Printing instead of returning</h4><p>If the header says <code>public int ...</code>, write <code>return ans;</code> — NEVER <code>System.out.println(ans);</code>.</p></div><div class="trap"><h4>Trap 2: Returning INSIDE the loop too early</h4><p>The instant Java hits <code>return</code>, the method QUITS! Don't put <code>return</code> inside your loop unless you're stopping early on purpose (like finding a match).</p></div><div class="trap"><h4>Trap 3: Off-by-one crash (<code>&lt;=</code>)</h4><p>Always write <code>i &lt; arr.length</code> (or <code>i &lt; list.size()</code>). Using <code>&lt;=</code> crashes on the last step!</p></div><div class="trap"><h4>Trap 4: Skipping items when removing from an ArrayList</h4><p>When you <code>remove(i)</code>, the next item slides left into spot <code>i</code>, then <code>i++</code> skips right over it! Fix: loop backwards (<code>for (int i = list.size() - 1; i &gt;= 0; i--)</code>) or add <code>i--;</code> after removing.</p></div><div class="trap"><h4>Trap 5: Ignoring helper methods the prompt gave you!</h4><p>If the prompt shows a method like <code>getScore()</code> and says <i>"implementation not shown"</i>, YOU ARE SUPPOSED TO CALL IT! Don't rewrite it from scratch.</p></div>`,l:`Before turning in an FRQ, do a 10-second check: 1) Did I return the right type? 2) Did I use <code>&lt;</code> instead of <code>&lt;=</code>? 3) Did I use <code>.equals()</code> for Strings?`}],
+cheat:[
+ {n:'The 4-Step FRQ Skeleton',f:'1. Answer box<br>2. Loop<br>3. If / Update<br>4. Return box',w:'When stuck, write steps 1, 2, and 4 first for instant partial credit!'},
+ {n:'Decode Any Header',f:'public [returnType] name(inputs)',v:[['returnType','what you MUST return','int, boolean, String'],['void','do NOT return a value','just change fields'],['inputs','variables already given','use exact names!']]},
+ {n:'3 Starter Boxes',f:'Pick the right start value',v:[['Count / Sum','int ans = 0;',''],['Build String','String res = "";',''],['Find Max/Min','int best = arr[0];','never 0!']]},
+ {n:'Top 5 FRQ Traps',f:'10-Second Check',v:[['Return?','return ans; not println',''],['Loop end?','i < length (not <=)',''],['Strings?','.equals() (not ==)',''],['Remove?','loop backwards (i--)',''],['Helpers?','call given methods!','']]}],
+qs:[
+ ()=>mc('An FRQ method header is <code>public int countEvens(int[] nums)</code>. What MUST happen at the end of your method?','<code>return</code> an <code>int</code> value',['<code>System.out.println</code> the answer','Nothing, because it\'s public','Create a brand-new <code>nums</code> array'],'Look at the word right before the method name: int!',['The return type is int, so you must return an int (never print instead of returning).']),
+ ()=>mc('You want to find the <b>largest</b> number in an array <code>int[] nums</code> (which might have negative numbers like <code>{-9, -3, -7}</code>). What should you set <code>int best</code> to at the start?','<code>nums[0]</code>',['<code>0</code>','<code>1</code>','<code>nums.length</code>'],'If all numbers are negative and you start best at 0, 0 would beat all of them!',['Always start max/min at the first item: int best = nums[0];']),
+ ()=>mc('Spot the bug in this FRQ loop!<pre>for (int i = 0; i &lt;= list.size(); i++)\n{\n    if (list.get(i) &gt; 10) count++;\n}</pre>','<code>i &lt;= list.size()</code> crashes with IndexOutOfBounds',['<code>count++</code> should be <code>count += i</code>','<code>i</code> should start at 1','<code>list.size()</code> should be <code>list.length</code>'],'Check the keep-going condition in the loop header!',['Valid indices are 0 to list.size() - 1. Always use < instead of <=.']),
+ ()=>mc('You\'re writing an FRQ that removes every <code>"bad"</code> String from an <code>ArrayList</code>. What is the safest way to avoid skipping items?','Loop backwards: <code>for (int i = list.size() - 1; i &gt;= 0; i--)</code>',['Use an enhanced for-each loop <code>for (String s : list)</code>','Loop forward with <code>i += 2</code>','Use <code>list.set(i, "")</code> instead'],'Removing shifts items to the left, so looping from right to left keeps earlier indices safe!',['Looping backwards (or doing i-- after remove) prevents skipping adjacent items.','(Never call remove() inside a for-each loop — it throws ConcurrentModificationException!)']),
+ ()=>mc('An FRQ prompt mentions a helper method <code>isValid(int n)</code> and says <i>"implementation not shown."</i> What should you do?','Call <code>isValid(n)</code> in your code — it already works!',['Write the code for <code>isValid</code> yourself','Ignore it because it\'s not finished','Copy the whole class over'],'AP loves testing if you know how to call existing helper methods.',['"Implementation not shown" means "trust us, it works — just call it!"']),
+ ()=>mc('Spot the bug! This method is supposed to return <code>true</code> if ANY number in <code>arr</code> is negative:<pre>for (int x : arr)\n{\n    if (x &lt; 0) return true;\n    else return false;\n}</pre>','The <code>else return false;</code> quits on the VERY FIRST item!',['The for-each loop can\'t check negatives','<code>x &lt; 0</code> should be <code>x &lt;= 0</code>','It needs <code>System.out.println</code>'],'Trace what happens if arr is {5, -2}!',['On 5, it hits else and immediately returns false without ever checking -2!','Fix: delete the else, and put return false; AFTER the loop finishes.'])]}
+];
+
+/* ---------- state + rendering ---------- */
+let S={u:0,m:'learn',st:[0,0,0,0,0],maxSt:[0,0,0,0,0],sc:[[0,0],[0,0],[0,0],[0,0],[0,0]],frqDone:[false,false,false],fn:'',li:'',th:''};
+try{
+ const v=JSON.parse(localStorage.getItem('apcsaStudyV2')||'null');
+ if(v&&Array.isArray(v.st)&&v.st.length===UN.length)S=Object.assign(S,v);
+ if(!Array.isArray(S.maxSt)||S.maxSt.length!==UN.length)S.maxSt=S.st.slice();
+ if(!Array.isArray(S.frqDone)||S.frqDone.length!==3)S.frqDone=[false,false,false];
+}catch(e){}
+const save=()=>{try{localStorage.setItem('apcsaStudyV2',JSON.stringify(S))}catch(e){}};
+const main=$('#main');
+
+const effTheme=()=>S.th||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+const applyTheme=()=>{if(S.th)document.documentElement.dataset.theme=S.th;else document.documentElement.removeAttribute('data-theme');$('#themeBtn').textContent=effTheme()==='dark'?'☀ Light mode':'☾ Dark mode'};
+$('#themeBtn').onclick=()=>{S.th=effTheme()==='dark'?'light':'dark';applyTheme();save()};
+applyTheme();
+
+$('#units').innerHTML=UN.map((u,i)=>`<button class="unit${u.frq?' frq-tile':''}" role="tab" data-u="${i}"><div class="unit-top"><small>${u.frq?'Special Guide':'Unit '+(i+1)}</small>${u.frq?'<span class="badge">FRQ Tutorial</span>':''}</div><b>${u.name}</b><span class="sub">${u.sub}</span><span class="uprog"></span></button>`).join('');
+const updateTiles=()=>{$$('.unit').forEach((b,i)=>{const[r,n]=S.sc[i],st=Math.min(S.maxSt[i],UN[i].steps.length-1)+1;
+ let txt=`Step ${st}/${UN[i].steps.length}`;
+ if(n)txt+=` · ${r}/${n} right`;
+ if(UN[i].frq)txt+=` · ${S.frqDone.filter(Boolean).length}/3 FRQs`;
+ $('.uprog',b).textContent=txt})};
+
+function learn(u){const U=UN[u],i=Math.min(S.st[u],U.steps.length-1),s=U.steps[i],last=i===U.steps.length-1;
+ if(i>S.maxSt[u]){S.maxSt[u]=i;save();updateTiles()}
+ main.innerHTML=`<article class="card lesson"><div class="prog">${U.steps.map((x,j)=>`<button class="dot${j===i?' on':''}${j<i?' done':''}" data-j="${j}" aria-label="Step ${j+1}: ${esc(x.t)}"></button>`).join('')}<span>Step ${i+1} of ${U.steps.length}</span></div><h2>${s.t}</h2><div class="lgrid"><div class="plain">${s.p}</div><div class="like"><b>Think of it like this</b>${s.l}</div></div>${s.w?`<section class="wid-wrap"><h3 class="wt">Try it: ${s.wt}</h3><div id="wid"></div></section>`:''}<div class="nav"><button class="btn ghost" id="back"${i?'':' disabled'}>← Back</button>${last?'<button class="btn" id="toP">Practice this unit →</button>':'<button class="btn" id="next">Next step →</button>'}</div></article>`;
+ if(s.w)W[s.w]($('#wid'),s.o||{});
+ const go=j=>{S.st[u]=j;if(j>S.maxSt[u])S.maxSt[u]=j;render();scrollTo({top:$('#modes').offsetTop-10,behavior:RM?'auto':'smooth'})};
+ $$('.dot',main).forEach(b=>b.onclick=()=>go(+b.dataset.j));
+ $('#back').onclick=()=>go(i-1);if(last)$('#toP').onclick=()=>{S.m='practice';render()};else $('#next').onclick=()=>go(i+1)}
+
+function practice(u){const U=UN[u];let q,tries,done,guided,li=-1;
+ main.innerHTML=`<div class="pgrid"><div class="card" id="qc"></div><aside class="card recipe"><h3>Stuck? Use the 5 steps</h3><ol><li><b>Read slowly:</b> What type of answer does it want?</li><li><b>Trace on paper:</b> Write each variable's box and update it line by line.</li><li><b>Watch for traps:</b> <code>0</code>-based index, <code>int / int</code>, and <code>&lt;</code> vs <code>&lt;=</code>.</li><li><b>Check the cheat sheet</b> if you forget a method name.</li><li><b>Test with tiny numbers</b> like 2 or 3 to be sure.</li></ol><div class="scrow"><p class="score" id="sc"></p><button class="btn ghost sm" id="rst">Reset score</button></div></aside></div>`;
+ const score=()=>{const[r,n]=S.sc[u];$('#sc').textContent=n?`This unit: ${r}/${n} right. ${r/n>=.8?'You\'re crushing it!':'Keep going, every try helps.'}`:'Your score for this unit will show up here.';$('#rst').disabled=!n;updateTiles()};
+ $('#rst').onclick=()=>{S.sc[u]=[0,0];save();score()};
+ const next=()=>{let i;do{i=Math.floor(Math.random()*U.qs.length)}while(U.qs.length>1&&i===li);li=i;q=U.qs[i]();tries=0;done=false;guided=false;draw()};
+ const fb=(c,t)=>{$('#fb').innerHTML=`<p class="fb ${c}">${t}</p>`};
+ const how=(fromBtn)=>{if(fromBtn&&!done){guided=true;fb('info','Guided mode — study the steps below. This one won\'t count toward your score.')}$('#hx').innerHTML=`<div class="how"><b>How to solve it</b><ol>${q.st.map(s=>`<li>${s}</li>`).join('')}</ol></div>`};
+ const drawSteps=()=>{const sp=$('#sp');if(sp.innerHTML){sp.innerHTML='';return}
+  sp.innerHTML=`<div class="parts">${q.parts.map((pt,idx)=>`<div class="part"><label for="pi${idx}">${pt.p}</label><div class="part-row"><input type="text" inputmode="decimal" id="pi${idx}" autocomplete="off"><span class="u">${pt.u}</span><button class="btn sm ghost" type="button" data-pi="${idx}">Check step</button><span class="pfb" id="pf${idx}"></span></div></div>`).join('')}</div>`;
+  $$('[data-pi]',sp).forEach(btn=>btn.onclick=()=>{const idx=+btn.dataset.pi,pt=q.parts[idx],val=parseFloat($(`#pi${idx}`,sp).value.replace(/,/g,'')),pf=$(`#pf${idx}`,sp);
+   if(isNaN(val)){pf.className='pfb bad';pf.textContent='Type a number.';return}
+   if(close(val,pt.ans)){pf.className='pfb good';pf.textContent=`✓ Yes! (${pt.ans})`;if(idx===q.parts.length-1&&$('#ai'))$('#ai').value=pt.ans}
+   else{pf.className='pfb bad';pf.textContent='Not quite — trace that step again.'}})};
+ const draw=()=>{$('#qc').innerHTML=`<p class="qn">Practice question</p><div class="qt">${q.q}</div>${q.type==='mc'?`<div class="choices">${q.c.map((c,i)=>`<button class="choice" data-i="${i}"><span class="ck">${i+1}.</span><span>${c}</span></button>`).join('')}</div>`:`<form class="ans" id="af"><input type="text" inputmode="decimal" id="ai" aria-label="Your answer" autocomplete="off"><span class="u">${q.u}</span><button class="btn">Check</button></form><div id="sp"></div>`}<div id="fb" aria-live="polite"></div><div class="btns"><button class="btn warn sm" id="hb">Hint</button>${q.parts?'<button class="btn ghost sm" id="bb">Break it into steps</button>':''}<button class="btn ghost sm" id="sb">Show me how</button><button class="btn" id="nb">Next question →</button></div><div id="hx" aria-live="polite"></div><p class="note kbd">Shortcuts: ${q.type==='mc'?'press 1–4 to pick · ':''}press Enter after checking for next question.</p>`;
+  $('#hb').onclick=()=>{$('#hx').innerHTML=`<div class="hint"><b>Hint:</b> ${q.h}</div>`};
+  if(q.parts)$('#bb').onclick=drawSteps;
+  $('#sb').onclick=()=>how(true);$('#nb').onclick=next;
+  if(q.type==='mc')$$('.choice',main).forEach(b=>b.onclick=()=>check(+b.dataset.i,b));
+  else{$('#af').onsubmit=e=>{e.preventDefault();if(done){next();return}const x=parseFloat($('#ai').value.replace(/,/g,''));if(isNaN(x)){fb('bad','Type a number first.');return}check(x)};$('#ai').focus({preventScroll:true})}};
+ const check=(x,b)=>{if(done)return;const ok=q.type==='mc'?x===q.ans:close(x,q.ans);
+  if(tries===0&&!guided)S.sc[u][1]++;tries++;
+  if(ok){done=true;if(!guided)S.sc[u][0]++;if(b)b.classList.add('right');fb('good',(guided?'Correct! (Guided — not scored.) ':pick(['Yes! That\'s it.','Nailed it!','Boom — correct!','Spot on!'])));how(false)}
+  else{if(b)b.classList.add('wrong');const dmsg=q.type==='num'&&q.diag?q.diag(x):null;
+   if(tries>=2){done=true;if(q.type==='mc')$$('.choice',main)[q.ans].classList.add('right');fb('bad',`${dmsg?dmsg+' ':''}The answer is ${q.type==='mc'?'the green one':q.ans+(q.u?' '+q.u:'')}. Read the steps below, then try the next one.`);how(false)}
+   else{fb('bad',dmsg||'Not quite. Tap Hint, then try again.')}}
+  save();score()};
+ const onKey=e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;
+  const tag=document.activeElement?.tagName;
+  if(e.key==='Enter'&&done){if(tag!=='BUTTON'&&tag!=='INPUT'&&tag!=='TEXTAREA'&&tag!=='SELECT'){e.preventDefault();next()}}
+  else if(!done&&q.type==='mc'&&/^[1-4]$/.test(e.key)&&tag!=='INPUT'&&tag!=='TEXTAREA'&&tag!=='SELECT'){const btn=$$('.choice',main)[+e.key-1];if(btn){e.preventDefault();btn.click()}}};
+ addEventListener('keydown',onKey);onStop(()=>removeEventListener('keydown',onKey));
+ next();score()}
+
+function cheat(u){main.innerHTML=`<div class="printbar"><h2>${UN[u].frq?'FRQ Survival Guide':`Unit ${u+1}: ${UN[u].name}`} — Cheat Sheet</h2><button class="btn warn sm" id="printBtn">Print cheat sheet</button></div><div class="cgrid">${UN[u].cheat.map(c=>`<div class="card fc"><h3>${c.n}</h3><div class="eq">${c.f}</div>${c.w?`<p>${c.w}</p>`:''}${c.v?`<table class="vars"><tbody>${c.v.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td class="u">${r[2]}</td></tr>`).join('')}</tbody></table>`:''}${c.e?`<p class="use"><b>Tip:</b> ${c.e}</p>`:''}</div>`).join('')}</div>`;
+ $('#printBtn').onclick=()=>window.print()}
+
+function report(){
+ const totR=S.sc.reduce((a,b)=>a+b[0],0),totN=S.sc.reduce((a,b)=>a+b[1],0),frqC=S.frqDone.filter(Boolean).length;
+ main.innerHTML=`<article class="card"><div class="printbar"><h2>Canvas Turn-in Report</h2><button class="btn ghost sm" id="repPrint">Print / Save PDF</button></div><p class="note no-print">Enter your first name and last initial, then click <b>Copy for Canvas</b> to paste your progress into your Canvas assignment.</p><div class="ctrl no-print" style="margin-top:12px"><label>First Name<input id="rFn" type="text" placeholder="e.g. Alex" value="${esc(S.fn)}" maxlength="24"></label><label>Last Initial<input id="rLi" type="text" placeholder="e.g. M" value="${esc(S.li)}" maxlength="2"></label></div><table class="rep-table"><thead><tr><th>Unit</th><th>Lessons Reached</th><th>Practice Score</th></tr></thead><tbody>${UN.map((u,i)=>{const[r,n]=S.sc[i],st=Math.min(S.maxSt[i],u.steps.length-1)+1;return`<tr><td><b>${u.frq?'FRQ Dummy Guide':'Unit '+(i+1)+': '+u.name}</b></td><td>Step ${st} / ${u.steps.length}</td><td>${n?`${r} / ${n} (${Math.round(r/n*100)}%)`:'Not started'}</td></tr>`}).join('')}<tr><td><b>FRQ Mini-Builder Challenges</b></td><td colspan="2"><b>${frqC} / 3 passed</b> (${['Array Count','ArrayList Remove','2D Grid Row Sum'].map((nm,i)=>(S.frqDone[i]?'✓ ':'○ ')+nm).join(' · ')})</td></tr></tbody></table><div class="no-print"><label style="display:block;font-weight:600;font-size:15px;margin-bottom:6px" for="repTxt">Canvas-ready text</label><textarea id="repTxt" class="rep-box" readonly></textarea><div class="btns"><button class="btn" id="repCopy">Copy for Canvas</button><button class="btn ghost sm" id="repReset">Reset all progress</button><span id="repMsg" class="note" style="margin:0" aria-live="polite"></span></div></div></article>`;
+ const buildText=()=>{
+  const fn=S.fn.trim()||'(First Name)',li=S.li.trim()?S.li.trim().toUpperCase().replace(/\.$/,'')+'.':'(Last Initial)';
+  const now=new Date().toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short'});
+  const lines=[
+   '=== AP CSA, Step by Step — Progress Report ===',
+   `Student: ${fn} ${li}`,
+   `Date: ${now}`,
+   '',
+   ...UN.map((u,i)=>{const[r,n]=S.sc[i],st=Math.min(S.maxSt[i],u.steps.length-1)+1;return`- ${u.frq?'FRQ Dummy Guide':'Unit '+(i+1)+' ('+u.name+')'}: Step ${st}/${u.steps.length} | Practice: ${n?r+'/'+n+' ('+Math.round(r/n*100)+'%)':'0/0'}`}),
+   `- FRQ Builder Challenges: ${frqC}/3 passed (${['Array Count','ArrayList Remove','2D Grid Row Sum'].map((nm,i)=>(S.frqDone[i]?'[PASS] ':'[ ] ')+nm).join(', ')})`,
+   '',
+   `Total Practice Score: ${totR}/${totN}`+(totN?` (${Math.round(totR/totN*100)}%)`:'')
+  ];
+  $('#repTxt',main).value=lines.join('\n')};
+ $('#rFn',main).oninput=e=>{S.fn=e.target.value;save();buildText()};
+ $('#rLi',main).oninput=e=>{S.li=e.target.value;save();buildText()};
+ $('#repPrint',main).onclick=()=>window.print();
+ $('#repCopy',main).onclick=()=>{const ta=$('#repTxt',main),msg=$('#repMsg',main);
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(ta.value).then(()=>{msg.textContent='✓ Copied! Ready to paste into Canvas.'},()=>{ta.select();document.execCommand('copy');msg.textContent='✓ Copied!'})}
+  else{ta.select();document.execCommand('copy');msg.textContent='✓ Copied!'}};
+ $('#repReset',main).onclick=()=>{if(!confirm('Reset all unit progress, practice scores, and FRQ checkmarks?'))return;
+  S.st=[0,0,0,0,0];S.maxSt=[0,0,0,0,0];S.sc=[[0,0],[0,0],[0,0],[0,0],[0,0]];S.frqDone=[false,false,false];save();render()};
+ buildText()}
+
+function render(){stops.forEach(f=>f());stops=[];
+ $$('.unit').forEach(b=>b.setAttribute('aria-selected',+b.dataset.u===S.u));
+ $$('.mode').forEach(b=>b.setAttribute('aria-selected',b.dataset.m===S.m));
+ updateTiles();
+ if(S.m==='learn')learn(S.u);else if(S.m==='practice')practice(S.u);else if(S.m==='cheat')cheat(S.u);else report();
+ const h='unit-'+(S.u+1);if(location.hash.slice(1)!==h)history.replaceState(null,'','#'+h);save()}
+const fromHash=()=>{const m=location.hash.match(/^#unit-([1-5])$/);if(m&&+m[1]-1!==S.u){S.u=+m[1]-1;render()}};
+$('#units').onclick=e=>{const b=e.target.closest('.unit');if(b){S.u=+b.dataset.u;if(S.m==='report')S.m='learn';render()}};
+$('#modes').onclick=e=>{const b=e.target.closest('.mode');if(b){S.m=b.dataset.m;render()}};
+addEventListener('hashchange',fromHash);
+const m0=location.hash.match(/^#unit-([1-5])$/);if(m0)S.u=+m0[1]-1;
+render();
+}
+</script>
+</body></html>
