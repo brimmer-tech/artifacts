@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Physics Step by Step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a patient tutor. Short sentences, one idea at a time, never rushed.
+   IDEA: a lab notebook on graph paper, where every idea comes with a little experiment.
+   PICTURE: each lesson's live experiment (number line, car, cliff, box) is the picture.
+   COLOUR/TYPE: graph-paper white, ink blue, rocket orange. Lexend, built for easy reading.
+   LAYOUT: unit tiles, three modes, then one lesson card at a time with the experiment under it. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f5f8fd,#0e1524);--grid:light-dark(rgba(36,89,214,.075),rgba(126,164,255,.07));
+--card:light-dark(#fff,#16203a);--ink:light-dark(#14213d,#e7edfb);--soft:light-dark(#4f5c77,#a9b4cc);
+--line:light-dark(#d7e0ef,#2c3a5c);--blue:light-dark(#2459d6,#7ea4ff);--blue2:light-dark(#e8efff,#1d2b52);--blue3:light-dark(#c9d8ff,#2c4282);
+--orange:light-dark(#e2600a,#ffa25a);--org2:light-dark(#fff1e5,#3a2614);
+--good:light-dark(#157f45,#62d494);--good2:light-dark(#e3f5ea,#12301f);
+--bad:light-dark(#c52b2b,#ff8080);--bad2:light-dark(#fdeaea,#3a1618);--ground:light-dark(#dcefd9,#1d3324);--rock:light-dark(#e9dccb,#4a3b2c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:26px 26px;font:17px/1.6 Lexend,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1120px;margin:0 auto;padding:clamp(20px,3.5vw,44px) max(4vw,14px) 64px}
+.toprow{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+h1{font-size:clamp(32px,5.4vw,50px);line-height:1.05;margin:0;text-wrap:balance;letter-spacing:-.02em}
+.lede{color:var(--soft);margin:8px 0 0;max-width:64ch}
+.units{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:22px 0 14px}
+.unit{position:relative;text-align:left;font:inherit;color:inherit;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 14px;cursor:pointer;display:flex;flex-direction:column}
+.unit small{display:block;color:var(--soft);font-size:13px}
+.unit b{display:block;font-size:18px;line-height:1.2;margin:2px 0 4px}
+.unit .sub{display:block;font-size:13px;color:var(--soft);line-height:1.35}
+.unit .uprog{display:block;font-size:12px;font-weight:600;color:var(--blue);margin-top:auto;padding-top:6px}
+.unit[aria-selected=true]{border-color:var(--blue);background:var(--blue2)}
+.badge{position:absolute;top:10px;right:10px;font-size:13px;font-weight:600;background:var(--orange);color:light-dark(#fff,#1b1205);border-radius:99px;padding:0 9px}
+@media(max-width:760px){.units{grid-template-columns:repeat(2,minmax(0,1fr))}.unit .sub{display:none}}
+.modes{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.mode{font:600 16px Lexend,sans-serif;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:99px;padding:8px 18px;min-height:44px;cursor:pointer}
+.mode[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(16px,3vw,32px);box-shadow:0 18px 40px -28px rgba(20,33,61,.45)}
+.lesson{animation:in .3s ease}@keyframes in{from{opacity:0;transform:translateY(6px)}}
+@media(prefers-reduced-motion:reduce){.lesson{animation:none}}
+.prog{display:flex;align-items:center;flex-wrap:wrap;margin:-8px 0 4px -10px;color:var(--soft);font-size:14px}
+.dot{width:40px;height:44px;border:0;background:none;padding:0;cursor:pointer;display:grid;place-items:center}
+.dot::before{content:'';width:16px;height:16px;border-radius:50%;border:2px solid var(--blue)}
+.dot.done::before{background:var(--blue)}.dot.on::before{background:var(--orange);border-color:var(--orange);width:20px;height:20px}
+.prog span{margin-left:8px}
+h2{font-size:clamp(26px,3.6vw,36px);line-height:1.1;margin:0 0 16px;text-wrap:balance}
+.lgrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:820px){.lgrid{grid-template-columns:minmax(0,1fr)}}
+.plain p{margin:0 0 12px}.big{padding-left:1.25em;margin:0 0 12px}.big li{margin:0 0 6px}
+.eqline{font-weight:600;font-size:20px;background:var(--blue2);border-radius:12px;padding:8px 14px;display:inline-block;margin:0 0 12px}
+.like{background:var(--org2);border-radius:16px;padding:16px 18px;border:2px dashed var(--orange)}
+.like>b:first-child{display:block;color:var(--orange);margin-bottom:4px}
+.wid-wrap{margin-top:24px;border-top:2px solid var(--line);padding-top:18px}
+.wt{font-size:21px;margin:0 0 8px}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:24px;flex-wrap:wrap}
+.btn{font:600 16px Lexend,sans-serif;background:var(--blue);color:light-dark(#fff,#0e1524);border:2px solid var(--blue);border-radius:12px;padding:8px 18px;min-height:44px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.sm{font-size:14px;padding:6px 12px;min-height:36px}
+.btn:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.btns,.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;align-items:center}
+.chip{font:500 15px Lexend,sans-serif;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:99px;padding:8px 14px;min-height:44px;cursor:pointer}
+.chip.sel{border-color:var(--blue);background:var(--blue2);font-weight:600}
+.ctrl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.ctrl label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:15px}
+output{font-weight:700;color:var(--blue)}
+input[type=number],input[type=text],select{font:16px Lexend,sans-serif;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:10px;padding:8px 10px;min-height:44px;width:100%}
+input[type=range]{accent-color:var(--blue);min-height:44px;width:100%;margin:0}
+.answer{font-size:clamp(22px,3vw,30px);font-weight:700;margin:12px 0 4px;line-height:1.25}.answer span{color:var(--orange)}.answer.sm{font-size:20px}
+.say{background:var(--blue2);border-radius:12px;padding:12px 14px;margin:10px 0 0}
+.read{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:12px 0 0}
+.r{background:var(--blue2);border-radius:12px;padding:10px 12px}.r small{display:block;color:var(--soft);font-size:13px;line-height:1.3}.r b{font-size:22px;white-space:nowrap}.r.o{background:var(--org2)}
+.fig{position:relative;margin:8px 0}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.stairs{display:flex;align-items:flex-end;gap:4px;height:180px;margin:16px 0 6px}
+.st{flex:1;background:var(--blue2);border-radius:10px 10px 0 0;display:flex;flex-direction:column;align-items:center;padding-top:8px;border:2px solid transparent;text-align:center}
+.st b{font-size:17px}.st small{font-size:13px;color:var(--soft);line-height:1.2}
+.st.from{border-color:var(--blue);background:var(--blue3)}.st.to{border-color:var(--orange);background:var(--org2)}
+@media(max-width:600px){.st small{display:none}}
+.sf{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.d{width:84px;text-align:center;border-radius:12px;padding:8px 4px;border:2px solid var(--line)}
+.d b{display:block;font-size:28px;line-height:1.1}.d small{font-size:13px;line-height:1.25;display:block}
+.d.yes{background:var(--good2);border-color:var(--good)}.d.yes b{color:var(--good)}.d.no{color:var(--soft)}.d.pt{border-style:dashed;width:56px}
+.tlabel{font-weight:600;font-size:15px;margin:12px 0 4px;color:var(--soft)}
+.trow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.trow div{text-align:center;border-radius:10px;background:var(--bg);border:2px solid var(--line);padding:6px 2px}.trow div.on{background:var(--good2);border-color:var(--good)}.trow small{display:block;font-size:13px;color:var(--soft)}.trow b{font-size:18px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}@media(max-width:640px){.two{grid-template-columns:minmax(0,1fr)}}
+.pick{border:2px solid var(--line);border-radius:14px;overflow:hidden;margin-top:6px}
+.ph,.pr{display:grid;grid-template-columns:minmax(0,1fr) 76px 76px;align-items:center;gap:6px;padding:4px 12px}
+.ph{background:var(--blue2);font-size:13px;font-weight:600;padding:8px 12px}.ph span{text-align:center}.pr+.pr{border-top:1px solid var(--line)}
+.pr b{font-size:19px;margin-right:6px}
+.tg{display:grid;place-items:center;min-height:44px;cursor:pointer}.tg input{width:24px;height:24px;accent-color:var(--blue);margin:0}
+.steps{display:grid;gap:8px;margin-top:12px}.steps>div{background:var(--blue2);border-radius:12px;padding:10px 14px}.steps span{color:var(--orange);font-weight:700}.steps p{margin:0}
+.bars{display:grid;gap:8px;margin-top:12px}.bar{display:grid;grid-template-columns:70px minmax(0,1fr) 84px;align-items:center;gap:8px;font-size:15px}.bar i{display:block;height:18px;border-radius:9px;background:var(--blue3)}.bar.sel i{background:var(--orange)}.bar.sel{font-weight:700}.bar span{text-align:right;white-space:nowrap}
+.note{color:var(--soft);font-size:15px;margin:8px 0 0}
+.pgrid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start}@media(max-width:820px){.pgrid{grid-template-columns:minmax(0,1fr)}}
+.qn{color:var(--soft);font-size:14px;margin:0 0 4px}
+.qt{font-size:21px;line-height:1.4;margin:0 0 16px;font-weight:500}
+.choices{display:grid;gap:8px}.choice{text-align:left;font:16px Lexend,sans-serif;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px 14px;min-height:48px;cursor:pointer;display:flex;gap:10px;align-items:baseline}
+.choice .ck{font-size:13px;font-weight:700;color:var(--soft);min-width:18px}
+.choice.right{border-color:var(--good);background:var(--good2)}.choice.wrong{border-color:var(--bad);background:var(--bad2)}
+.ans{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.ans input{width:190px;font-size:20px}.ans .u{font-weight:600}
+.fb{margin:14px 0 0;padding:12px 14px;border-radius:12px;font-weight:600}.fb.good{background:var(--good2);color:var(--good)}.fb.bad{background:var(--bad2);color:var(--bad)}.fb.info{background:var(--blue2);color:var(--blue)}
+.hint{background:var(--org2);border-radius:12px;padding:12px 14px;margin-top:10px}
+.how{margin-top:10px;background:var(--blue2);border-radius:12px;padding:12px 14px}.how ol{margin:6px 0 0;padding-left:1.3em}.how li{margin-bottom:4px}
+.parts{display:grid;gap:10px;margin:12px 0;padding:12px 14px;background:var(--bg);border:2px dashed var(--blue);border-radius:14px}
+.part{display:grid;gap:6px}.part label{font-size:15px;font-weight:600}
+.part-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.part-row input{width:130px;min-height:38px;font-size:16px}
+.part .pfb{font-size:14px;font-weight:600}.part .pfb.good{color:var(--good)}.part .pfb.bad{color:var(--bad)}
+.recipe h3{margin:0 0 8px;font-size:20px}.recipe ol{padding-left:1.2em;margin:0}.recipe li{margin-bottom:8px}
+.scrow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.score{margin:0;font-weight:600;font-size:15px}
+.kbd{font-size:13px;margin-top:12px}
+.printbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.printbar h2{margin:0;font-size:clamp(22px,3vw,28px)}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:14px}
+.fc h3{margin:0 0 6px;font-size:16px;color:var(--soft);font-weight:600}
+.fc .eq{font-size:24px;font-weight:700;margin:0 0 8px;color:var(--blue);line-height:1.3}
+.fc p{margin:0 0 6px}
+.vars{width:100%;border-collapse:collapse;font-size:15px;margin:8px 0 0}.vars td{padding:6px 4px;border-top:1px solid var(--line);vertical-align:top}.vars td:first-child{white-space:nowrap;padding-right:10px}.vars td.u{color:var(--soft);text-align:right}
+.use{font-size:15px;margin:8px 0 0}
+footer{margin-top:28px;color:var(--soft);font-size:14px}
+@media print{
+ :root{color-scheme:light;--bg:#fff;--card:#fff;--ink:#111;--soft:#444;--line:#ccc;--blue:#1b49b5;--blue2:#eef3ff;--orange:#c55000;--org2:#fff5ec}
+ body{background:#fff!important;font-size:13px}
+ .wrap{max-width:none;padding:0}
+ .units,.modes,.thbtn,.lede,.printbar button,footer{display:none!important}
+ .card{box-shadow:none;border:1px solid #bbb;border-radius:10px;padding:12px 14px;break-inside:avoid}
+ .cgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .fc .eq{font-size:18px}
+}
+</style></head><body>
+<div class="wrap">
+<header>
+<div class="toprow">
+<h1>Physics, Step by Step</h1>
+<button class="btn ghost sm thbtn" id="themeBtn" aria-label="Switch color theme"></button>
+</div>
+<p class="lede">A study buddy for Physics with Mr. Hardman, Units 1–4. Pick a unit, go one small step at a time, and play with each experiment until it makes sense. Nothing here is graded.</p>
+<div class="units" id="units" role="tablist" aria-label="Units"></div>
+<div class="modes" id="modes" role="tablist" aria-label="What to do">
+<button class="mode" role="tab" data-m="learn">Learn it</button><button class="mode" role="tab" data-m="practice">Practice it</button><button class="mode" role="tab" data-m="cheat">Cheat sheet</button>
+</div>
+</header>
+<main id="main"></main>
+<footer>Practice numbers change every time you get a new question. Use g = 9.8 m/s² unless your teacher says otherwise.</footer>
+</div>
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const G=9.8;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(x,d=2)=>{if(!isFinite(x))return '—';let v=+(+x).toFixed(d);if(Object.is(v,-0))v=0;return v.toLocaleString('en-US',{maximumFractionDigits:d})};
+const full=n=>{if(n!==0&&Math.abs(n)<1e-10){const[m,e]=n.toExponential().split('e');return `${m} × 10^${+e}`}return n.toLocaleString('en-US',{maximumFractionDigits:10})};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const T=(x,y,s,st='fill:var(--ink);font:13px Lexend,sans-serif',a='middle')=>`<text x="${x}" y="${y}" text-anchor="${a}" style="${st}">${s}</text>`;
+let stops=[];const onStop=f=>stops.push(f);
+function fig(el,h,draw){el.className='fig';el.style.height=h+'px';el.innerHTML='<svg role="img" aria-label="diagram"></svg>';const s=el.firstChild;const go=()=>{const W=s.clientWidth,H=s.clientHeight;if(W>0)s.innerHTML=draw(W,H)};const ro=new ResizeObserver(go);ro.observe(s);onStop(()=>ro.disconnect());return go}
+function loop(f){let id,last=performance.now(),alive=true;const t=n=>{if(!alive)return;const dt=Math.min(.05,(n-last)/1000);last=n;if(f(dt)!==false)id=requestAnimationFrame(t);else alive=false};id=requestAnimationFrame(t);const stop=()=>{alive=false;cancelAnimationFrame(id)};onStop(stop);return stop}
+const arrow=(x1,y1,x2,y2,c,w=4)=>{const a=Math.atan2(y2-y1,x2-x1),L=Math.hypot(x2-x1,y2-y1);if(L<3)return '';const hs=Math.min(13,L*.6),bx=x2-hs*Math.cos(a),by=y2-hs*Math.sin(a),px=Math.sin(a)*hs*.55,py=-Math.cos(a)*hs*.55;return `<line x1="${x1}" y1="${y1}" x2="${bx}" y2="${by}" style="stroke:${c};stroke-width:${w};stroke-linecap:round"/><polygon points="${x2},${y2} ${bx+px},${by+py} ${bx-px},${by-py}" style="fill:${c}"/>`};
+
+/* significant-figure checker, shared by the lesson and the practice */
+function sf(s){s=String(s).trim().replace(/^[+-]/,'').replace(/,/g,'');if(!/^\d*\.?\d*$/.test(s)||!/[1-9]/.test(s))return null;
+ const dot=s.includes('.'),ds=[...s],nz=ds.map((c,i)=>/[1-9]/.test(c)?i:-1).filter(i=>i>=0),f=nz[0],l=nz[nz.length-1];
+ const chips=ds.map((c,i)=>c==='.'?{c,pt:1}:i<f?{c,yes:0,why:'zero at the front'}:c!=='0'?{c,yes:1,why:'not a zero'}:i<l?{c,yes:1,why:'zero in between'}:dot?{c,yes:1,why:'end zero + decimal point'}:{c,yes:0,why:'end zero, no decimal point'});
+ return{chips,n:chips.filter(x=>x.yes).length}}
+
+/* ---------- experiments ---------- */
+const W={
+metric(el){
+ const U=[['km','kilometer'],['hm','hectometer'],['dam','dekameter'],['m','meter'],['dm','decimeter'],['cm','centimeter'],['mm','millimeter']],K=['King','Henry','Died','By','Drinking','Chocolate','Milk'];
+ const o=U.map((u,i)=>`<option value="${i}">${u[0]} (${u[1]})</option>`).join('');
+ el.innerHTML=`<div class="ctrl"><label>Number<input id="mN" type="number" step="any" value="2.5"></label><label>From<select id="mF">${o}</select></label><label>To<select id="mT">${o}</select></label></div><div class="stairs" id="mS"></div><div class="answer" id="mO"></div><p class="say" id="mW"></p>`;
+ $('#mF',el).value='0';$('#mT',el).value='3';
+ const up=()=>{const n=parseFloat($('#mN',el).value),i=+$('#mF',el).value,j=+$('#mT',el).value,k=j-i,P=Math.abs(k),s=P>1?'s':'';
+  $('#mS',el).innerHTML=U.map((u,x)=>`<div class="st${x===i?' from':''}${x===j?' to':''}" style="height:${100-x*11}%"><b>${u[0]}</b><small>${K[x]}</small>${x===i?'<small>start</small>':''}${x===j&&x!==i?'<small>end</small>':''}</div>`).join('');
+  if(isNaN(n)){$('#mO',el).textContent='Type a number first.';$('#mW',el).textContent='';return}
+  const v=parseFloat((n*10**k).toPrecision(12));
+  $('#mO',el).innerHTML=`${full(n)} ${U[i][0]} = <span>${full(v)} ${U[j][0]}</span>`;
+  $('#mW',el).innerHTML=k===0?'Same unit, so nothing changes.':k>0?`You go <b>${P} step${s} down</b> the stairs, so move the decimal <b>${P} place${s} to the right</b>. Smaller pieces means you need more of them, so the number gets bigger.`:`You go <b>${P} step${s} up</b> the stairs, so move the decimal <b>${P} place${s} to the left</b>. Bigger pieces means you need fewer of them, so the number gets smaller.`};
+ el.addEventListener('input',up);el.addEventListener('change',up);up()},
+
+sci(el){
+ el.innerHTML=`<div class="ctrl"><label>Type a big or tiny number<input id="sN" type="text" inputmode="decimal" value="45,000"></label></div><div class="chips">${['300,000,000','0.00052','6,400,000','0.0034','7.2'].map(x=>`<button class="chip" data-v="${x}">${x}</button>`).join('')}</div><div class="answer" id="sO"></div><p class="say" id="sW"></p>`;
+ const up=()=>{const raw=$('#sN',el).value,x=Number(raw.replace(/,/g,'').trim());
+  if(!raw.trim()||!isFinite(x)||x===0){$('#sO',el).textContent='Type a number (not zero).';$('#sW',el).textContent='';return}
+  let[m,e]=x.toExponential().split('e');e=+e;const P=Math.abs(e),s=P>1?'s':'';
+  $('#sO',el).innerHTML=`${esc(raw)} = <span>${m} × 10<sup>${e}</sup></span>`;
+  $('#sW',el).innerHTML=e===0?'This number is already between 1 and 10, so the power is 0.':e>0?`The decimal point hops <b>${P} place${s} to the left</b> to make ${m}. It's a <b>big</b> number, so the power is <b>positive</b> (${e}).`:`The decimal point hops <b>${P} place${s} to the right</b> to make ${m}. It's a <b>tiny</b> number, so the power is <b>negative</b> (${e}).`};
+ el.addEventListener('input',up);el.addEventListener('click',ev=>{const b=ev.target.closest('.chip');if(b){$('#sN',el).value=b.dataset.v;up()}});up()},
+
+sigfig(el){
+ el.innerHTML=`<div class="ctrl"><label>Type a measurement<input id="fN" type="text" inputmode="decimal" value="0.00450"></label></div><div class="chips">${['0.00450','1200','1200.','3005','25.0','0.070'].map(x=>`<button class="chip" data-v="${x}">${x}</button>`).join('')}</div><div class="sf" id="fC"></div><div class="answer" id="fO"></div>`;
+ const up=()=>{const r=sf($('#fN',el).value);
+  if(!r){$('#fC',el).innerHTML='';$('#fO',el).textContent='Use digits and at most one decimal point, with at least one digit that isn\'t 0.';return}
+  $('#fC',el).innerHTML=r.chips.map(x=>x.pt?`<div class="d pt"><b>.</b><small>point</small></div>`:`<div class="d ${x.yes?'yes':'no'}"><b>${x.c}</b><small>${x.yes?'counts':'skip'}<br>${x.why}</small></div>`).join('');
+  $('#fO',el).innerHTML=`<span>${r.n}</span> significant figure${r.n>1?'s':''}`};
+ el.addEventListener('input',up);el.addEventListener('click',ev=>{const b=ev.target.closest('.chip');if(b){$('#fN',el).value=b.dataset.v;up()}});up()},
+
+walker(el){let p=0,d=0,mv=[];
+ el.innerHTML=`<div class="btns"><button class="btn" data-m="-1">← Step left 1 m</button><button class="btn" data-m="1">Step right 1 m →</button><button class="btn ghost" data-m="0">Start over</button></div><div id="wF"></div><div class="read"><div class="r"><small>Distance (all the walking)</small><b id="wD"></b></div><div class="r o"><small>Displacement (start → finish)</small><b id="wX"></b></div></div><p class="say" id="wS"></p>`;
+ const draw=fig($('#wF',el),160,(W,H)=>{const pad=22,X=v=>pad+(v+10)/20*(W-2*pad),y=H-50,ev=W<480?5:2;
+  let s=`<line x1="${pad}" y1="${y}" x2="${W-pad}" y2="${y}" style="stroke:var(--ink);stroke-width:2"/>`;
+  for(let v=-10;v<=10;v++){s+=`<line x1="${X(v)}" y1="${y-5}" x2="${X(v)}" y2="${y+5}" style="stroke:var(--soft)"/>`;if(v%ev===0)s+=T(X(v),y+24,v,'fill:var(--soft);font:13px Lexend,sans-serif')}
+  s+=`<line x1="${X(0)}" y1="${y}" x2="${X(0)}" y2="${y-40}" style="stroke:var(--good);stroke-width:2"/><polygon points="${X(0)},${y-40} ${X(0)+16},${y-34} ${X(0)},${y-28}" style="fill:var(--good)"/>`+T(X(0),y+42,'start','fill:var(--good);font:600 13px Lexend,sans-serif');
+  if(p)s+=arrow(X(0),y-62,X(p),y-62,'var(--orange)',5)+T((X(0)+X(p))/2,y-74,(p>0?'+':'')+p+' m','fill:var(--orange);font:600 14px Lexend,sans-serif');
+  s+=`<circle cx="${X(p)}" cy="${y-14}" r="11" style="fill:var(--blue)"/>`;return s});
+ const up=()=>{$('#wD',el).textContent=d+' m';$('#wX',el).textContent=(p>0?'+':'')+p+' m'+(p>0?' right':p<0?' left':'');
+  $('#wS',el).innerHTML=mv.length?`Your steps: ${mv.slice(-24).map(m=>m>0?'+1':'−1').join(' ')}${mv.length>24?' …':''}. Distance adds up <b>every</b> step. Displacement only cares where you ended.`:'Try this: walk 5 steps right, then 5 steps left. You walked 10 m, but you ended where you started, so your displacement is <b>0 m</b>.';draw()};
+ el.addEventListener('click',ev=>{const b=ev.target.closest('[data-m]');if(!b)return;const m=+b.dataset.m;if(!m){p=0;d=0;mv=[]}else if(Math.abs(p+m)<=10){p+=m;d++;mv.push(m)}up()});up()},
+
+speedo(el){let t=0,run=null;
+ el.innerHTML=`<div class="ctrl"><label><span>Starting speed: <output id="aV0"></output></span><input id="a0" type="range" min="0" max="10" value="0"></label><label><span>Acceleration: <output id="aA"></output></span><input id="aa" type="range" min="-3" max="5" value="2"></label></div><div class="btns"><button class="btn" id="aGo">Drive for 5 seconds</button></div><div id="aF"></div><div id="aT"></div><p class="say" id="aS"></p>`;
+ const P=()=>({v0:+$('#a0',el).value,a:+$('#aa',el).value});
+ const st=(v0,a,t)=>{const ts=a<0?v0/-a:Infinity,tt=Math.min(t,ts);return{v:v0+a*tt,x:v0*tt+.5*a*tt*tt}};
+ const draw=fig($('#aF',el),130,(W,H)=>{const{v0,a}=P(),D=Math.max(st(v0,a,5).x,1),L=16,R=W-80,X=x=>L+x/D*(R-L),y=H-34,c=st(v0,a,t);
+  let s=`<rect x="0" y="${y}" width="${W}" height="34" style="fill:var(--line)"/>`;
+  let lx=-Infinity;for(let k=0;k<=5;k++)if(k<=t+1e-9){const xk=X(st(v0,a,k).x);if(k===0||xk-lx>=26){s+=`<line x1="${xk}" y1="${y}" x2="${xk}" y2="${y+34}" style="stroke:var(--orange);stroke-width:2"/>`+T(xk+4,y+22,k+'s','fill:var(--ink);font:600 13px Lexend,sans-serif','start');lx=xk}}
+  const cx=X(c.x);s+=`<rect x="${cx}" y="${y-34}" width="60" height="22" rx="6" style="fill:var(--blue)"/><rect x="${cx+12}" y="${y-48}" width="32" height="16" rx="6" style="fill:var(--blue)"/><circle cx="${cx+14}" cy="${y-10}" r="8" style="fill:var(--ink)"/><circle cx="${cx+46}" cy="${y-10}" r="8" style="fill:var(--ink)"/>`;
+  s+=T(Math.min(cx+30,W-40),y-58,fmt(c.v,1)+' m/s','fill:var(--orange);font:700 16px Lexend,sans-serif');return s});
+ const table=()=>{const{v0,a}=P();let r='';for(let k=0;k<=5;k++){const on=k<=t+1e-9;r+=`<div class="${on?'on':''}"><small>${k} s</small><b>${on?fmt(st(v0,a,k).v,1):'?'}</b></div>`}$('#aT',el).innerHTML=`<p class="tlabel">Speed (m/s) at each second</p><div class="trow">${r}</div>`};
+ const say=()=>{const{v0,a}=P();$('#aV0',el).textContent=v0+' m/s';$('#aA',el).textContent=(a>0?'+':'')+a+' m/s²';
+  $('#aS',el).innerHTML=a>0?`Speed goes <b>up by ${a} m/s every second</b>. That's exactly what ${a} m/s² means. Watch the gaps between seconds get longer as the car gets faster.`:a<0?`Speed goes <b>down by ${-a} m/s every second</b>. Negative acceleration here means slowing down.${v0===0?' Give the car a starting speed first, or there is nothing to slow down from!':''}`:'Acceleration is 0, so the speed never changes. Steady speed = no acceleration. The gaps between seconds stay the same.'};
+ const all=()=>{say();table();draw()};
+ el.addEventListener('input',()=>{if(run){run();run=null}t=0;all()});
+ $('#aGo',el).onclick=()=>{if(run)run();t=0;if(RM){t=5;all();return}run=loop(dt=>{t=Math.min(5,t+dt);table();draw();if(t>=5){run=null;return false}})};
+ all()},
+
+ptgraph(el){const M=[
+ ['Standing still',t=>5,t=>0,'A <b>flat line</b> on the position graph means you are <b>not moving</b>. Your position stays the same, so velocity = 0.'],
+ ['Walking forward slowly',t=>t,t=>1,'A <b>straight line going up</b> means moving forward at a <b>steady speed</b>. The velocity graph is flat because the speed isn\'t changing.'],
+ ['Running forward',t=>3*t,t=>3,'<b>Steeper line = faster.</b> Compare it to walking. The steepness (slope) of the position graph IS the velocity.'],
+ ['Walking backward',t=>10-1.6*t,t=>-1.6,'A line <b>going down</b> means moving <b>backward</b> (back toward 0). The velocity is negative, so it sits below the zero line.'],
+ ['Speeding up',t=>.6*t*t,t=>1.2*t,'A curve that gets <b>steeper and steeper</b> means <b>speeding up</b>. The velocity graph slopes up.'],
+ ['Slowing down',t=>3*t-.3*t*t,t=>3-.6*t,'A curve that gets <b>flatter</b> means <b>slowing down</b>. The velocity graph slopes down to 0, which is when you stop.']];
+ let k=1,tm=0,run=null;
+ el.innerHTML=`<div class="chips">${M.map((m,i)=>`<button class="chip" data-i="${i}">${m[0]}</button>`).join('')}</div><div class="ctrl"><label><span>Scrub time: <output id="gT">0.0 s</output></span><input id="gR" type="range" min="0" max="5" step="0.1" value="0"></label><div class="btns" style="margin:0;align-items:flex-end"><button class="btn" id="gPlay">Play motion</button></div></div><div id="g0"></div><div class="two"><div><p class="tlabel">Position–time graph (meters)</p><div id="g1"></div></div><div><p class="tlabel">Velocity–time graph (m/s)</p><div id="g2"></div></div></div><p class="say" id="gS"></p>`;
+ const d0=fig($('#g0',el),62,(W,H)=>{const pad=28,X=p=>pad+Math.max(0,Math.min(16,p))/16*(W-2*pad),y=H-22,pos=M[k][1](tm),vel=M[k][2](tm);
+  let s=`<line x1="${pad}" y1="${y}" x2="${W-pad}" y2="${y}" style="stroke:var(--line);stroke-width:6;stroke-linecap:round"/>`;
+  for(let m=0;m<=16;m+=4)s+=`<line x1="${X(m)}" y1="${y-6}" x2="${X(m)}" y2="${y+6}" style="stroke:var(--soft)"/>`+T(X(m),y+18,m+' m','fill:var(--soft);font:12px Lexend,sans-serif');
+  const cx=X(pos);
+  if(Math.abs(vel)>.05)s+=arrow(cx,y-14,Math.max(pad,Math.min(W-pad,cx+vel*16)),y-14,'var(--orange)',4);
+  s+=`<circle cx="${cx}" cy="${y-14}" r="9" style="fill:var(--blue)"/>`+T(W/2,13,`at ${fmt(tm,1)} s · position = ${fmt(pos,1)} m · velocity = ${fmt(vel,1)} m/s`,'fill:var(--ink);font:600 13px Lexend,sans-serif');
+  return s});
+ const chart=(f,lo,hi,col)=>(W,H)=>{const l=34,b=40,r=10,tp=10,X=t=>l+t/5*(W-l-r),Y=v=>tp+(hi-v)/(hi-lo)*(H-tp-b);let s='';
+  for(let i=0;i<=4;i++){const v=lo+i*(hi-lo)/4;s+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" style="stroke:var(--line);stroke-width:${v===0?2.5:1}"/>`+T(l-6,Y(v)+4,v,'fill:var(--soft);font:13px Lexend,sans-serif','end')}
+  for(let t=0;t<=5;t++)s+=T(X(t),H-b+18,t,'fill:var(--soft);font:13px Lexend,sans-serif');
+  s+=T((l+W-r)/2,H-4,'time (s)','fill:var(--soft);font:13px Lexend,sans-serif');
+  let d='';for(let i=0;i<=60;i++){const t=i/12;d+=(i?'L':'M')+X(t).toFixed(1)+' '+Y(f(t)).toFixed(1)}
+  s+=`<path d="${d}" style="fill:none;stroke:${col};stroke-width:4;stroke-linecap:round"/>`;
+  s+=`<line x1="${X(tm)}" y1="${tp}" x2="${X(tm)}" y2="${H-b}" style="stroke:var(--soft);stroke-dasharray:4 4"/>`;
+  s+=`<circle cx="${X(tm)}" cy="${Y(f(tm))}" r="7" style="fill:${col};stroke:var(--card);stroke-width:2.5"/>`;
+  return s};
+ const d1=fig($('#g1',el),220,(W,H)=>chart(M[k][1],0,16,'var(--blue)')(W,H)),d2=fig($('#g2',el),220,(W,H)=>chart(M[k][2],-2,6,'var(--orange)')(W,H));
+ const stopPlay=()=>{if(run){run();run=null}$('#gPlay',el).textContent='Play motion'};
+ const drawAll=()=>{$('#gT',el).textContent=fmt(tm,1)+' s';$('#gR',el).value=tm.toFixed(1);d0();d1();d2()};
+ const up=()=>{stopPlay();$$('.chip',el).forEach((b,i)=>b.classList.toggle('sel',i===k));$('#gS',el).innerHTML=M[k][3];drawAll()};
+ el.addEventListener('click',ev=>{const b=ev.target.closest('.chip');if(b){k=+b.dataset.i;tm=0;up()}});
+ $('#gR',el).addEventListener('input',ev=>{stopPlay();tm=+ev.target.value;drawAll()});
+ $('#gPlay',el).onclick=()=>{if(run){stopPlay();return}if(tm>=5)tm=0;if(RM){tm=5;drawAll();return}$('#gPlay',el).textContent='Pause';run=loop(dt=>{tm=Math.min(5,tm+dt);drawAll();if(tm>=5){stopPlay();return false}})};
+ up()},
+
+picker(el){const V=[['v0','v₀','starting velocity'],['v','v','final velocity'],['a','a','acceleration'],['t','t','time'],['dx','Δx','displacement']],N=Object.fromEntries(V.map(v=>[v[0],v[1]]));
+ const E=[{n:'v = v₀ + a·t',vs:['v0','v','a','t'],s:{v:'v = v₀ + a·t',v0:'v₀ = v − a·t',a:'a = (v − v₀) ÷ t',t:'t = (v − v₀) ÷ a'}},
+  {n:'Δx = v₀·t + ½·a·t²',vs:['v0','a','t','dx'],s:{dx:'Δx = v₀·t + ½·a·t²',v0:'v₀ = (Δx − ½·a·t²) ÷ t',a:'a = 2·(Δx − v₀·t) ÷ t²',t:'If v₀ = 0: t = √(2·Δx ÷ a). If v₀ isn\'t 0, ask your teacher (it needs the quadratic formula).'}},
+  {n:'v² = v₀² + 2·a·Δx',vs:['v0','v','a','dx'],s:{v:'v = √(v₀² + 2·a·Δx)',v0:'v₀ = √(v² − 2·a·Δx)',a:'a = (v² − v₀²) ÷ (2·Δx)',dx:'Δx = (v² − v₀²) ÷ (2·a)'}},
+  {n:'Δx = ½·(v₀ + v)·t',vs:['v0','v','t','dx'],s:{dx:'Δx = ½·(v₀ + v)·t',v0:'v₀ = 2·Δx ÷ t − v',v:'v = 2·Δx ÷ t − v₀',t:'t = 2·Δx ÷ (v₀ + v)'}}];
+ el.innerHTML=`<p class="note">Check the 3 things the problem tells you. Then pick the 1 thing it asks for.</p><div class="pick"><div class="ph"><span></span><span>I know it</span><span>Find it</span></div>${V.map(v=>`<div class="pr"><span><b>${v[1]}</b>${v[2]}</span><label class="tg" aria-label="I know ${v[2]}"><input type="checkbox" name="pk" value="${v[0]}"${['v0','a','t'].includes(v[0])?' checked':''}></label><label class="tg" aria-label="Find ${v[2]}"><input type="radio" name="pw" value="${v[0]}"${v[0]==='v'?' checked':''}></label></div>`).join('')}</div><div class="steps" id="pO"></div>`;
+ const up=()=>{const w=$('input[name=pw]:checked',el)?.value;$$('input[name=pk]',el).forEach(cb=>{const isW=cb.value===w;cb.disabled=isW;if(isW)cb.checked=false});const K=$$('input[name=pk]:checked',el).map(x=>x.value),o=$('#pO',el);
+  if(!w){o.innerHTML='<div>Pick the one thing you need to <b>find</b>.</div>';return}
+  if(K.length<3){o.innerHTML=`<div>You need to know <b>3</b> things (you checked ${K.length}). Look for hidden clues: "starts from rest" means v₀ = 0, "stops" means v = 0, "dropped" means v₀ = 0 and a = 9.8 m/s².</div>`;return}
+  const e=E.find(e=>e.vs.includes(w)&&e.vs.every(x=>x===w||K.includes(x)));
+  const miss=V.map(v=>v[0]).filter(x=>x!==w&&!K.includes(x));
+  o.innerHTML=`<div>Use this one: <span>${e.n}</span></div>${e.s[w]===e.n?'':`<div>Rearranged to find ${N[w]}: <span>${e.s[w]}</span></div>`}<div>${miss.length?`It works because it leaves out <b>${N[miss[0]]}</b>, the thing you don't know and don't need.`:'You know a lot! Any equation that has '+N[w]+' in it will work.'}</div>`};
+ el.addEventListener('change',up);up()},
+
+drop(el){const PL=[['Earth',9.8],['Moon',1.6]];let pi=0,TT=3,t=null,run=null;
+ el.innerHTML=`<div class="chips">${PL.map((p,i)=>`<button class="chip" data-p="${i}">${p[0]} (g = ${p[1]} m/s²)</button>`).join('')}${[2,3,4].map(s=>`<button class="chip" data-t="${s}">${s} s drop</button>`).join('')}</div><div class="btns"><button class="btn" id="dGo">Drop the ball</button></div><p class="answer sm" id="dR">Press the button and watch the speed grow.</p><div id="dF"></div><p class="say" id="dS"></p>`;
+ const draw=fig($('#dF',el),380,(W,H)=>{const[nm,g]=PL[pi],Dm=Math.max(1,.5*g*TT*TT),top=24,bot=H-34,Y=d=>top+d/Dm*(bot-top),bx=Math.min(W*.28,150),rx=bx-56;
+  const step=Dm<=10?2:Dm<=25?5:Dm<=60?10:20;
+  let s=`<line x1="${rx}" y1="${top}" x2="${rx}" y2="${bot}" style="stroke:var(--soft);stroke-width:2"/>`;
+  for(let m=0;m<=Dm+1e-9;m+=step)s+=`<line x1="${rx-6}" y1="${Y(m)}" x2="${rx}" y2="${Y(m)}" style="stroke:var(--soft)"/>`+T(rx-10,Y(m)+4,m+' m','fill:var(--soft);font:13px Lexend,sans-serif','end');
+  s+=`<rect x="0" y="${bot+12}" width="${W}" height="${H-bot-12}" style="fill:var(--ground)"/>`;
+  for(let k=0;k<=TT;k++){const d=.5*g*k*k,y=Y(d);s+=`<circle cx="${bx}" cy="${y}" r="11" style="fill:none;stroke:var(--blue);stroke-width:2;stroke-dasharray:4 3"/>`+T(bx+22,y-2,`after ${k} s`,'fill:var(--ink);font:600 14px Lexend,sans-serif','start')+T(bx+22,y+15,`${fmt(g*k,1)} m/s, fallen ${fmt(d,1)} m`,'fill:var(--soft);font:13px Lexend,sans-serif','start')}
+  if(t!==null){s+=`<circle cx="${bx}" cy="${Y(.5*g*t*t)}" r="11" style="fill:var(--orange)"/>`;$('#dR',el).innerHTML=`On ${nm} · Time ${fmt(t,1)} s · speed <span>${fmt(g*t,1)} m/s</span> · fallen ${fmt(.5*g*t*t,1)} m`}
+  return s});
+ const up=()=>{const[nm,g]=PL[pi];$$('.chip[data-p]',el).forEach((b,i)=>b.classList.toggle('sel',i===pi));$$('.chip[data-t]',el).forEach(b=>b.classList.toggle('sel',+b.dataset.t===TT));
+  if(t===null)$('#dR',el).textContent=`Ready on ${nm} (g = ${g} m/s²). Press the button to drop.`;
+  $('#dS',el).innerHTML=`On <b>${nm}</b>, the ball gains <b>${g} m/s</b> every second. Look at the gaps between the ghost balls — each second it falls farther because it keeps speeding up.`;draw()};
+ el.addEventListener('click',ev=>{const b=ev.target.closest('.chip');if(!b)return;if(run){run();run=null}t=null;if(b.dataset.p!==undefined)pi=+b.dataset.p;if(b.dataset.t!==undefined)TT=+b.dataset.t;up()});
+ $('#dGo',el).onclick=()=>{if(run)run();t=0;if(RM){t=TT;draw();return}run=loop(dt=>{t=Math.min(TT,t+dt);draw();if(t>=TT){run=null;return false}})};
+ up()},
+
+cliff(el){let t=null,run=null;
+ el.innerHTML=`<div class="ctrl"><label><span>Cliff height: <output id="ch"></output></span><input id="cH" type="range" min="5" max="80" value="20"></label><label><span>Sideways speed: <output id="cv"></output></span><input id="cV" type="range" min="0" max="30" value="10"></label></div><div class="btns"><button class="btn" id="cGo">Launch!</button></div><div id="cF"></div><p class="note">Orange ball: thrown sideways. Blue ball: just dropped. The dotted lines show where both balls are every half second.</p><div class="steps" id="cS"></div>`;
+ const P=()=>{const h=+$('#cH',el).value,v=+$('#cV',el).value,TT=Math.sqrt(2*h/G);return{h,v,TT,x:v*TT}};
+ const draw=fig($('#cF',el),320,(W,H)=>{const{h,v,TT,x}=P(),x0=-16,x1=Math.max(40,30*TT*1.08),top=14,bot=H-28,L=0,R=W-12,X=a=>L+(a-x0)/(x1-x0)*(R-L)+8,yw=Math.max(25,h*1.25),Y=b=>bot-b/yw*(bot-top);
+  let s=`<rect x="0" y="${bot}" width="${W}" height="${H-bot}" style="fill:var(--ground)"/><rect x="0" y="${Y(h)}" width="${X(0)-8}" height="${bot-Y(h)}" style="fill:var(--rock)"/>`+T((X(0)-8)/2,(Y(h)+bot)/2+5,h+' m','fill:var(--ink);font:700 14px Lexend,sans-serif');
+  let d='';for(let i=0;i<=40;i++){const tt=TT*i/40;d+=(i?'L':'M')+X(v*tt).toFixed(1)+' '+Y(h-.5*G*tt*tt).toFixed(1)}
+  s+=`<path d="${d}" style="fill:none;stroke:var(--orange);stroke-width:2;stroke-dasharray:6 5"/>`;
+  if(t!==null)for(let tt=0;tt<=Math.min(t,TT)+1e-9;tt+=.5){const yy=Y(h-.5*G*tt*tt);s+=`<line x1="${X(0)}" y1="${yy}" x2="${X(v*tt)}" y2="${yy}" style="stroke:var(--soft);stroke-dasharray:2 4"/><circle cx="${X(0)}" cy="${yy}" r="6" style="fill:none;stroke:var(--blue);stroke-width:2"/><circle cx="${X(v*tt)}" cy="${yy}" r="6" style="fill:none;stroke:var(--orange);stroke-width:2"/>`}
+  const tc=t===null?0:Math.min(t,TT),yc=Y(h-.5*G*tc*tc);
+  s+=`<circle cx="${X(0)}" cy="${yc}" r="8" style="fill:var(--blue)"/><circle cx="${X(v*tc)}" cy="${yc}" r="8" style="fill:var(--orange)"/>`;
+  s+=T(Math.min(Math.max(X(x),70),W-70),bot+20,`lands ${fmt(x,1)} m out`,'fill:var(--ink);font:600 13px Lexend,sans-serif');return s});
+ const steps=()=>{const{h,v,TT,x}=P();$('#ch',el).textContent=h+' m';$('#cv',el).textContent=v+' m/s';
+  $('#cS',el).innerHTML=`<div><b>Step 1. Time in the air (only height matters)</b><p>t = √(2 × h ÷ g) = √(2 × ${h} ÷ 9.8) = <span>${fmt(TT,3)} s</span></p></div><div><b>Step 2. How far sideways</b><p>x = v × t = ${v} × ${fmt(TT,3)} = <span>${fmt(x)} m</span></p></div><div>Move the <b>speed</b> slider: the time stays ${fmt(TT,3)} s. Only the <b>height</b> changes the time!</div>`};
+ el.addEventListener('input',()=>{if(run){run();run=null}t=null;steps();draw()});
+ $('#cGo',el).onclick=()=>{if(run)run();const{TT}=P();t=0;if(RM){t=TT;draw();return}run=loop(dt=>{t=Math.min(TT,t+dt);draw();if(t>=TT){run=null;return false}})};
+ steps();draw()},
+
+planet(el){const P=[['Earth',9.8],['Moon',1.6],['Mars',3.7],['Jupiter',24.8]];let k=0;
+ el.innerHTML=`<div class="ctrl"><label><span>Mass: <output id="pm"></output></span><input id="pM" type="range" min="1" max="120" value="50"></label></div><div class="chips">${P.map((p,i)=>`<button class="chip" data-i="${i}">${p[0]}</button>`).join('')}</div><div class="read"><div class="r"><small>Mass (how much stuff)</small><b id="pMa"></b></div><div class="r o"><small>Weight (gravity's pull)</small><b id="pW"></b></div></div><div class="answer sm" id="pE"></div><div class="bars" id="pB"></div><p class="say" id="pS"></p>`;
+ const up=()=>{const m=+$('#pM',el).value,[nm,g]=P[k];$('#pm',el).textContent=m+' kg';$('#pMa',el).textContent=m+' kg';$('#pW',el).textContent=fmt(m*g,1)+' N';
+  $$('.chip',el).forEach((b,i)=>b.classList.toggle('sel',i===k));
+  $('#pE',el).innerHTML=`On ${nm}: W = m × g = ${m} × ${g} = <span>${fmt(m*g,1)} N</span>`;
+  $('#pB',el).innerHTML=P.map((p,i)=>`<div class="bar${i===k?' sel':''}"><b>${p[0]}</b><i style="width:${Math.max(2,p[1]/24.8*100)}%"></i><span>${fmt(m*p[1],1)} N</span></div>`).join('');
+  $('#pS',el).innerHTML=`The mass is <b>${m} kg on every planet</b>. Only the weight changes, because each planet pulls with a different g.`};
+ el.addEventListener('input',up);el.addEventListener('click',ev=>{const b=ev.target.closest('.chip');if(b){k=+b.dataset.i;up()}});up()},
+
+box(el,o){const S=[['No friction',0,0],['Ice',.1,.05],['Wood',.5,.3],['Rubber on concrete',1,.8]];let si=o.s??2,v=0,off=0,fr=0,net=0,a=0,mode='still',lastKey='',dirty=true;
+ el.innerHTML=`<div class="ctrl"><label><span>Box mass: <output id="bm"></output></span><input id="bM" type="range" min="1" max="50" value="${o.m??10}"></label><label><span>Your push: <output id="bf"></output></span><input id="bF" type="range" min="0" max="200" step="5" value="${o.F??0}"></label></div><div class="chips">${S.map((x,i)=>`<button class="chip" data-i="${i}">${x[0]}</button>`).join('')}<button class="chip" data-stop="1">Stop the box</button></div><div id="bFig"></div><div class="read"><div class="r o"><small>Your push →</small><b id="r1"></b></div><div class="r"><small>Friction ←</small><b id="r2"></b></div><div class="r o"><small>Net force</small><b id="r3"></b></div><div class="r"><small>Acceleration = F<sub>net</sub> ÷ m</small><b id="r4"></b></div><div class="r"><small>Speed</small><b id="r5"></b></div></div><p class="say" id="bS"></p><p class="note" id="bN"></p>`;
+ const g=()=>({m:+$('#bM',el).value,F:+$('#bF',el).value});
+ const draw=fig($('#bFig',el),260,(W,H)=>{const{m,F}=g(),N=m*G,fl=H-72,bs=Math.min(92,52+m*.8),cx=W/2,bl=cx-bs/2,sc=Math.min(1.1,(W*.4)/200);
+  const Lv=Math.min(54,22+m*.65);
+  let s=`<rect x="0" y="${fl}" width="${W}" height="${H-fl}" style="fill:var(--line)"/>`;
+  for(let x=-(off%44);x<W;x+=44)s+=`<line x1="${x}" y1="${fl+6}" x2="${x+20}" y2="${fl+6}" style="stroke:var(--soft);stroke-width:3;stroke-linecap:round"/>`;
+  s+=`<rect x="${bl}" y="${fl-bs}" width="${bs}" height="${bs}" rx="6" style="fill:var(--org2);stroke:var(--orange);stroke-width:3"/>`+T(cx,fl-bs/2+5,m+' kg','fill:var(--ink);font:700 15px Lexend,sans-serif');
+  /* vertical FBD arrows: Normal (up) and Weight (down) */
+  s+=arrow(cx,fl-bs-2,cx,fl-bs-2-Lv,'var(--good)',4)+T(cx+10,fl-bs-Lv/2-2,'Fₙ '+fmt(N,0)+' N','fill:var(--good);font:600 13px Lexend,sans-serif','start');
+  s+=arrow(cx,fl+2,cx,fl+2+Lv,'var(--soft)',4)+T(cx+10,fl+Lv/2+8,'W '+fmt(N,0)+' N','fill:var(--soft);font:600 13px Lexend,sans-serif','start');
+  if(F>0){const L=Math.min(F*sc+14,Math.max(18,bl-16));s+=arrow(bl-L-4,fl-bs/2,bl-4,fl-bs/2,'var(--orange)',6)+T(bl-6,fl-bs/2-14,'push '+fmt(F,1)+' N','fill:var(--orange);font:600 13px Lexend,sans-serif','end')}
+  if(fr>.01){const L=Math.min(fr*sc+14,Math.max(18,bl-12));s+=arrow(bl,fl-8,bl-L,fl-8,'var(--bad)',5)+T(Math.max(66,bl-L/2),fl+28,'friction '+fmt(fr,1)+' N','fill:var(--bad);font:600 13px Lexend,sans-serif')}
+  if(v>.01)s+=arrow(cx+bs/2+12,fl-bs/2,cx+bs/2+58,fl-bs/2,'var(--blue)',3)+T(cx+bs/2+12,fl-bs/2-12,'moving →','fill:var(--blue);font:600 13px Lexend,sans-serif','start');
+  return s});
+ const step=dt=>{const{m,F}=g(),N=m*G,[,ms,mk]=S[si];
+  if(v<=0){v=0;if(F>ms*N+1e-9){fr=mk*N}else{fr=F;net=0;a=0;mode='still';return false}}else fr=mk*N;
+  net=F-fr;a=net/m;v+=a*dt;if(v<=0){v=0}mode=Math.abs(net)<1e-6?'steady':net>0?'faster':'slower';if(!RM)off+=v*dt*30;return true};
+ const text=()=>{const{m,F}=g(),N=m*G,[nm,ms,mk]=S[si];
+  $('#bm',el).textContent=m+' kg';$('#bf',el).textContent=F+' N';
+  $('#r1',el).textContent=fmt(F,1)+' N';$('#r2',el).textContent=fmt(fr,1)+' N';$('#r3',el).textContent=fmt(net,1)+' N';$('#r4',el).textContent=fmt(a,2)+' m/s²';$('#r5',el).textContent=fmt(v,1)+' m/s';
+  const key=mode+si+(F>0)+(v>0)+Math.round(ms*N);if(key===lastKey)return;lastKey=key;
+  $$('.chip[data-i]',el).forEach((b,i)=>b.classList.toggle('sel',i===si));
+  $('#bS',el).innerHTML=mode==='still'?(F===0?'Nobody is pushing, so nothing happens. The box stays still (Newton\'s 1st law).':`The box doesn't move. Friction pushes back just as hard as you push, so the net force is 0. On ${nm.toLowerCase()} you need <b>more than ${fmt(ms*N,1)} N</b> to get this box started.`)
+   :mode==='faster'?'Your push beats friction, so there is a net force forward. The box <b>speeds up</b>. That\'s Newton\'s 2nd law: a = F<sub>net</sub> ÷ m.'
+   :mode==='steady'?(F===0?'Nobody is pushing and there is no friction, and the box <b>keeps sliding at the same speed forever</b>. That\'s Newton\'s 1st law!':'Push and friction are equal, so the net force is 0. The box keeps moving at a <b>steady speed</b> (Newton\'s 1st law).')
+   :'Friction is bigger than your push, so the net force points backward. The box <b>slows down</b> and will stop.';
+  $('#bN',el).innerHTML=`Free-body diagram: Weight W = m × g = ${fmt(N,1)} N down, and normal force Fₙ = ${fmt(N,1)} N up, so vertical forces cancel. ${si?`Grippiness of ${nm.toLowerCase()}: μ = ${ms} to get it started, μ = ${mk} once it slides.`:'No friction at all on this floor.'}`};
+ el.addEventListener('click',ev=>{const b=ev.target.closest('.chip');if(!b)return;if(b.dataset.stop){v=0}else{si=+b.dataset.i}lastKey='';dirty=true});
+ el.addEventListener('input',()=>{lastKey='';dirty=true});
+ loop(dt=>{const moved=step(dt);if(moved||dirty){text();draw();dirty=false}})}
+};
+
+/* ---------- units: lessons, cheat sheets, practice ---------- */
+const mc=(q,right,wrong,h,st)=>{const c=[right,...wrong].map((t,i)=>({t,i})).sort(()=>Math.random()-.5);return{q,type:'mc',c:c.map(x=>x.t),ans:c.findIndex(x=>x.i===0),h,st}};
+const nq=(q,ans,u,h,st,extra={})=>({q,type:'num',ans,u,h,st,...extra});
+const sup=(a,b)=>`${a} × 10<sup>${b}</sup>`;
+const close=(a,b)=>Math.abs(a-b)<=Math.max(Math.abs(b)*.02,.011);
+
+const UN=[
+{name:'Measuring',sub:'Metric units, scientific notation, sig figs',
+steps:[
+ {t:'What is physics?',p:`<p><b>Physics is the study of how things move, and why.</b></p><p>Why does a dropped phone fall down? Why does a car speed up when you press the gas? Why is a full shopping cart harder to push than an empty one? Physics answers questions like these.</p><p>Physicists answer them by <b>measuring</b> things: how far, how fast, how heavy, how long. That's why Unit 1 is all about measuring.</p>`,l:`Every time you throw a ball, ride a bike or jump, you're doing a physics experiment without knowing it.`},
+ {t:'Metric units',p:`<p>Scientists everywhere use the same units so everyone can check each other's answers. The three you need most:</p><ul class="big"><li><b>meter (m)</b> for length: how long or how far</li><li><b>kilogram (kg)</b> for mass: how much stuff</li><li><b>second (s)</b> for time</li></ul><p>Always write the unit after a number. "5" means nothing. "5 m" means something.</p>`,l:`A meter is about one big step. A kilogram is about a 1-liter bottle of water. A second is about how long it takes to say "one Mississippi."`},
+ {t:'The metric staircase',w:'metric',wt:'Climb the stairs',p:`<p>A prefix in front of a unit tells you how big it is:</p><ul class="big"><li><b>kilo</b> (k) = 1,000. So 1 km = 1,000 m</li><li><b>centi</b> (c) = one hundredth. So 100 cm = 1 m</li><li><b>milli</b> (m) = one thousandth. So 1,000 mm = 1 m</li></ul><p><b>The rule:</b> going <b>down</b> the stairs, move the decimal <b>right</b>. Going <b>up</b>, move it <b>left</b>. One step = one place.</p>`,l:`Memory trick for the stairs, top to bottom: <b>K</b>ing <b>H</b>enry <b>D</b>ied <b>B</b>y <b>D</b>rinking <b>C</b>hocolate <b>M</b>ilk. That's kilo, hecto, deka, Base unit, deci, centi, milli. It works the same for meters, grams and liters.`},
+ {t:'Scientific notation',w:'sci',wt:'Turn a number into scientific notation',p:`<p>It's a short way to write really <b>huge</b> or really <b>tiny</b> numbers.</p><p class="eqline">(a number from 1 to 10) × 10<sup>number of hops</sup></p><ul class="big"><li>Big number → <b>positive</b> power. 45,000 = 4.5 × 10<sup>4</sup></li><li>Tiny number → <b>negative</b> power. 0.0032 = 3.2 × 10<sup>−3</sup></li></ul><p>To find the power, count how many places the decimal point hops.</p>`,l:`It's a nickname for a long number. Writing 300,000,000 is a pain. 3 × 10<sup>8</sup> is quick.`},
+ {t:'Significant figures',w:'sigfig',wt:'Count the sig figs',p:`<p>Sig figs are the digits in a measurement that actually <b>count</b>. They show how carefully something was measured.</p><ol class="big"><li><b>Non-zero digits always count.</b> 4.56 has 3</li><li><b>Zeros in between count.</b> 3005 has 4</li><li><b>Zeros at the front never count.</b> 0.0045 has 2</li><li><b>Zeros at the end count only if there's a decimal point.</b> 25.0 has 3, but 1200 has 2</li></ol>`,l:`Zeros at the front are just placeholders, like empty seats before a show starts. They don't tell you anything about the measurement.`}],
+cheat:[
+ {n:'Base units',f:'m · kg · s',v:[['m','meter','length'],['kg','kilogram','mass'],['s','second','time']]},
+ {n:'Metric prefixes',f:'k = 1,000 · c = 1/100 · m = 1/1,000',w:'Down the stairs → decimal moves right. Up the stairs → decimal moves left. One step = one place.',v:[['kilo (k)','× 1,000','1 km = 1,000 m'],['centi (c)','÷ 100','100 cm = 1 m'],['milli (m)','÷ 1,000','1,000 mm = 1 m']],e:'King Henry Died By Drinking Chocolate Milk.'},
+ {n:'Scientific notation',f:'a × 10ⁿ',w:'a is between 1 and 10. n = how many places the decimal hops.',v:[['n positive','big number','45,000 = 4.5 × 10⁴'],['n negative','tiny number','0.0032 = 3.2 × 10⁻³']]},
+ {n:'Sig fig rules',f:'Count what counts',w:'Non-zero digits count. Zeros in between count. Front zeros never count. End zeros count only with a decimal point.',v:[['4.56','3','all non-zero'],['3005','4','zeros in between'],['0.0045','2','front zeros skip'],['25.0','3','end zero + point'],['1200','2','end zeros, no point']]}],
+qs:[
+ ()=>{const k=pick([1.5,2,3.2,4,7.5,12]);return nq(`A trail is ${k} km long. How many <b>meters</b> is that?`,k*1000,'m','km to m is 3 steps <b>down</b> the stairs. Move the decimal 3 places right (that\'s × 1,000).',[`Know: ${k} km`,'Want: meters','1 km = 1,000 m',`${k} × 1,000 = ${full(k*1000)}`,`Answer: ${full(k*1000)} m`],{kind:'metric'})},
+ ()=>{const k=pick([25,150,80,340,5]);return nq(`A rope is ${k} cm long. How many <b>meters</b> is that?`,k/100,'m','cm to m is 2 steps <b>up</b> the stairs. Move the decimal 2 places left (÷ 100).',[`Know: ${k} cm`,'Want: meters','100 cm = 1 m',`${k} ÷ 100 = ${full(k/100)}`,`Answer: ${full(k/100)} m`],{kind:'metric'})},
+ ()=>{const k=pick([2500,750,4000,125]);return nq(`A bag of flour has a mass of ${k} g. What is that in <b>kilograms</b>?`,k/1000,'kg','The staircase works for grams too. g to kg is 3 steps <b>up</b>: decimal 3 places left (÷ 1,000).',[`Know: ${k} g`,'Want: kilograms','1 kg = 1,000 g',`${k} ÷ 1,000 = ${full(k/1000)}`,`Answer: ${full(k/1000)} kg`],{kind:'metric'})},
+ ()=>{const k=pick([3.5,0.8,2.25]);return nq(`A table is ${k} m long. How many <b>millimeters</b> is that?`,k*1000,'mm','m to mm is 3 steps <b>down</b>: decimal 3 places right (× 1,000).',[`Know: ${k} m`,'Want: millimeters','1 m = 1,000 mm',`${k} × 1,000 = ${full(k*1000)}`,`Answer: ${full(k*1000)} mm`],{kind:'metric'})},
+ ()=>{const s=pick(['0.0045','120.0','3005','1200','7.80','0.060','505.0']),r=sf(s);return nq(`How many significant figures are in <b>${s}</b>?`,r.n,'sig figs','Go digit by digit. Non-zero counts. Zeros in between count. Front zeros never count. End zeros count only with a decimal point.',r.chips.filter(x=>!x.pt).map(x=>`${x.c}: ${x.yes?'counts':'skip'} (${x.why})`).concat(`Answer: ${r.n}`))},
+ ()=>{const m=pick([2.5,4.5,3.2,6.1,7.8]),e=pick([3,4,5,6,-2,-3,-4]),x=m*10**e,dec=e>0?Math.round(x).toLocaleString('en-US'):x.toFixed(1-e);return mc(`Which is <b>${dec}</b> written in scientific notation?`,sup(m,e),[sup(m,-e),sup(m,e>0?e-1:e+1),sup(fmt(m*10,1),e-1)],e>0?'Big number → positive power. Count how many places the decimal hops left to get a number between 1 and 10.':'Tiny number → negative power. Count how many places the decimal hops right to get a number between 1 and 10.',[`Move the decimal to make ${m}, a number between 1 and 10`,`It hopped ${Math.abs(e)} places ${e>0?'left':'right'}`,`${e>0?'Big':'Tiny'} number, so the power is ${e}`,`Answer: ${sup(m,e)}`,`(${sup(fmt(m*10,1),e-1)} is the same amount, but the first number must be between 1 and 10.)`])},
+ ()=>mc('What is the metric base unit for <b>length</b>?','meter (m)',['kilogram (kg)','second (s)','foot (ft)'],'Length = how long or how far.',['Length → meter (m)','Mass → kilogram (kg)','Time → second (s)']),
+ ()=>mc('Which unit measures <b>mass</b>?','kilogram (kg)',['meter (m)','second (s)','newton (N)'],'Mass = how much stuff is in something.',['Mass is measured in kilograms (kg).','Newtons measure force, like weight. That comes in Unit 4.']),
+ ()=>mc('Physics is mostly the study of…','how things move, and why',['living things and cells','chemical reactions','rocks and the Earth'],'Think: motion, forces, falling, speeding up.',['Physics = motion, forces and energy: how things move and why.'])]},
+
+{name:'Linear motion',sub:'Distance, velocity, acceleration, graphs',
+steps:[
+ {t:'Distance vs. displacement',w:'walker',wt:'Walk the number line',p:`<p><b>Position</b> = where you are, compared to a starting point (0).</p><p><b>Distance</b> = the total ground you covered. No direction. Never negative.</p><p><b>Displacement</b> = how far you ended up from where you started, <b>plus a direction</b>.</p><p class="eqline">Δx = final position − starting position</p><p>The triangle <b>Δ</b> (delta) just means "change in."</p>`,l:`Run one lap around a 400 m track and stop where you started. Distance = 400 m. Displacement = 0 m, because you ended up right where you began.`},
+ {t:'Velocity',p:`<p><b>Speed</b> = how fast. <b>Velocity</b> = how fast <b>and which way</b>.</p><p class="eqline">average velocity: v = Δx ÷ Δt</p><p>That means displacement divided by time. Units: meters per second (<b>m/s</b>).</p><p><b>Example:</b> You walk 100 m east in 50 s. v = 100 ÷ 50 = <b>2 m/s east</b>.</p><p><b>Instantaneous velocity</b> = your velocity at one exact moment. It's what a speedometer shows <i>right now</i>.</p>`,l:`Average velocity is like your average grade for the whole quarter. Instantaneous velocity is like your score on one single quiz.`},
+ {t:'Acceleration',w:'speedo',wt:'Drive the car',p:`<p><b>Acceleration</b> = how quickly your velocity changes.</p><p class="eqline">a = Δv ÷ Δt</p><p>That's (final velocity − starting velocity) ÷ time. Units: <b>m/s²</b>. Read it as "m/s gained every second."</p><p><b>Example:</b> A car goes from 0 to 20 m/s in 4 s. a = (20 − 0) ÷ 4 = <b>5 m/s²</b>. Every second it gets 5 m/s faster.</p><p><b>Uniform acceleration</b> means the acceleration stays the same the whole time, so speed changes by the same amount every second.</p>`,l:`Speeding up, slowing down and turning are all acceleration. Driving at a steady 30 m/s in a straight line is NOT acceleration.`},
+ {t:'Position–time graphs',w:'ptgraph',wt:'Pick a motion, see its graph',p:`<p>A graph is a picture of the motion. On a <b>position–time</b> graph:</p><ul class="big"><li><b>Flat line</b> = not moving</li><li><b>Steeper</b> = faster</li><li><b>Going up</b> = moving forward. <b>Going down</b> = moving backward</li><li><b>Curved</b> = speed is changing (accelerating)</li></ul><p>The <b>slope</b> (steepness) of a position–time graph = the <b>velocity</b>.</p>`,l:`Picture the line as a hill you're biking up. A steep hill means your position changes a lot in a short time, so you're moving fast.`},
+ {t:'The motion equations',w:'picker',wt:'Which equation do I use?',p:`<p>When acceleration is steady, these equations solve almost every problem:</p><p class="eqline">v = v₀ + a·t</p><br><p class="eqline">Δx = v₀·t + ½·a·t²</p><br><p class="eqline">v² = v₀² + 2·a·Δx</p><p>(Some classes also use Δx = ½·(v₀ + v)·t.)</p><p>There are only 5 letters: <b>v₀</b> (start velocity), <b>v</b> (end velocity), <b>a</b>, <b>t</b>, <b>Δx</b>. Each equation leaves one letter out. <b>Pick the one that leaves out the letter you don't know and don't need.</b></p>`,l:`Hidden clues in word problems: "starts from rest" means v₀ = 0. "Comes to a stop" means v = 0. "Dropped" means v₀ = 0 and a = 9.8 m/s².`}],
+cheat:[
+ {n:'Displacement',f:'Δx = x<sub>final</sub> − x<sub>start</sub>',w:'How far you ended up from the start, with direction. Distance is all the ground covered, no direction.',v:[['Δx','displacement','m'],['Δ','"change in"','']]},
+ {n:'Average velocity',f:'v = Δx ÷ Δt',w:'Displacement divided by time.',v:[['v','velocity','m/s'],['Δx','displacement','m'],['Δt','time','s']],e:'You know how far and how long.'},
+ {n:'Acceleration',f:'a = Δv ÷ Δt',w:'(final velocity − starting velocity) ÷ time. Negative while moving forward means slowing down.',v:[['a','acceleration','m/s²'],['Δv','change in velocity','m/s'],['Δt','time','s']]},
+ {n:'Motion equations (steady acceleration)',f:'v = v₀ + a·t<br>Δx = v₀·t + ½·a·t²<br>v² = v₀² + 2·a·Δx',w:'Pick the one that leaves out the letter you don\'t know and don\'t need.',v:[['v₀','starting velocity','m/s'],['v','final velocity','m/s'],['a','acceleration','m/s²'],['t','time','s'],['Δx','displacement','m']],e:'"From rest" → v₀ = 0. "Stops" → v = 0.'},
+ {n:'Reading position–time graphs',f:'slope = velocity',v:[['flat','not moving',''],['straight, up','steady speed forward',''],['steeper','faster',''],['going down','moving backward',''],['curving','speeding up or slowing down','']]}],
+qs:[
+ ()=>{const a=pick([4,5,6,7,8,9]),b=pick([1,2,3]);return nq(`You walk ${a} m east, then turn around and walk ${b} m west. What total <b>distance</b> did you walk?`,a+b,'m','Distance = ALL the ground you covered. Direction doesn\'t matter, so just add.',[`Know: ${a} m and ${b} m`,'Want: total distance','Add up every piece of walking',`${a} + ${b} = ${a+b}`,`Answer: ${a+b} m`],{diag:x=>close(x,a-b)?'That\'s the displacement! Distance adds every step, even when you turn around.':null})},
+ ()=>{const a=pick([4,5,6,7,8,9]),b=pick([1,2,3]);return nq(`You walk ${a} m east, then turn around and walk ${b} m west. What is your <b>displacement</b>?`,a-b,'m east','Displacement = where you ended compared to where you started. Call east + and west −.',[`Know: +${a} m (east), −${b} m (west)`,'Want: displacement',`Δx = ${a} − ${b}`,`= ${a-b}`,`Answer: ${a-b} m east`],{diag:x=>close(x,a+b)?'That\'s the total distance! Displacement subtracts the trip back west.':null})},
+ ()=>{const[d,t]=pick([[100,20],[150,30],[240,40],[300,25],[90,15],[200,50]]);return nq(`A runner goes ${d} m straight down a track in ${t} s. What is the average velocity?`,d/t,'m/s','Use v = Δx ÷ Δt. Distance on top, time on the bottom.',[`Know: Δx = ${d} m, Δt = ${t} s`,'Want: v',`v = Δx ÷ Δt`,`v = ${d} ÷ ${t} = ${fmt(d/t)}`,`Answer: ${fmt(d/t)} m/s`])},
+ ()=>{const[v0,v,t]=pick([[0,20,4],[5,25,5],[10,30,4],[0,18,6],[2,14,3]]);return nq(`A car speeds up from ${v0} m/s to ${v} m/s in ${t} s. What is its acceleration?`,(v-v0)/t,'m/s²','Use a = (final velocity − starting velocity) ÷ time.',[`Know: v₀ = ${v0} m/s, v = ${v} m/s, t = ${t} s`,'Want: a','a = (v − v₀) ÷ t',`a = (${v} − ${v0}) ÷ ${t} = ${v-v0} ÷ ${t} = ${fmt((v-v0)/t)}`,`Answer: ${fmt((v-v0)/t)} m/s²`])},
+ ()=>{const[v0,t]=pick([[20,4],[30,5],[15,3],[24,6]]);return nq(`A car going ${v0} m/s brakes and comes to a stop in ${t} s. What is its acceleration?`,-v0/t,'m/s²','"Comes to a stop" means the final velocity is 0. Slowing down gives a <b>negative</b> answer.',[`Know: v₀ = ${v0} m/s, v = 0 m/s, t = ${t} s`,'Want: a','a = (v − v₀) ÷ t',`a = (0 − ${v0}) ÷ ${t} = ${fmt(-v0/t)}`,`Answer: ${fmt(-v0/t)} m/s² (the minus means slowing down)`])},
+ ()=>{const a=pick([2,3,4,5]),t=pick([3,4,6]);return nq(`A bike starts from rest and speeds up at ${a} m/s² for ${t} s. How fast is it going at the end?`,a*t,'m/s','"Starts from rest" means v₀ = 0. Use v = v₀ + a·t.',[`Know: v₀ = 0, a = ${a} m/s², t = ${t} s`,'Want: v','v = v₀ + a·t',`v = 0 + ${a} × ${t} = ${a*t}`,`Answer: ${a*t} m/s`])},
+ ()=>{const a=pick([2,4,6]),t=pick([2,3,4,5]);return nq(`A cart starts from rest and speeds up at ${a} m/s² for ${t} s. How far does it travel?`,.5*a*t*t,'m','Use Δx = v₀·t + ½·a·t². Since v₀ = 0, the first part is 0. Square the time first!',[`Know: v₀ = 0, a = ${a} m/s², t = ${t} s`,'Want: Δx','Δx = v₀·t + ½·a·t²',`Δx = 0 + ½ × ${a} × ${t}² = ½ × ${a} × ${t*t}`,`Answer: ${fmt(.5*a*t*t)} m`],{diag:x=>close(x,a*t*t)?'Almost! Don\'t forget the ½ in ½·a·t².':close(x,.5*a*t)?'Almost! Remember to square the time (t²).':null})},
+ ()=>{const[v0,a,dx,v]=pick([[0,2,25,10],[0,4,18,12],[0,5,10,10],[6,2,16,10],[0,3,24,12]]);return nq(`A car starts at ${v0} m/s and speeds up at ${a} m/s² over a distance of ${dx} m. What is its final speed?`,v,'m/s','Notice there is no time given! Pick the equation without t: v² = v₀² + 2·a·Δx. Don\'t forget the square root at the end.',[`Know: v₀ = ${v0} m/s, a = ${a} m/s², Δx = ${dx} m (no time!)`,'Want: v','v² = v₀² + 2·a·Δx',`v² = ${v0}² + 2 × ${a} × ${dx} = ${v*v}`,`v = √${v*v} = ${v}`,`Answer: ${v} m/s`],{diag:x=>close(x,v*v)?'You found v²! Take the square root to get v.':null})},
+ ()=>mc('On a position–time graph, a <b>flat</b> (horizontal) line means the object is…','not moving',['moving at a steady speed','speeding up','moving backward'],'Flat means the position isn\'t changing.',['Flat line → position stays the same → not moving → velocity = 0.']),
+ ()=>mc('On a position–time graph, the <b>slope</b> (steepness) of the line tells you the…','velocity',['acceleration','distance','time'],'Steeper = faster.',['Slope of a position–time graph = velocity.','Steeper line → bigger velocity.']),
+ ()=>mc('A car drives at a steady 20 m/s in a straight line. What is its acceleration?','0 m/s²',['20 m/s²','9.8 m/s²','It depends on how long it drives'],'Acceleration = change in velocity. Is the velocity changing?',['Velocity stays at 20 m/s → no change → acceleration = 0.']),
+ ()=>mc('You run one full lap around a 400 m track and stop at your starting line. What is your <b>displacement</b>?','0 m',['400 m','200 m','800 m'],'Displacement only cares where you ended compared to where you started.',['You ended exactly where you started → displacement = 0 m.','(Your distance was 400 m.)'])]},
+
+{name:'Gravity & projectiles',sub:'Falling objects, things thrown sideways',
+steps:[
+ {t:'Gravity makes things speed up',w:'drop',wt:'Drop a ball',p:`<p>Near Earth, anything falling <b>speeds up by 9.8 m/s every second</b>. That number has its own letter:</p><p class="eqline">g = 9.8 m/s²</p><p>After 1 s a dropped ball is going 9.8 m/s. After 2 s, 19.6 m/s. After 3 s, 29.4 m/s.</p><p><b>Big surprise:</b> without air in the way, heavy and light things fall at the <b>same rate</b>. A bowling ball and a tennis ball dropped together land together.</p>`,l:`A feather falls slowly only because air pushes on it. On the Moon (no air), an astronaut dropped a hammer and a feather, and they hit the ground at the same time.`},
+ {t:'The falling equations',p:`<p>"Dropped" means it starts at 0 m/s. So the motion equations get simpler:</p><p class="eqline">speed after t seconds: v = g·t</p><br><p class="eqline">distance fallen: d = ½·g·t²</p><p><b>Example:</b> A rock is dropped off a bridge and hits the water after 2 s.</p><ul class="big"><li>Speed: v = 9.8 × 2 = <b>19.6 m/s</b></li><li>Height: d = ½ × 9.8 × 2² = 4.9 × 4 = <b>19.6 m</b></li></ul><p>Square the time <b>first</b>, then multiply.</p>`,l:`½ × 9.8 is 4.9, so you can always write d = 4.9 × t². One less step!`},
+ {t:'Horizontal projectiles',w:'cliff',wt:'Launch a ball off a cliff',p:`<p>A <b>projectile</b> is anything thrown or launched where only gravity acts on it. "Horizontal" means it starts going straight sideways, like a ball rolling off a table.</p><p>Split the motion into two jobs that <b>don't affect each other</b>:</p><ul class="big"><li><b>Sideways:</b> the speed never changes. Nothing pushes it sideways.</li><li><b>Down:</b> it falls exactly like a dropped ball.</li></ul><p>So a ball thrown sideways and a ball dropped from the same height <b>land at the same time</b>.</p>`,l:`The time in the air depends <b>only on the height</b>. Throwing it faster sideways makes it land farther away, not stay up longer.`},
+ {t:'Solving a projectile problem',p:`<p>Always do it in <b>two steps</b>.</p><p><b>Step 1: Find the time</b> from the height (the falling job):</p><p class="eqline">t = √(2·h ÷ g)</p><p><b>Step 2: Find how far sideways</b> (the sideways job):</p><p class="eqline">x = v × t</p><p><b>Example:</b> A ball rolls off a 1.25 m table at 3 m/s.</p><ul class="big"><li>t = √(2 × 1.25 ÷ 9.8) = √0.255 = <b>0.51 s</b></li><li>x = 3 × 0.51 = <b>1.5 m</b> from the table</li></ul>`,l:`Height gives you time. Time gives you distance. <b>Height → time → distance</b>, in that order, every time.`}],
+cheat:[
+ {n:'Gravity on Earth',f:'g = 9.8 m/s²',w:'Falling things gain 9.8 m/s of speed every second. Heavy and light fall the same (ignoring air).'},
+ {n:'Dropped objects (start at 0 m/s)',f:'v = g·t<br>d = ½·g·t²',w:'½·g = 4.9, so d = 4.9·t². Square the time first.',v:[['v','speed after falling','m/s'],['d','distance fallen','m'],['t','time','s'],['g','9.8','m/s²']]},
+ {n:'Horizontal projectile: time',f:'t = √(2·h ÷ g)',w:'Time in the air depends only on height.',v:[['t','time in the air','s'],['h','height','m']],e:'Step 1, always.'},
+ {n:'Horizontal projectile: distance',f:'x = v × t',w:'Sideways speed never changes.',v:[['x','how far sideways','m'],['v','sideways speed','m/s'],['t','time from step 1','s']],e:'Step 2, after you know t.'},
+ {n:'Big ideas',f:'Two separate jobs',v:[['Sideways','steady speed, never changes',''],['Down','falls like a dropped ball',''],['Start','downward speed = 0',''],['Same height','lands at the same time','']]}],
+qs:[
+ ()=>mc('Near Earth, a falling object speeds up by about how much every second?','9.8 m/s',['1 m/s','98 m/s','It doesn\'t speed up. It falls at a steady speed.'],'This number is called g.',['g = 9.8 m/s² → falling things gain 9.8 m/s every second.']),
+ ()=>{const t=pick([1,2,3,4,5]);return nq(`A rock is dropped from a high cliff. How fast is it falling after ${t} s?`,G*t,'m/s','Dropped means v₀ = 0. Use v = g·t with g = 9.8 m/s².',[`Know: v₀ = 0, g = 9.8 m/s², t = ${t} s`,'Want: v','v = g·t',`v = 9.8 × ${t} = ${fmt(G*t,1)}`,`Answer: ${fmt(G*t,1)} m/s`])},
+ ()=>{const t=pick([1,2,3,4]);return nq(`A coin is dropped down a well and hits the water after ${t} s. How deep is the well?`,.5*G*t*t,'m','Use d = ½·g·t² (or d = 4.9·t²). Square the time first!',[`Know: v₀ = 0, g = 9.8 m/s², t = ${t} s`,'Want: d','d = ½·g·t²',`d = 4.9 × ${t}² = 4.9 × ${t*t}`,`Answer: ${fmt(.5*G*t*t,1)} m`],{diag:x=>close(x,G*t*t)?'Almost! Don\'t forget the ½ in ½·g·t².':close(x,.5*G*t)?'Almost! Remember to square the time (t²).':null})},
+ ()=>{const h=pick([1.25,4.9,19.6,2.5,10]),v=pick([2,3,5,8]),TT=Math.sqrt(2*h/G);return nq(`A ball rolls off a ${h} m tall table at ${v} m/s. How long is it in the air?`,TT,'s','Only the height matters for time. Use t = √(2·h ÷ g). The speed is a distraction here!',[`Know: h = ${h} m (the ${v} m/s doesn't matter for time)`,'Want: t','t = √(2·h ÷ g)',`t = √(2 × ${h} ÷ 9.8) = √${fmt(2*h/G,3)}`,`Answer: ${fmt(TT)} s`],{diag:x=>close(x,2*h/G)?'You found t²! Take the square root to get t.':null})},
+ ()=>{const h=pick([1.25,4.9,19.6,2.5,10]),v=pick([2,3,5,8]),TT=Math.sqrt(2*h/G);return nq(`A ball rolls off a ${h} m tall table at ${v} m/s. How far from the table does it land?`,v*TT,'m','Two steps. First find the time from the height: t = √(2·h ÷ g). Then x = v × t.',[`Know: h = ${h} m, v = ${v} m/s`,'Want: x (sideways distance)',`Step 1: t = √(2 × ${h} ÷ 9.8) = ${fmt(TT,3)} s`,`Step 2: x = v × t = ${v} × ${fmt(TT,3)}`,`Answer: ${fmt(v*TT)} m`],{parts:[{p:'Step 1: Time in the air, t = √(2·h ÷ g)',ans:TT,u:'s'},{p:'Step 2: Sideways distance, x = v × t',ans:v*TT,u:'m'}]})},
+ ()=>mc('From the same height, one ball is dropped and another is thrown straight sideways at the same moment. Which hits the ground first?','They land at the same time',['The dropped ball','The thrown ball','The heavier one'],'Does going sideways change how fast it falls?',['Falling (down) and moving sideways are separate jobs.','Both start with 0 downward speed and fall from the same height → same time.']),
+ ()=>mc('In a horizontal projectile, what happens to the <b>sideways</b> speed while it\'s in the air?','It stays the same',['It speeds up by 9.8 m/s every second','It slows down','It drops to zero'],'Is anything pushing it sideways? (Ignore air.)',['Gravity only pulls down. Nothing pushes sideways → sideways speed stays the same.']),
+ ()=>mc('Ignoring air, a heavy rock and a light pebble are dropped together. Which lands first?','They land at the same time',['The heavy rock','The light pebble','It depends on their color'],'Every object near Earth falls with the same g.',['All objects fall with g = 9.8 m/s² (ignoring air) → same time.']),
+ ()=>mc('A ball rolls off a table horizontally. Right as it leaves the edge, its <b>downward</b> speed is…','0 m/s',['9.8 m/s','the same as its sideways speed','very large'],'It was rolling flat along the table.',['On the table it was only moving sideways.','So it starts falling with 0 downward speed, just like a dropped ball.'])]},
+
+{name:'Forces & Newton\'s laws',sub:'Mass vs. weight, Newton\'s 1st & 2nd laws, friction',now:1,
+steps:[
+ {t:'Mass vs. weight',w:'planet',wt:'Take a trip to other planets',p:`<p><b>Mass</b> = how much stuff (matter) is in something. Measured in <b>kilograms (kg)</b>. It's the same everywhere in the universe.</p><p><b>Weight</b> = how hard gravity pulls on that stuff. It's a <b>force</b>, measured in <b>newtons (N)</b>.</p><p class="eqline">W = m · g</p><p>On Earth g = 9.8, so a 10 kg backpack weighs 10 × 9.8 = <b>98 N</b>.</p>`,l:`Take your backpack to the Moon. It has the same books inside (same mass), but it feels way lighter because the Moon pulls less (less weight).`},
+ {t:'Forces and net force',w:'box',o:{s:2,F:0,m:10},wt:'Push a box',p:`<p>A <b>force</b> is a push or a pull. Measured in newtons (N).</p><p>Usually several forces act at once. The <b>net force</b> is what's left after they fight it out:</p><ul class="big"><li>Same direction → <b>add</b> them</li><li>Opposite directions → <b>subtract</b>. The bigger one wins.</li></ul><p>If the forces cancel out, the net force is <b>0</b>. We call that <b>balanced</b>.</p>`,l:`Tug-of-war: one team pulls 300 N left, the other pulls 250 N right. Net force = 300 − 250 = 50 N to the left. The left team wins.`},
+ {t:'Newton\'s 1st law',w:'box',o:{s:0,F:0,m:10},wt:'Slide a box on a no-friction floor',p:`<p><b>Things keep doing what they're already doing</b> unless a net force makes them change.</p><ul class="big"><li>Sitting still → stays still</li><li>Moving → keeps moving at the same speed in the same direction</li></ul><p>This "laziness" about changing is called <b>inertia</b>. More mass = more inertia.</p><p>Try it below: push the box, then slide your push back to 0. With no friction, it never stops.</p>`,l:`When a bus stops suddenly, your body keeps going forward. That's inertia, and it's why seatbelts exist.`},
+ {t:'Newton\'s 2nd law',w:'box',o:{s:0,F:0,m:10},wt:'Change the push and the mass',p:`<p>A net force makes things <b>accelerate</b>. How much?</p><p class="eqline">F<sub>net</sub> = m · a</p><p>Flip it around to find acceleration: <b>a = F<sub>net</sub> ÷ m</b></p><ul class="big"><li>More force → <b>more</b> acceleration</li><li>More mass → <b>less</b> acceleration</li></ul><p><b>Example:</b> Push a 10 kg cart with a net force of 20 N. a = 20 ÷ 10 = <b>2 m/s²</b>.</p><p>Try it below: push 50 N on a 10 kg box, then on a 50 kg box. Compare the acceleration.</p>`,l:`Push an empty shopping cart and a full one with the same push. The empty one (less mass) speeds up way faster.`},
+ {t:'Friction',w:'box',o:{s:2,F:0,m:10},wt:'Find out how hard you have to push',p:`<p><b>Friction</b> is the rubbing force between two surfaces. It always points <b>opposite</b> to the way things slide (or try to slide).</p><p class="eqline">F<sub>f</sub> = μ · F<sub>N</sub></p><ul class="big"><li><b>μ</b> (say "mew") = how grippy the surfaces are. Ice is small, rubber is big.</li><li><b>F<sub>N</sub></b> = the normal force, how hard the floor pushes up. On a flat floor, F<sub>N</sub> = weight = m·g.</li></ul><p><b>Static friction</b> holds a still object in place. <b>Kinetic friction</b> acts once it's sliding. Static is usually bigger, which is why getting something started is the hardest part.</p>`,l:`Try it below on wood with a 10 kg box. It won't budge until you push more than 49 N (0.5 × 98). Once it slides, only 29.4 N of friction (0.3 × 98) holds it back.`}],
+cheat:[
+ {n:'Weight',f:'W = m · g',w:'Weight is a force (gravity\'s pull). Mass is how much stuff, same everywhere.',v:[['W','weight','N'],['m','mass','kg'],['g','9.8 on Earth','m/s²']]},
+ {n:'Net force',f:'add same way, subtract opposite',w:'Net force = 0 → balanced → no change in motion.',e:'Tug-of-war: 300 N left vs. 250 N right → 50 N left.'},
+ {n:'Newton\'s 1st law',f:'No net force → no change',w:'Still stays still. Moving keeps moving at the same speed in a straight line. This is inertia.'},
+ {n:'Newton\'s 2nd law',f:'F<sub>net</sub> = m · a',w:'a = F<sub>net</sub> ÷ m. More force → more acceleration. More mass → less.',v:[['F<sub>net</sub>','net force','N'],['m','mass','kg'],['a','acceleration','m/s²']]},
+ {n:'Friction',f:'F<sub>f</sub> = μ · F<sub>N</sub>',w:'Points opposite the sliding. On a flat floor F<sub>N</sub> = m·g. Static (not moving yet) is usually bigger than kinetic (sliding).',v:[['F<sub>f</sub>','friction force','N'],['μ','grippiness (no unit)',''],['F<sub>N</sub>','normal force','N']]}],
+qs:[
+ ()=>mc('<b>Mass</b> means…','how much stuff is in an object (measured in kg)',['how hard gravity pulls on you (measured in N)','how big an object looks','how fast an object moves'],'One of these is actually the meaning of weight. Don\'t mix them up!',['Mass = amount of stuff, in kg, same everywhere.','Weight = gravity\'s pull, in N.']),
+ ()=>{const m=pick([5,12,50,65,70]);return nq(`What does a ${m} kg object weigh on Earth?`,m*G,'N','Use W = m · g with g = 9.8 m/s².',[`Know: m = ${m} kg, g = 9.8 m/s²`,'Want: W','W = m · g',`W = ${m} × 9.8 = ${fmt(m*G,1)}`,`Answer: ${fmt(m*G,1)} N`])},
+ ()=>mc('An astronaut has a mass of 70 kg on Earth. What is her <b>mass</b> on the Moon?','70 kg, because mass is the same everywhere',['Less than 70 kg','0 kg','More than 70 kg'],'Does she lose any of her body by flying to the Moon?',['Mass = how much stuff. She has the same amount of stuff → 70 kg.']),
+ ()=>mc('That same astronaut on the Moon: her <b>weight</b> is…','less than on Earth, because the Moon pulls less',['the same as on Earth','more than on Earth','zero'],'W = m · g. The Moon\'s g is smaller.',['Weight = m · g. Moon\'s g ≈ 1.6 (Earth\'s is 9.8) → smaller weight.']),
+ ()=>mc('A hockey puck slides on perfectly smooth, frictionless ice. What happens?','It keeps sliding at the same speed in a straight line',['It slows down and stops','It speeds up','It curves to the side'],'Newton\'s 1st law. Is anything pushing or pulling it?',['No friction → no net force.','No net force → it keeps doing what it\'s doing (Newton\'s 1st law).']),
+ ()=>{const m=pick([2,5,10,20]),a=pick([2,3,4]);return nq(`What net force is needed to make a ${m} kg cart accelerate at ${a} m/s²?`,m*a,'N','Use F<sub>net</sub> = m · a.',[`Know: m = ${m} kg, a = ${a} m/s²`,'Want: F<sub>net</sub>','F<sub>net</sub> = m · a',`F = ${m} × ${a} = ${m*a}`,`Answer: ${m*a} N`])},
+ ()=>{const[F,m]=pick([[30,10],[60,20],[100,25],[45,15],[80,40]]);return nq(`A net force of ${F} N pushes a ${m} kg box. What is its acceleration?`,F/m,'m/s²','Use a = F<sub>net</sub> ÷ m.',[`Know: F<sub>net</sub> = ${F} N, m = ${m} kg`,'Want: a','a = F<sub>net</sub> ÷ m',`a = ${F} ÷ ${m} = ${fmt(F/m)}`,`Answer: ${fmt(F/m)} m/s²`])},
+ ()=>{const R=pick([50,80,120]),L=pick([20,30,45]);return nq(`Two kids pull a wagon. One pulls ${R} N to the right, the other pulls ${L} N to the left. What is the net force? (Answer in N to the right.)`,R-L,'N right','Opposite directions → subtract. The bigger one wins.',[`Know: ${R} N right, ${L} N left`,'Want: net force','Opposite directions → subtract',`${R} − ${L} = ${R-L}`,`Answer: ${R-L} N to the right`],{diag:x=>close(x,R+L)?'Opposite directions fight each other — subtract instead of adding!':null})},
+ ()=>{const mu=pick([.2,.3,.5]),m=pick([5,10,20]);return nq(`A ${m} kg box slides across a flat floor where μ = ${mu}. How big is the friction force?`,mu*m*G,'N','Two steps. First the normal force: F<sub>N</sub> = m·g. Then F<sub>f</sub> = μ·F<sub>N</sub>.',[`Know: m = ${m} kg, μ = ${mu}`,'Want: F<sub>f</sub>',`Step 1: F<sub>N</sub> = m·g = ${m} × 9.8 = ${fmt(m*G,1)} N`,`Step 2: F<sub>f</sub> = μ·F<sub>N</sub> = ${mu} × ${fmt(m*G,1)}`,`Answer: ${fmt(mu*m*G,1)} N`],{parts:[{p:'Step 1: Normal force, Fₙ = m × g',ans:m*G,u:'N'},{p:'Step 2: Friction force, F_f = μ × Fₙ',ans:mu*m*G,u:'N'}]})},
+ ()=>{const m=pick([10,20]),mu=pick([.2,.3]),F=pick([80,100,120]),f=mu*m*G;return nq(`A ${m} kg box is already sliding, and you push it forward with a force of ${F} N. The floor has μ = ${mu}. What is the box's acceleration?`,(F-f)/m,'m/s²','Three steps: friction (μ·m·g), then net force (push − friction), then a = F<sub>net</sub> ÷ m.',[`Friction: F<sub>f</sub> = ${mu} × ${m} × 9.8 = ${fmt(f,1)} N`,`Net force: ${F} − ${fmt(f,1)} = ${fmt(F-f,1)} N`,`a = F<sub>net</sub> ÷ m = ${fmt(F-f,1)} ÷ ${m}`,`Answer: ${fmt((F-f)/m)} m/s²`],{parts:[{p:'Step 1: Friction force, F_f = μ × m × g',ans:f,u:'N'},{p:'Step 2: Net force, F_net = push − F_f',ans:F-f,u:'N'},{p:'Step 3: Acceleration, a = F_net ÷ m',ans:(F-f)/m,u:'m/s²'}]})},
+ ()=>{const m=pick([10,20]),mu=pick([.4,.5]),maxF=mu*m*G,moves=Math.random()<.5,F=Math.round(maxF*(moves?1.35:.65));
+  return mc(`A ${m} kg box sits still on a flat floor (static μ = ${mu}). You push sideways with <b>${F} N</b>. What happens?`,
+   moves?'It starts sliding, because your push beats max static friction':'It stays still, because static friction can match your push',
+   [moves?'It stays still, because static friction matches your push':'It starts sliding right away',
+    'It moves backward because friction pushes harder than you',
+    'It lifts off the floor'],
+   `Find the maximum static friction first: F<sub>s,max</sub> = μ × m × g = ${mu} × ${m} × 9.8.`,
+   [`Normal force: F<sub>N</sub> = ${m} × 9.8 = ${fmt(m*G,1)} N`,`Max static friction: ${mu} × ${fmt(m*G,1)} = ${fmt(maxF,1)} N`,`Compare your push (${F} N) to ${fmt(maxF,1)} N`,moves?`${F} N > ${fmt(maxF,1)} N → your push wins, so the box starts sliding!`:`${F} N < ${fmt(maxF,1)} N → static friction matches your push, so net force = 0 and it stays still.`])},
+ ()=>mc('Friction always points…','opposite to the way the object slides (or tries to slide)',['the same way the object moves','straight down','straight up'],'Friction fights motion.',['Friction always works against sliding, so it points the opposite way.']),
+ ()=>mc('Which is usually bigger?','Static friction (before it starts moving)',['Kinetic friction (while it\'s sliding)','They are always exactly equal'],'Think about which part is harder: getting a heavy couch started, or keeping it sliding?',['It\'s hardest to get something started → static friction is usually bigger.']),
+ ()=>mc('All the forces on a moving car are balanced (net force = 0). The car…','keeps going at the same speed in a straight line',['slows down and stops','speeds up','must be standing still'],'Newton\'s 1st law. Balanced means no change.',['Net force = 0 → no acceleration → velocity stays the same.','It could be still OR moving steadily. Here it was already moving.']),
+ ()=>mc('Weight is measured in…','newtons (N)',['kilograms (kg)','meters (m)','m/s²'],'Weight is a force.',['All forces, including weight, are measured in newtons (N).','Kilograms are for mass.'])]}
+];
+
+/* ---------- state + rendering ---------- */
+let S={u:3,m:'learn',st:[0,0,0,0],sc:[[0,0],[0,0],[0,0],[0,0]],th:''};
+try{const v=JSON.parse(localStorage.getItem('physStudy')||'null');if(v&&v.st)S=Object.assign(S,v)}catch(e){}
+const save=()=>{try{localStorage.setItem('physStudy',JSON.stringify(S))}catch(e){}};
+const main=$('#main');
+
+const effTheme=()=>S.th||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+const applyTheme=()=>{if(S.th)document.documentElement.dataset.theme=S.th;else document.documentElement.removeAttribute('data-theme');$('#themeBtn').textContent=effTheme()==='dark'?'☀ Light mode':'☾ Dark mode'};
+$('#themeBtn').onclick=()=>{S.th=effTheme()==='dark'?'light':'dark';applyTheme();save()};
+applyTheme();
+
+$('#units').innerHTML=UN.map((u,i)=>`<button class="unit" role="tab" data-u="${i}"><small>Unit ${i+1}</small><b>${u.name}</b><span class="sub">${u.sub}</span><span class="uprog"></span>${u.now?'<span class="badge">In class now</span>':''}</button>`).join('');
+const updateTiles=()=>{$$('.unit').forEach((b,i)=>{const[r,n]=S.sc[i],st=Math.min(S.st[i],UN[i].steps.length-1)+1;$('.uprog',b).textContent=`Step ${st}/${UN[i].steps.length}`+(n?` · ${r}/${n} right`:'')})};
+
+function learn(u){const U=UN[u],i=Math.min(S.st[u],U.steps.length-1),s=U.steps[i],last=i===U.steps.length-1;
+ main.innerHTML=`<article class="card lesson"><div class="prog">${U.steps.map((x,j)=>`<button class="dot${j===i?' on':''}${j<i?' done':''}" data-j="${j}" aria-label="Step ${j+1}: ${esc(x.t)}"></button>`).join('')}<span>Step ${i+1} of ${U.steps.length}</span></div><h2>${s.t}</h2><div class="lgrid"><div class="plain">${s.p}</div><div class="like"><b>Think of it like this</b>${s.l}</div></div>${s.w?`<section class="wid-wrap"><h3 class="wt">Try it: ${s.wt}</h3><div id="wid"></div></section>`:''}<div class="nav"><button class="btn ghost" id="back"${i?'':' disabled'}>← Back</button>${last?'<button class="btn" id="toP">Practice this unit →</button>':'<button class="btn" id="next">Next step →</button>'}</div></article>`;
+ if(s.w)W[s.w]($('#wid'),s.o||{});
+ const go=j=>{S.st[u]=j;render();scrollTo({top:$('#modes').offsetTop-10,behavior:RM?'auto':'smooth'})};
+ $$('.dot',main).forEach(b=>b.onclick=()=>go(+b.dataset.j));
+ $('#back').onclick=()=>go(i-1);if(last)$('#toP').onclick=()=>{S.m='practice';render()};else $('#next').onclick=()=>go(i+1)}
+
+function diagnose(x,q){
+ if(q.ans!==0&&close(x,-q.ans))return 'Right size, wrong sign! Check whether the answer should be positive or negative.';
+ if(q.kind==='metric'&&x!==0){const r=Math.abs(x/q.ans),rr=r>=1?r:1/r;for(const f of [10,100,1000,10000,100000,1000000])if(Math.abs(rr-f)/f<.02)return `Check your decimal point — you're off by a factor of ${f.toLocaleString('en-US')}. Did you move the right way on the stairs?`}
+ if(q.diag){const m=q.diag(x);if(m)return m}
+ return null}
+
+function practice(u){const U=UN[u];let q,tries,done,guided,li=-1;
+ main.innerHTML=`<div class="pgrid"><div class="card" id="qc"></div><aside class="card recipe"><h3>Stuck? Use the 5 steps</h3><ol><li><b>Know:</b> write down every number with its unit.</li><li><b>Want:</b> what is the question asking for?</li><li><b>Pick:</b> find the formula that has those letters. (Check the cheat sheet.)</li><li><b>Plug in:</b> put the numbers where the letters are.</li><li><b>Check:</b> does the unit make sense? Is the size reasonable?</li></ol><div class="scrow"><p class="score" id="sc"></p><button class="btn ghost sm" id="rst">Reset score</button></div></aside></div>`;
+ const score=()=>{const[r,n]=S.sc[u];$('#sc').textContent=n?`This unit: ${r}/${n} right. ${r/n>=.8?'You\'re getting it!':'Keep going, every try helps.'}`:'Your score for this unit will show up here.';$('#rst').disabled=!n;updateTiles()};
+ $('#rst').onclick=()=>{S.sc[u]=[0,0];save();score()};
+ const next=()=>{let i;do{i=Math.floor(Math.random()*U.qs.length)}while(U.qs.length>1&&i===li);li=i;q=U.qs[i]();tries=0;done=false;guided=false;draw()};
+ const fb=(c,t)=>{$('#fb').innerHTML=`<p class="fb ${c}">${t}</p>`};
+ const how=(fromBtn)=>{if(fromBtn&&!done){guided=true;fb('info','Guided mode — study the steps below. This one won\'t count toward your score.')}$('#hx').innerHTML=`<div class="how"><b>How to solve it</b><ol>${q.st.map(s=>`<li>${s}</li>`).join('')}</ol></div>`};
+ const drawSteps=()=>{const sp=$('#sp');if(sp.innerHTML){sp.innerHTML='';return}
+  sp.innerHTML=`<div class="parts">${q.parts.map((pt,idx)=>`<div class="part"><label for="pi${idx}">${pt.p}</label><div class="part-row"><input type="text" inputmode="decimal" id="pi${idx}" autocomplete="off"><span class="u">${pt.u}</span><button class="btn sm ghost" type="button" data-pi="${idx}">Check step</button><span class="pfb" id="pf${idx}"></span></div></div>`).join('')}</div>`;
+  $$('[data-pi]',sp).forEach(btn=>btn.onclick=()=>{const idx=+btn.dataset.pi,pt=q.parts[idx],val=parseFloat($(`#pi${idx}`,sp).value.replace(/,/g,'')),pf=$(`#pf${idx}`,sp);
+   if(isNaN(val)){pf.className='pfb bad';pf.textContent='Type a number.';return}
+   if(close(val,pt.ans)){pf.className='pfb good';pf.textContent=`✓ Yes! (${fmt(pt.ans)} ${pt.u})`;if(idx===q.parts.length-1&&$('#ai'))$('#ai').value=fmt(pt.ans)}
+   else{pf.className='pfb bad';pf.textContent='Not quite — check the formula for this step.'}})};
+ const draw=()=>{$('#qc').innerHTML=`<p class="qn">Practice question</p><p class="qt">${q.q}</p>${q.type==='mc'?`<div class="choices">${q.c.map((c,i)=>`<button class="choice" data-i="${i}"><span class="ck">${i+1}.</span><span>${c}</span></button>`).join('')}</div>`:`<form class="ans" id="af"><input type="text" inputmode="decimal" id="ai" aria-label="Your answer" autocomplete="off"><span class="u">${q.u}</span><button class="btn">Check</button></form><div id="sp"></div>`}<div id="fb" aria-live="polite"></div><div class="btns"><button class="btn ghost" id="hb">Hint</button>${q.parts?'<button class="btn ghost" id="bb">Break it into steps</button>':''}<button class="btn ghost" id="sb">Show me how</button><button class="btn" id="nb">Next question</button></div><div id="hx" aria-live="polite"></div><p class="note kbd">Shortcuts: ${q.type==='mc'?'press 1–4 to pick · ':''}press Enter after checking for next question.</p>`;
+  $('#hb').onclick=()=>{$('#hx').innerHTML=`<div class="hint"><b>Hint:</b> ${q.h}</div>`};
+  if(q.parts)$('#bb').onclick=drawSteps;
+  $('#sb').onclick=()=>how(true);$('#nb').onclick=next;
+  if(q.type==='mc')$$('.choice',main).forEach(b=>b.onclick=()=>check(+b.dataset.i,b));
+  else{$('#af').onsubmit=e=>{e.preventDefault();if(done){next();return}const x=parseFloat($('#ai').value.replace(/,/g,''));if(isNaN(x)){fb('bad','Type a number first.');return}check(x)};$('#ai').focus({preventScroll:true})}};
+ const check=(x,b)=>{if(done)return;const ok=q.type==='mc'?x===q.ans:close(x,q.ans);
+  if(tries===0&&!guided)S.sc[u][1]++;tries++;
+  if(ok){done=true;if(!guided)S.sc[u][0]++;if(b)b.classList.add('right');fb('good',(guided?'Correct! (Guided — not scored.) ':pick(['Yes! That\'s it.','Nailed it.','Correct! Nice work.','That\'s right!'])));how(false)}
+  else{if(b)b.classList.add('wrong');const dmsg=q.type==='num'?diagnose(x,q):null;
+   if(tries>=2){done=true;if(q.type==='mc')$$('.choice',main)[q.ans].classList.add('right');fb('bad',`${dmsg?dmsg+' ':''}The answer is ${q.type==='mc'?'the green one':fmt(q.ans)+' '+q.u}. Read the steps below, then try the next one.`);how(false)}
+   else{fb('bad',dmsg||'Not quite. Tap Hint, then try again.')}}
+  save();score()};
+ const onKey=e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.key==='Enter'&&done){const t=document.activeElement?.tagName;if(t!=='BUTTON'){e.preventDefault();next()}}
+  else if(!done&&q.type==='mc'&&/^[1-4]$/.test(e.key)&&document.activeElement?.tagName!=='INPUT'){const btn=$$('.choice',main)[+e.key-1];if(btn){e.preventDefault();btn.click()}}};
+ addEventListener('keydown',onKey);onStop(()=>removeEventListener('keydown',onKey));
+ next();score()}
+
+function cheat(u){main.innerHTML=`<div class="printbar"><h2>Unit ${u+1}: ${UN[u].name} — Cheat Sheet</h2><button class="btn ghost sm" id="printBtn">Print cheat sheet</button></div><div class="cgrid">${UN[u].cheat.map(c=>`<div class="card fc"><h3>${c.n}</h3><div class="eq">${c.f}</div>${c.w?`<p>${c.w}</p>`:''}${c.v?`<table class="vars"><tbody>${c.v.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td class="u">${r[2]}</td></tr>`).join('')}</tbody></table>`:''}${c.e?`<p class="use"><b>Tip:</b> ${c.e}</p>`:''}</div>`).join('')}</div>`;
+ $('#printBtn').onclick=()=>window.print()}
+
+function render(){stops.forEach(f=>f());stops=[];
+ $$('.unit').forEach(b=>b.setAttribute('aria-selected',+b.dataset.u===S.u));
+ $$('.mode').forEach(b=>b.setAttribute('aria-selected',b.dataset.m===S.m));
+ updateTiles();
+ if(S.m==='learn')learn(S.u);else if(S.m==='practice')practice(S.u);else cheat(S.u);
+ const h='unit-'+(S.u+1);if(location.hash.slice(1)!==h)history.replaceState(null,'','#'+h);save()}
+const fromHash=()=>{const m=location.hash.match(/^#unit-([1-4])$/);if(m&&+m[1]-1!==S.u){S.u=+m[1]-1;render()}};
+$('#units').onclick=e=>{const b=e.target.closest('.unit');if(b){S.u=+b.dataset.u;render()}};
+$('#modes').onclick=e=>{const b=e.target.closest('.mode');if(b){S.m=b.dataset.m;render()}};
+addEventListener('hashchange',fromHash);
+const m0=location.hash.match(/^#unit-([1-4])$/);if(m0)S.u=+m0[1]-1;
+render();
+}
+</script>
+</body></html>
