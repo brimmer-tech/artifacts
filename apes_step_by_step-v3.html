@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AP Environmental Science, Step by Step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clear, approachable APES study buddy aligned to the Fall 2026 College Board CED.
+   PALETTE: Earth-friendly high-contrast palette (Forest Green, Ocean Blue, Amber/Sun, Alert Coral) in Light & Dark modes.
+   LAYOUT: 9 APES Units + 1 Special FRQ & 10 Laws Guide, 5 modes (Learn, Practice, Exam Quiz, Cheat Sheet, Turn-in Report). */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f8f5,#0d1512);
+--grid:light-dark(rgba(21,128,61,.065),rgba(74,222,128,.06));
+--card:light-dark(#ffffff,#14201b);
+--ink:light-dark(#13211b,#e8f3ed);
+--soft:light-dark(#4a5d54,#9eb5aa);
+--line:light-dark(#cfe0d6,#293f35);
+
+--green:light-dark(#15803d,#4ade80);
+--green2:light-dark(#dcfce7,#123320);
+--green3:light-dark(#86efac,#1f5c38);
+
+--blue:light-dark(#0369a1,#38bdf8);
+--blue2:light-dark(#e0f2fe,#102c3d);
+--blue3:light-dark(#7dd3fc,#1c4f6e);
+
+--amber:light-dark(#d97706,#fbbf24);
+--amber-ink:light-dark(#92400e,#fde68a);
+--amber2:light-dark(#fef3c7,#36280d);
+
+--red:light-dark(#dc2626,#f87171);
+--red2:light-dark(#fee2e2,#3d171c);
+
+--codebg:light-dark(#eef5f0,#0b120f)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:26px 26px;font:16.5px/1.6 Lexend,system-ui,sans-serif;overflow-x:clip}
+code,.mono{font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace}
+code{background:var(--codebg);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:.88em}
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(18px,3vw,38px) max(4vw,14px) 64px}
+
+.pbar{display:grid;grid-template-columns:1fr 1fr 1fr;height:7px;border-radius:99px;overflow:hidden;margin-bottom:16px}
+.pbar i:nth-child(1){background:var(--green)}
+.pbar i:nth-child(2){background:var(--blue)}
+.pbar i:nth-child(3){background:var(--amber)}
+
+.toprow{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+h1{font-size:clamp(30px,4.8vw,46px);line-height:1.08;margin:0;text-wrap:balance;letter-spacing:-.02em}
+.lede{color:var(--soft);margin:8px 0 0;max-width:74ch}
+
+.units{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin:20px 0 14px}
+.unit{text-align:left;font:inherit;color:inherit;background:var(--card);border:2px solid var(--line);border-radius:15px;padding:11px 13px;cursor:pointer;display:flex;flex-direction:column;transition:border-color .15s,background .15s}
+.unit-top{display:flex;justify-content:space-between;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:2px}
+.unit small{color:var(--soft);font-size:12px;font-weight:600}
+.unit .wt-tag{font-size:11px;font-weight:600;color:var(--blue);background:var(--blue2);border-radius:99px;padding:1px 7px;white-space:nowrap}
+.unit b{display:block;font-size:15.5px;line-height:1.22;margin:2px 0 4px}
+.unit .sub{display:block;font-size:12.5px;color:var(--soft);line-height:1.3}
+.unit .uprog{display:block;font-size:11.5px;font-weight:600;color:var(--green);margin-top:auto;padding-top:7px}
+.unit[aria-selected=true]{border-color:var(--green);background:var(--green2);box-shadow:0 0 0 2px var(--green3)}
+.unit.frq-tile{border-color:var(--amber)}
+.unit.frq-tile[aria-selected=true]{background:var(--amber2);border-color:var(--amber);box-shadow:0 0 0 2px var(--amber2)}
+.unit.frq-tile .uprog{color:var(--amber-ink)}
+.badge{font-size:11px;font-weight:700;background:var(--amber);color:#111827;border-radius:99px;padding:1px 8px;white-space:nowrap}
+@media(max-width:980px){.units{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:640px){.units{grid-template-columns:repeat(2,minmax(0,1fr))}.unit .sub{display:none}}
+
+.modes{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.mode{font:600 15.5px Lexend,sans-serif;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:99px;padding:8px 18px;min-height:44px;cursor:pointer}
+.mode[aria-selected=true]{background:var(--green);color:light-dark(#fff,#0b1410);border-color:var(--green)}
+.mode[data-m="exam"][aria-selected=true]{background:var(--blue);color:light-dark(#fff,#081824);border-color:var(--blue)}
+.mode[data-m="report"][aria-selected=true]{background:var(--amber);color:#111827;border-color:var(--amber)}
+
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:clamp(16px,3vw,30px);box-shadow:0 16px 36px -26px rgba(19,33,27,.4)}
+.lesson{animation:in .26s ease}@keyframes in{from{opacity:0;transform:translateY(6px)}}
+@media(prefers-reduced-motion:reduce){.lesson{animation:none}}
+
+.prog{display:flex;align-items:center;flex-wrap:wrap;margin:-8px 0 4px -10px;color:var(--soft);font-size:14px}
+.dot{width:40px;height:44px;border:0;background:none;padding:0;cursor:pointer;display:grid;place-items:center}
+.dot::before{content:'';width:16px;height:16px;border-radius:50%;border:2px solid var(--green)}
+.dot.done::before{background:var(--green)}
+.dot.on::before{background:var(--amber);border-color:var(--amber-ink);width:20px;height:20px}
+.prog span{margin-left:8px;font-weight:500}
+
+h2{font-size:clamp(24px,3.4vw,34px);line-height:1.12;margin:0 0 14px;text-wrap:balance}
+.lgrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:820px){.lgrid{grid-template-columns:minmax(0,1fr)}}
+.plain p{margin:0 0 11px}.big{padding-left:1.25em;margin:0 0 11px}.big li{margin:0 0 6px}
+.eqline{font-weight:600;font-size:17px;background:var(--blue2);border:1px solid var(--blue3);border-radius:12px;padding:8px 14px;display:inline-block;margin:0 0 10px;font-family:'JetBrains Mono',monospace}
+.like{background:var(--amber2);border-radius:16px;padding:15px 17px;border:2px dashed var(--amber)}
+.like>b:first-child{display:block;color:var(--amber-ink);margin-bottom:4px}
+
+.wid-wrap{margin-top:22px;border-top:2px solid var(--line);padding-top:18px}
+.wt{font-size:20px;margin:0 0 8px}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:22px;flex-wrap:wrap}
+
+.btn{font:600 15.5px Lexend,sans-serif;background:var(--green);color:light-dark(#fff,#0b1410);border:2px solid var(--green);border-radius:12px;padding:8px 18px;min-height:44px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.warn{background:var(--amber);color:#111827;border-color:var(--amber)}
+.btn.blue{background:var(--blue);color:light-dark(#fff,#081824);border-color:var(--blue)}
+.btn.sm{font-size:14px;padding:6px 12px;min-height:36px}
+.btn:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+
+.btns,.chips{display:flex;flex-wrap:wrap;gap:8px;margin:11px 0;align-items:center}
+.chip{font:500 14.5px Lexend,sans-serif;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:99px;padding:7px 14px;min-height:42px;cursor:pointer}
+.chip.sel{border-color:var(--green);background:var(--green2);font-weight:600}
+.chip.passed{border-color:var(--green);background:var(--green2);color:var(--green);font-weight:600}
+
+.ctrl{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.ctrl label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:14.5px}
+output{font-weight:700;color:var(--blue)}
+input[type=number],input[type=text],select,textarea{font:15.5px Lexend,sans-serif;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:10px;padding:8px 10px;min-height:42px;width:100%}
+input[type=range]{accent-color:var(--green);min-height:42px;width:100%;margin:0}
+
+.answer{font-size:clamp(19px,2.6vw,26px);font-weight:700;margin:10px 0 4px;line-height:1.25}.answer span{color:var(--blue)}
+.say{background:var(--blue2);border-radius:12px;padding:12px 14px;margin:10px 0 0}
+.say.good{background:var(--green2);color:var(--green);font-weight:600}
+.say.bad{background:var(--red2);color:var(--red);font-weight:600}
+.say.warn{background:var(--amber2);color:var(--ink);border:1px solid var(--amber)}
+.note{color:var(--soft);font-size:14.5px;margin:8px 0 0}
+
+.read{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin:12px 0 0}
+.r{background:var(--blue2);border-radius:12px;padding:10px 12px}.r small{display:block;color:var(--soft);font-size:12.5px;line-height:1.3}.r b{font-size:19px;white-space:nowrap}
+.r.g{background:var(--green2)}.r.g b{color:var(--green)}
+.r.y{background:var(--amber2)}.r.y b{color:var(--amber-ink)}
+.r.b{background:var(--red2)}.r.b b{color:var(--red)}
+
+/* Custom APES visuals */
+.pyr{display:flex;flex-direction:column;align-items:center;gap:6px;margin:12px 0}
+.tier{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 14px;border-radius:10px;border:2px solid var(--green);background:var(--green2);font-size:14.5px;font-weight:600}
+.tier span:last-child{font-family:'JetBrains Mono',monospace;color:var(--blue)}
+
+.bars{display:grid;gap:8px;margin-top:12px}
+.bar{display:grid;grid-template-columns:135px minmax(0,1fr) 95px;align-items:center;gap:8px;font-size:14.5px}
+.bar i{display:block;height:18px;border-radius:9px;background:var(--blue3)}
+.bar.sel i{background:var(--green)}
+.bar.bad i{background:var(--red)}
+.bar span{text-align:right;white-space:nowrap;font-family:'JetBrains Mono',monospace;font-size:13.5px}
+
+.tokbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--codebg);border:2px solid var(--line);border-radius:14px;padding:12px;margin:10px 0}
+.tok{font:600 15px Lexend,sans-serif;background:var(--card);color:var(--ink);border:2px solid var(--blue3);border-radius:10px;padding:6px 12px;cursor:pointer}
+.tok.sel{background:var(--amber);color:#111827;border-color:var(--amber-ink)}
+
+.lawgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:10px}
+.lawcard{border:2px solid var(--line);border-radius:12px;padding:11px 13px;background:var(--bg);cursor:pointer;text-align:left;font:inherit;color:inherit}
+.lawcard b{display:block;color:var(--blue);font-size:15px}
+.lawcard small{display:block;color:var(--soft);font-size:13px;margin-top:4px;line-height:1.35}
+.lawcard.open{border-color:var(--green);background:var(--green2)}
+
+.frq-slot{display:grid;grid-template-columns:155px minmax(0,1fr);gap:10px;align-items:center;margin:8px 0}
+@media(max-width:640px){.frq-slot{grid-template-columns:minmax(0,1fr)}}
+.frq-slot label{font-size:14px;font-weight:600;color:var(--soft)}
+.tests{display:grid;gap:8px;margin-top:12px}
+.tcase{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-size:14px}
+.tcase.pass{border-color:var(--green);background:var(--green2);color:var(--green);font-weight:600}
+.tcase.fail{border-color:var(--red);background:var(--red2);color:var(--red);font-weight:600}
+
+.fig{width:100%;max-width:540px;margin:10px 0}
+.fig svg{width:100%;height:auto;display:block;background:var(--bg);border:1px solid var(--line);border-radius:12px}
+.vizrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:center;margin-top:10px}
+@media(max-width:720px){.vizrow{grid-template-columns:minmax(0,1fr)}}
+
+/* Practice, Exam Quiz, Cheat Sheet & Turn-in Report */
+.pgrid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start}@media(max-width:820px){.pgrid{grid-template-columns:minmax(0,1fr)}}
+.qn{color:var(--soft);font-size:13.5px;margin:0 0 4px}
+.qt{font-size:19.5px;line-height:1.45;margin:0 0 14px;font-weight:500}
+.choices{display:grid;gap:8px}.choice{text-align:left;font:15.5px Lexend,sans-serif;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px 14px;min-height:46px;cursor:pointer;display:flex;gap:10px;align-items:baseline}
+.choice .ck{font-size:13px;font-weight:700;color:var(--blue);min-width:18px}
+.choice.right{border-color:var(--green);background:var(--green2)}.choice.wrong{border-color:var(--red);background:var(--red2)}
+.choice.picked{border-color:var(--blue);background:var(--blue2);font-weight:600}
+.ans{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.ans input{width:190px;font-size:18px;font-family:'JetBrains Mono',monospace}.ans .u{font-weight:600}
+.fb{margin:14px 0 0;padding:12px 14px;border-radius:12px;font-weight:600}.fb.good{background:var(--green2);color:var(--green)}.fb.bad{background:var(--red2);color:var(--red)}.fb.info{background:var(--amber2);color:var(--amber-ink)}
+.hint{background:var(--amber2);border:1px solid var(--amber);border-radius:12px;padding:12px 14px;margin-top:10px}
+.how{margin-top:10px;background:var(--blue2);border-radius:12px;padding:12px 14px}.how ol{margin:6px 0 0;padding-left:1.3em}.how li{margin-bottom:4px}
+.parts{display:grid;gap:10px;margin:12px 0;padding:12px 14px;background:var(--bg);border:2px dashed var(--blue);border-radius:14px}
+.part{display:grid;gap:6px}.part label{font-size:14.5px;font-weight:600}
+.part-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.part-row input{width:140px;min-height:38px;font-size:16px;font-family:'JetBrains Mono',monospace}
+.part .pfb{font-size:14px;font-weight:600}.part .pfb.good{color:var(--green)}.part .pfb.bad{color:var(--red)}
+.recipe h3{margin:0 0 8px;font-size:19px}.recipe ol{padding-left:1.2em;margin:0}.recipe li{margin-bottom:8px;font-size:15px}
+.scrow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.score{margin:0;font-weight:600;font-size:14.5px}
+.kbd{font-size:13px;margin-top:12px}
+
+.eq-card{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0;background:var(--bg)}
+.eq-meta{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--soft);margin-bottom:6px;font-weight:600}
+.eq-q{font-size:17px;font-weight:500;margin:0 0 10px}
+
+.printbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.printbar h2{margin:0;font-size:clamp(21px,3vw,28px)}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:14px}
+.fc h3{margin:0 0 6px;font-size:15.5px;color:var(--soft);font-weight:600}
+.fc .eq{font-size:18px;font-weight:700;margin:0 0 8px;color:var(--blue);line-height:1.35;font-family:'JetBrains Mono',monospace}
+.fc p{margin:0 0 6px;font-size:15px}
+.vars{width:100%;border-collapse:collapse;font-size:14.5px;margin:8px 0 0}.vars td{padding:6px 4px;border-top:1px solid var(--line);vertical-align:top}.vars td:first-child{white-space:nowrap;padding-right:10px;font-weight:600}.vars td.u{color:var(--soft);text-align:right}
+.use{font-size:14.5px;margin:8px 0 0}
+
+.rep-table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14.5px}
+.rep-table th,.rep-table td{border:1px solid var(--line);padding:8px 10px;text-align:left}
+.rep-table th{background:var(--blue2);font-weight:600}
+.rep-box{min-height:220px;font-family:'JetBrains Mono',monospace;font-size:13.5px;line-height:1.5;background:var(--codebg);resize:vertical}
+.rep-msg{font-size:14px;font-weight:600;padding:5px 10px;border-radius:8px}
+.rep-msg.ok{background:var(--green2);color:var(--green)}
+.rep-msg.warn{background:var(--amber2);color:var(--amber-ink)}
+
+footer{margin-top:28px;color:var(--soft);font-size:13.5px}
+@media print{
+ :root{color-scheme:light;--bg:#fff;--card:#fff;--ink:#111;--soft:#444;--line:#ccc;--green:#15803d;--green2:#eefaf2;--blue:#0369a1;--blue2:#eef7fc;--amber:#d97706;--amber2:#fef9e7;--codebg:#f3f5f9}
+ body{background:#fff!important;font-size:13px}
+ .wrap{max-width:none;padding:0}
+ .pbar,.units,.modes,.thbtn,.lede,.printbar button,.no-print,footer{display:none!important}
+ .card{box-shadow:none;border:1px solid #bbb;border-radius:10px;padding:12px 14px;break-inside:avoid}
+ .cgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+}
+</style></head><body>
+<div class="wrap">
+<header>
+<div class="pbar" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="toprow">
+<h1>AP Environmental Science, Step by Step</h1>
+<button class="btn ghost sm thbtn" id="themeBtn" aria-label="Switch color theme"></button>
+</div>
+<p class="lede">Interactive study guide aligned to the <b>AP Environmental Science Course &amp; Exam Description (Effective Fall 2026)</b>. Explore all 9 units with hands-on labs, master the <b>10 Required Laws &amp; 3 FRQ Types</b>, take the <b>Mixed Exam Quiz</b>, and copy your <b>Turn-in Report</b> for Canvas.</p>
+<div class="units" id="units" role="tablist" aria-label="Units"></div>
+<div class="modes" id="modes" role="tablist" aria-label="What to do">
+<button class="mode" role="tab" data-m="learn">Learn it</button>
+<button class="mode" role="tab" data-m="practice">Practice it</button>
+<button class="mode" role="tab" data-m="exam">Mixed Exam Quiz</button>
+<button class="mode" role="tab" data-m="cheat">Cheat sheet</button>
+<button class="mode" role="tab" data-m="report">Turn-in report</button>
+</div>
+</header>
+<main id="main"></main>
+<footer>Aligned to the AP Environmental Science CED (Fall 2026): 9 Units, 7 Science Practices, 10 Required Laws, and 3 FRQ Types. Progress saves automatically in your browser.</footer>
+</div>
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(x,d=2)=>{if(!isFinite(x))return '—';let v=+(+x).toFixed(d);if(Object.is(v,-0))v=0;return v.toLocaleString('en-US',{maximumFractionDigits:d})};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuf=a=>a.slice().sort(()=>Math.random()-.5);
+const close=(a,b)=>Math.abs(a-b)<=Math.max(Math.abs(b)*.02,.02);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let stops=[];const onStop=f=>stops.push(f);
+
+/* ---------- 12 interactive APES mini-labs ---------- */
+const W={
+energy10(el){
+ el.innerHTML=`<div class="ctrl"><label><span>Producers energy (GPP): <output id="eBase"></output></span><input id="eR" type="range" min="1000" max="50000" step="1000" value="10000"></label><label><span>Plant Respiration (R) %: <output id="eResp"></output></span><input id="eRR" type="range" min="20" max="70" step="5" value="40"></label></div><div class="read"><div class="r g"><small>GPP (Total photosynthesis)</small><b id="oGPP"></b></div><div class="r"><small>Respiration Loss (R)</small><b id="oR"></b></div><div class="r y"><small>NPP = GPP − R (Available!)</small><b id="oNPP"></b></div></div><div class="pyr" id="ePyr"></div><p class="say" id="eSay"></p>`;
+ const up=()=>{const gpp=+$('#eR',el).value,rp=+$('#eRR',el).value,r=gpp*rp/100,npp=gpp-r;
+  $('#eBase',el).textContent=fmt(gpp,0)+' kcal/m²/yr';$('#eResp',el).textContent=rp+'%';
+  $('#oGPP',el).textContent=fmt(gpp,0)+' kcal';$('#oR',el).textContent=fmt(r,0)+' kcal';$('#oNPP',el).textContent=fmt(npp,0)+' kcal';
+  const lv=[['Tertiary Consumers (0.1%)',npp*.001,42],['Secondary Consumers (1%)',npp*.01,60],['Primary Consumers (10%)',npp*.1,78],['Producers — NPP (100%)',npp,98]];
+  $('#ePyr',el).innerHTML=lv.map(t=>`<div class="tier" style="width:${t[2]}%"><span>${t[0]}</span><span>${fmt(t[1],1)} kcal</span></div>`).join('');
+  $('#eSay',el).innerHTML=`Because of the <b>2nd Law of Thermodynamics</b>, ~90% of energy is lost as heat at every trophic jump. Only <b>10%</b> passes up — so starting from <b>${fmt(npp,0)} kcal</b> of NPP, tertiary consumers get just <b>${fmt(npp*.001,1)} kcal</b>!`};
+ el.addEventListener('input',up);up()},
+
+island(el){
+ el.innerHTML=`<div class="ctrl"><label><span>Island Size: <output id="iSz"></output></span><input id="iS" type="range" min="1" max="5" value="3"></label><label><span>Distance from Mainland: <output id="iDi"></output></span><input id="iD" type="range" min="1" max="5" value="3"></label></div><div class="read"><div class="r g"><small>Colonization Rate</small><b id="oCol"></b></div><div class="r b"><small>Extinction Rate</small><b id="oExt"></b></div><div class="r y"><small>Predicted Species Richness</small><b id="oRich"></b></div></div><p class="say" id="iSay"></p>`;
+ const szLbl=['Tiny','Small','Medium','Large','Huge'],diLbl=['Very Close','Close','Moderate','Far','Very Remote'];
+ const up=()=>{const s=+$('#iS',el).value,d=+$('#iD',el).value;
+  $('#iSz',el).textContent=szLbl[s-1];$('#iDi',el).textContent=diLbl[d-1];
+  const col=6-d,ext=6-s,rich=Math.round((s*14)+((6-d)*12));
+  $('#oCol',el).textContent=['Very Low','Low','Medium','High','Very High'][col-1];
+  $('#oExt',el).textContent=['Very Low','Low','Medium','High','Very High'][ext-1];
+  $('#oRich',el).textContent=rich+' species';
+  $('#iSay',el).innerHTML=`<b>Island Biogeography Rule:</b> Larger islands have more habitats &amp; resources (lower extinction), and closer islands are easier to reach from the mainland (higher colonization). Adding a <b>farther</b> island lowers the average species count!`};
+ el.addEventListener('input',up);up()},
+
+pop70(el){
+ const ST=[
+  {n:'Stage 1: Pre-industrial',b:40,d:38,desc:'High Birth (~40), High Death (~38) → Slow, fluctuating growth.',bars:[92,72,54,36,18],shape:'Wide base, steep drop (high infant mortality)'},
+  {n:'Stage 2: Transitional',b:38,d:15,desc:'High Birth (~38), Falling Death (~15) → <b>Rapid population growth!</b> Better sanitation &amp; medicine.',bars:[98,82,64,44,24],shape:'Classic wide pyramid (rapid growth)'},
+  {n:'Stage 3: Industrial',b:20,d:10,desc:'Falling Birth (~20), Low Death (~10) → Growth slows as women gain education &amp; family planning.',bars:[68,72,70,56,36],shape:'Straighter column (slow/stable growth)'},
+  {n:'Stage 4: Post-industrial',b:10,d:11,desc:'Low Birth (~10), Low Death (~11) → Stable or declining population.',bars:[44,58,72,66,46],shape:'Narrow base / inverted (declining)'}];
+ let sk=1;
+ el.innerHTML=`<div class="ctrl"><label><span>Crude Birth Rate (per 1,000): <output id="pB"></output></span><input id="rB" type="range" min="5" max="45" value="38"></label><label><span>Crude Death Rate (per 1,000): <output id="pD"></output></span><input id="rD" type="range" min="5" max="45" value="15"></label></div><div class="read"><div class="r g"><small>Growth Rate (RNI %)</small><b id="oRNI"></b></div><div class="r y"><small>Doubling Time (70 ÷ r)</small><b id="oDT"></b></div><div class="r"><small>Closest DTM Stage</small><b id="oStg"></b></div></div><p class="note">Click a DTM Stage preset (or drag the sliders to see the matching stage &amp; age-structure pyramid):</p><div class="chips">${ST.map((s,i)=>`<button class="chip" data-s="${i}">Stage ${i+1}</button>`).join('')}</div><div class="vizrow"><div class="fig" id="ageFig"></div><p class="say" id="pSay" style="margin:0"></p></div>`;
+ const inferStage=(b,d)=>{if(b>=30&&d>=28)return 0;if(b>=26&&d<28)return 1;if(b>=15)return 2;return 3};
+ const drawAge=idx=>{const st=ST[idx],lbls=['0–14','15–29','30–44','45–59','60+'],W=320,H=146;
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Age structure diagram for ${st.n}">`;
+  st.bars.forEach((pct,i)=>{const y=H-26-i*22,w=pct*1.1;
+   s+=`<rect x="${W/2-w}" y="${y}" width="${w}" height="16" rx="3" style="fill:var(--blue)"/><rect x="${W/2+2}" y="${y}" width="${w}" height="16" rx="3" style="fill:var(--green)"/>`;
+   s+=`<text x="6" y="${y+12}" style="fill:var(--soft);font:600 11px Lexend">${lbls[i]}</text>`});
+  s+=`<text x="${W/2}" y="14" text-anchor="middle" style="fill:var(--ink);font:600 12px Lexend">${st.shape}</text></svg>`;
+  $('#ageFig',el).innerHTML=s};
+ const up=fromSlider=>{const b=+$('#rB',el).value,d=+$('#rD',el).value,rni=(b-d)/10;
+  if(fromSlider)sk=inferStage(b,d);
+  $('#pB',el).textContent=b;$('#pD',el).textContent=d;
+  $('#oRNI',el).textContent=(rni>0?'+':'')+fmt(rni,2)+'%';
+  $('#oDT',el).textContent=rni>0?fmt(70/rni,1)+' years':'Not doubling (≤ 0%)';
+  $('#oStg',el).textContent='Stage '+(sk+1);
+  $$('.chip',el).forEach((bt,i)=>bt.classList.toggle('sel',i===sk));
+  drawAge(sk);
+  $('#pSay',el).innerHTML=`<code>RNI = (${b} − ${d}) ÷ 10 = ${fmt(rni,2)}%</code>. ${rni>0?`Rule of 70: <code>70 ÷ ${fmt(rni,2)} = ${fmt(70/rni,1)} yrs</code> to double.`:'Population is stable or shrinking.'}<br><b>${ST[sk].n}:</b> ${ST[sk].desc}`};
+ el.addEventListener('input',()=>up(true));
+ el.addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b){sk=+b.dataset.s;$('#rB',el).value=ST[sk].b;$('#rD',el).value=ST[sk].d;up(false)}});
+ up(false)},
+
+soilplate(el){
+ const PL=[
+  ['Convergent (→ ←)','Plates collide. Subduction creates <b>trenches, volcanoes, island arcs, mountains, &amp; earthquakes</b>.'],
+  ['Divergent (← →)','Plates pull apart. Creates <b>seafloor spreading, mid-ocean ridges, rift valleys, volcanoes, &amp; earthquakes</b>.'],
+  ['Transform (↑ ↓)','Plates slide past each other. Locked faults release stress → <b>earthquakes</b> (no volcanoes!).']];
+ let pk=0;
+ el.innerHTML=`<div class="ctrl"><label><span>Sand % (big particles): <output id="sSa"></output></span><input id="rSa" type="range" min="0" max="100" value="40"></label><label><span>Clay % (tiny particles): <output id="sCl"></output></span><input id="rCl" type="range" min="0" max="100" value="20"></label></div><div class="read"><div class="r"><small>Silt % (remainder)</small><b id="oSi"></b></div><div class="r g"><small>USDA Soil Texture</small><b id="oType"></b></div><div class="r y"><small>Water Holding / Drainage</small><b id="oWat"></b></div></div><div class="vizrow"><div class="fig" id="triFig"></div><div><p class="note" style="margin-top:0">Compare the 3 tectonic plate boundaries:</p><div class="chips">${PL.map((p,i)=>`<button class="chip" data-p="${i}">${p[0]}</button>`).join('')}</div><p class="say" id="spSay"></p></div></div>`;
+ const classify=(sa,si,cl)=>{
+  if(cl>=40){if(sa>=45)return['Sandy Clay','Moderate hold / Slow drain'];if(si>=40)return['Silty Clay','High hold / Very slow drain'];return['Clay','Highest water hold / Poor drain']}
+  if(cl>=27){if(sa>=45)return['Sandy Clay Loam','Moderate hold & drain'];if(sa<=20)return['Silty Clay Loam','High hold / Slow drain'];return['Clay Loam','Good hold / Moderate drain']}
+  if(sa>=85)return['Sand','Lowest water hold / Fastest drain'];
+  if(sa>=70)return['Loamy Sand','Low hold / Fast drain'];
+  if(si>=80)return['Silt','Good hold / Moderate drain'];
+  if(si>=50&&cl<27)return['Silt Loam','High fertility / Good hold'];
+  if(sa>=23&&sa<=52&&si>=28&&si<=50&&cl>=7&&cl<=27)return['Loam (Ideal!)','Balanced (Best for crops)'];
+  return['Sandy Loam','Moderate-fast drain']};
+ const drawTri=(sa,si,cl)=>{const W=300,H=230,Ax=150,Ay=24,Bx=36,By=202,Cx=264,Cy=202;
+  /* Barycentric: Clay=top(A), Sand=bottom-left(B), Silt=bottom-right(C) */
+  const px=(cl*Ax+sa*Bx+si*Cx)/100,py=(cl*Ay+sa*By+si*Cy)/100;
+  $('#triFig',el).innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Soil texture triangle"><polygon points="${Ax},${Ay} ${Bx},${By} ${Cx},${Cy}" style="fill:var(--green2);stroke:var(--green);stroke-width:2.5"/><text x="${Ax}" y="15" text-anchor="middle" style="fill:var(--ink);font:600 12px Lexend">100% Clay</text><text x="${Bx}" y="220" text-anchor="middle" style="fill:var(--ink);font:600 12px Lexend">100% Sand</text><text x="${Cx}" y="220" text-anchor="middle" style="fill:var(--ink);font:600 12px Lexend">100% Silt</text><circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="7" style="fill:var(--red);stroke:var(--card);stroke-width:2"/></svg>`};
+ const up=()=>{let sa=+$('#rSa',el).value,cl=+$('#rCl',el).value;if(sa+cl>100){cl=100-sa;$('#rCl',el).value=cl}const si=100-sa-cl;
+  $('#sSa',el).textContent=sa+'%';$('#sCl',el).textContent=cl+'%';$('#oSi',el).textContent=si+'%';
+  const[tp,wat]=classify(sa,si,cl);
+  $('#oType',el).textContent=tp;$('#oWat',el).textContent=wat;
+  drawTri(sa,si,cl);
+  $$('.chip',el).forEach((b,i)=>b.classList.toggle('sel',i===pk));
+  $('#spSay',el).innerHTML=`<b>Soil:</b> Sand = largest particles (highest permeability); Clay = smallest (highest water holding). <b>Loam</b> (40% sand / 40% silt / 20% clay) is ideal.<br><b>${PL[pk][0]}:</b> ${PL[pk][1]}`};
+ el.addEventListener('input',up);el.addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b){pk=+b.dataset.p;up()}});up()},
+
+irrig(el){
+ const M=[['Furrow',33,'Cheap trenches between rows, ~1/3 lost to evaporation/runoff.'],['Spray',25,'Pumped nozzles, ≤ 25% lost, needs electricity &amp; costs more.'],['Flood',20,'Floods whole field, ~20% lost, high risk of waterlogging &amp; salinization.'],['Drip',5,'Perforated hoses at roots, only ~5% lost — most efficient, but expensive.']];
+ let k=3;
+ el.innerHTML=`<div class="ctrl"><label><span>Crop Water Needed (Liters): <output id="irN"></output></span><input id="irR" type="range" min="1000" max="10000" step="500" value="5000"></label></div><div class="chips">${M.map((m,i)=>`<button class="chip" data-i="${i}">${m[0]} (${m[1]}% lost)</button>`).join('')}</div><div class="bars" id="irB"></div><p class="say" id="irS"></p>`;
+ const up=()=>{const need=+$('#irR',el).value;$('#irN',el).textContent=fmt(need,0)+' L';
+  $$('.chip',el).forEach((b,i)=>b.classList.toggle('sel',i===k));
+  const maxP=need/(1-.33);
+  $('#irB',el).innerHTML=M.map((m,i)=>{const pumped=need/(1-m[1]/100);return`<div class="bar${i===k?' sel':''}"><b>${m[0]}</b><i style="width:${pumped/maxP*100}%"></i><span>${fmt(pumped,0)} L</span></div>`}).join('');
+  const m=M[k],pumped=need/(1-m[1]/100);
+  $('#irS',el).innerHTML=`<b>${m[0]} irrigation:</b> To deliver ${fmt(need,0)} L to roots, you must pump <b>${fmt(pumped,0)} L</b> (${fmt(pumped-need,0)} L wasted). ${m[2]} Agriculture uses ~<b>70%</b> of global freshwater!`};
+ el.addEventListener('input',up);el.addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){k=+b.dataset.i;up()}});up()},
+
+halflife(el){
+ el.innerHTML=`<div class="ctrl"><label><span>Starting Amount: <output id="h0"></output></span><input id="rH0" type="range" min="50" max="400" step="10" value="200"></label><label><span>Half-Life (years): <output id="hL"></output></span><input id="rHL" type="range" min="10" max="60" step="10" value="30"></label><label><span>Years Elapsed: <output id="hT"></output></span><input id="rHT" type="range" min="0" max="180" step="10" value="90"></label></div><div class="read"><div class="r"><small>Number of Half-Lives</small><b id="oHN"></b></div><div class="r g"><small>Remaining Amount</small><b id="oHR"></b></div><div class="r y"><small>% Still Radioactive</small><b id="oHP"></b></div></div><p class="say" id="hSay"></p>`;
+ const up=()=>{const a0=+$('#rH0',el).value,hl=+$('#rHL',el).value,t=+$('#rHT',el).value,n=t/hl,rem=a0*Math.pow(.5,n),pct=Math.pow(.5,n)*100;
+  $('#h0',el).textContent=a0+' kBq/m²';$('#hL',el).textContent=hl+' yr';$('#hT',el).textContent=t+' yr';
+  $('#oHN',el).textContent=fmt(n,2);$('#oHR',el).textContent=fmt(rem,2)+' kBq/m²';$('#oHP',el).textContent=fmt(pct,1)+'%';
+  $('#hSay',el).innerHTML=`Formula: <code>Remaining = Start × (0.5)<sup>t / half-life</sup> = ${a0} × (0.5)<sup>${fmt(n,2)}</sup> = ${fmt(rem,2)}</code>. (Cesium-137 from Chernobyl has a 30-year half-life — after 90 years, 3 half-lives pass, leaving 1/8 = 12.5%!)`};
+ el.addEventListener('input',up);up()},
+
+smog(el){
+ el.innerHTML=`<div class="ctrl"><label><span>Time of Day (Sunlight): <output id="smHr"></output></span><input id="rHr" type="range" min="6" max="20" value="14"></label><label><span>Thermal Inversion?</span><select id="smInv"><option value="0">Normal (cool air high, warm air low)</option><option value="1">Thermal Inversion (warm cap traps cool air!)</option></select></label></div><div class="read"><div class="r"><small>Morning Traffic NOₓ</small><b id="oNO"></b></div><div class="r y"><small>Tropospheric Ozone (O₃)</small><b id="oO3"></b></div><div class="r" id="cAir"><small>Urban Air Quality</small><b id="oAQ"></b></div></div><p class="say" id="smSay"></p>`;
+ const up=()=>{const hr=+$('#rHr',el).value,inv=$('#smInv',el).value==='1';
+  const ampm=hr===12?'12 PM':hr>12?(hr-12)+' PM':hr+' AM';$('#smHr',el).textContent=ampm;
+  const nox=hr<=10?'High (rush hour)':hr<=15?'Dropping (reacting)':'Moderate';
+  const sun=Math.max(0,1-Math.abs(hr-14)/7);
+  const o3=Math.round((25+sun*95)*(inv?1.45:1));
+  $('#oNO',el).textContent=nox;$('#oO3',el).textContent=o3+' ppb';
+  const bad=o3>=100||inv;$('#cAir',el).className='r '+(bad?'b':'g');$('#oAQ',el).textContent=o3>=130?'Unhealthy (Smog Alert)':bad?'Moderate / Trapped':'Good';
+  $('#smSay',el).innerHTML=`<b>Photochemical Smog:</b> <code>NOₓ + VOCs + Sunlight/Heat → Tropospheric O₃ (secondary pollutant)</code>. NOₓ peaks during morning commute, while <b>ozone peaks in the hot afternoon</b>. ${inv?'<b>Thermal inversion active!</b> A warm air layer aloft traps cool polluted air right at ground level.':'Normal temperature gradient lets warm polluted air rise and disperse.'}`};
+ el.addEventListener('input',up);el.addEventListener('change',up);up()},
+
+ld50(el){
+ el.innerHTML=`<div class="ctrl"><label><span>Chemical Dose (mg/kg): <output id="ldD"></output></span><input id="rLD" type="range" min="0" max="100" value="50"></label></div><div class="fig" id="ldFig"></div><div class="read"><div class="r"><small>Threshold Dose</small><b>20 mg/kg</b></div><div class="r y"><small>LD₅₀ (50% mortality)</small><b>50 mg/kg</b></div><div class="r b"><small>Mortality at Current Dose</small><b id="oMort"></b></div></div><p class="say" id="ldSay"></p>`;
+ const mort=d=>d<=20?0:Math.round(100/(1+Math.exp(-(d-50)/8)));
+ const up=()=>{const d=+$('#rLD',el).value,m=mort(d);$('#ldD',el).textContent=d+' mg/kg';$('#oMort',el).textContent=m+'%';
+  const W=440,H=195,l=46,r=16,tp=16,b=34,X=v=>l+v/100*(W-l-r),Y=v=>tp+(100-v)/100*(H-tp-b);
+  let path='';for(let x=0;x<=100;x+=2)path+=(x?'L':'M')+X(x).toFixed(1)+' '+Y(mort(x)).toFixed(1);
+  $('#ldFig',el).innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Dose response curve"><line x1="${l}" y1="${Y(50)}" x2="${W-r}" y2="${Y(50)}" style="stroke:var(--amber);stroke-dasharray:5 4"/><line x1="${X(50)}" y1="${tp}" x2="${X(50)}" y2="${H-b}" style="stroke:var(--amber);stroke-dasharray:5 4"/><line x1="${l}" y1="${H-b}" x2="${W-r}" y2="${H-b}" style="stroke:var(--ink);stroke-width:2"/><line x1="${l}" y1="${tp}" x2="${l}" y2="${H-b}" style="stroke:var(--ink);stroke-width:2"/><path d="${path}" style="fill:none;stroke:var(--blue);stroke-width:3.5"/><circle cx="${X(d)}" cy="${Y(m)}" r="7" style="fill:var(--red)"/><text x="${l-6}" y="${Y(50)+4}" text-anchor="end" style="fill:var(--amber-ink);font:600 12px Lexend">50%</text><text x="${X(50)+6}" y="${tp+13}" text-anchor="start" style="fill:var(--amber-ink);font:600 12px Lexend">LD₅₀ = 50 mg/kg</text><text x="${(l+W-r)/2}" y="${H-10}" text-anchor="middle" style="fill:var(--soft);font:12px Lexend">Dose (mg/kg)</text></svg>`;
+  $('#ldSay',el).innerHTML=`<b>LD₅₀</b> is the dose lethal to 50% of a test population. <b>Lower LD₅₀ = MORE toxic!</b> Below the threshold (20 mg/kg), no mortality occurs; at 50 mg/kg, 50% die.`};
+ el.addEventListener('input',up);up()},
+
+climate(el){
+ const G=[['CO₂ (Reference)',1,'Fossil fuels, deforestation','Baseline GWP = 1; most abundant anthropogenic GHG.'],['Methane (CH₄)',28,'Livestock, landfills, permafrost','Shorter atmospheric lifetime, ~28× stronger than CO₂.'],['Nitrous Oxide (N₂O)',265,'Synthetic fertilizers, fossil fuels','~265× GWP of CO₂; also depletes stratospheric ozone.'],['CFCs / HFCs',4000,'Refrigerants, AC, aerosols','Highest GWP (thousands × CO₂)! CFCs also destroy ozone.']];
+ let gk=0;
+ el.innerHTML=`<div class="chips">${G.map((g,i)=>`<button class="chip" data-g="${i}">${g[0]}</button>`).join('')}</div><div class="ctrl"><label><span>Arctic Ice Cover %: <output id="cIce"></output></span><input id="rIce" type="range" min="10" max="90" value="60"></label></div><div class="read"><div class="r y"><small>Selected Gas GWP</small><b id="oGWP"></b></div><div class="r"><small>Surface Albedo (Reflectivity)</small><b id="oAlb"></b></div><div class="r b"><small>Heat Absorbed by Ocean</small><b id="oHeat"></b></div></div><p class="say" id="cSay"></p>`;
+ const up=()=>{const ice=+$('#rIce',el).value,g=G[gk],alb=Math.round(10+ice*.75),heat=100-alb;
+  $('#cIce',el).textContent=ice+'%';$('#oGWP',el).textContent=fmt(g[1],0)+'× CO₂';$('#oAlb',el).textContent=alb+'%';$('#oHeat',el).textContent=heat+'%';
+  $$('.chip',el).forEach((b,i)=>b.classList.toggle('sel',i===gk));
+  $('#cSay',el).innerHTML=`<b>${g[0]}</b> (Source: ${g[2]}): ${g[3]}<br><b>Arctic Positive Feedback Loop:</b> As ice drops to ${ice}%, <b>albedo decreases</b> (${alb}%) and dark ocean absorbs <b>more heat</b> (${heat}%), melting even more ice!`};
+ el.addEventListener('input',up);el.addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b){gk=+b.dataset.g;up()}});up()},
+
+verbdecode(el){
+ const V=[
+  ['Identify','Name or state the fact directly — NO long paragraph needed! (e.g., "Methane" or "Soil pH").'],
+  ['Describe','Give relevant characteristics or details (1–2 clear sentences). More than a 1-word label!'],
+  ['Explain','Tell <b>HOW</b> or <b>WHY</b> using a cause → effect chain ("X happens <i>because</i> Y, which leads to Z").'],
+  ['Justify','Support a claim with specific environmental evidence or reasoning ("Compost is more sustainable because it avoids fossil fuels used to make synthetic fertilizer").'],
+  ['Calculate','<b>SHOW ALL WORK</b> with setup, substituted numbers, and <b>UNITS</b>! A bare number without setup loses setup points.'],
+  ['Propose a solution','Name a realistic, specific action (never vague like "stop polluting" — say "install wet scrubbers on coal plants").']];
+ let k=0;
+ el.innerHTML=`<p class="note">Click each official APES Task Verb from the Fall 2026 CED to see exactly what AP Readers look for:</p><div class="tokbar">${V.map((v,i)=>`<button class="tok" data-i="${i}">${v[0]}</button>`).join('')}</div><div class="say" id="vdS"></div>`;
+ const up=()=>{$$('.tok',el).forEach((b,i)=>b.classList.toggle('sel',i===k));$('#vdS',el).innerHTML=`<b>${V[k][0]}:</b> ${V[k][1]}`};
+ el.addEventListener('click',e=>{const b=e.target.closest('.tok');if(b){k=+b.dataset.i;up()}});up()},
+
+lawsmatch(el){
+ const L=[
+  ['Clean Air Act','EPA sets National Ambient Air Quality Standards (NAAQS) for 6 criteria pollutants (including lead, SO₂, NOₓ, O₃, CO, PM).'],
+  ['Clean Water Act','Regulates point-source discharges into U.S. surface waters (streams, rivers, wetlands) via permits.'],
+  ['Safe Drinking Water Act (SDWA)','Sets maximum contaminant levels (MCLs) for public tap/drinking water supplies.'],
+  ['CITES','International treaty banning/regulating trade in endangered wild plants and animals (e.g., ivory).'],
+  ['Endangered Species Act (ESA)','U.S. law protecting threatened/endangered species AND their critical habitats from harm or poaching.'],
+  ['Montreal Protocol','Global treaty phasing out CFCs and ozone-depleting substances (huge environmental success!).'],
+  ['Kyoto Protocol','International agreement aimed at reducing greenhouse gas emissions to combat climate change.'],
+  ['CERCLA (Superfund)','Taxes chemical/oil industries to fund cleanup of abandoned hazardous waste sites ("polluter pays").'],
+  ['RCRA','Manages hazardous &amp; solid waste "cradle to grave" (from creation to transport to landfill disposal).'],
+  ['Delaney Clause','Part of Food, Drug, and Cosmetic Act banning food additives shown to cause cancer in humans or animals.']];
+ el.innerHTML=`<p class="note">Click any of the <b>10 CED-Required Laws</b> to flip and check what it does:</p><div class="lawgrid">${L.map((l,i)=>`<button class="lawcard" data-i="${i}" aria-expanded="false"><b>${l[0]}</b><small>Click to reveal</small></button>`).join('')}</div>`;
+ el.addEventListener('click',e=>{const c=e.target.closest('.lawcard');if(!c)return;const i=+c.dataset.i,open=c.classList.toggle('open');c.setAttribute('aria-expanded',String(open));$('small',c).innerHTML=open?L[i][1]:'Click to reveal'})},
+
+apesfrq(el){
+ const CH=[
+  {title:'FRQ 1: Design an Investigation',
+   prompt:'Scientists test how a new hydroelectric dam affects downstream salmon populations (CED Sample). Pick the best experimental design choices:',
+   slots:[
+    {lbl:'1. Control group',opts:[['Salmon health PRIOR to dam construction',true,''],['Salmon health right after construction',false,'After construction is already impacted — you need the pre-dam baseline!'],['No control needed',false,'Every scientific investigation needs a control for comparison.']]},
+    {lbl:'2. Independent variable',opts:[['Presence of the hydroelectric dam',true,''],['Number of healthy salmon',false,'Salmon health is what you MEASURE (dependent variable)!'],['Water thermometer brand',false,'Equipment is a controlled constant, not the independent variable.']]},
+    {lbl:'3. Dependent variable',opts:[['Salmon population health / count',true,''],['Height of the dam',false,'The dependent variable is the outcome measured in response to the dam.']]},
+    {lbl:'4. Propose a solution',opts:[['Install fish ladders so salmon can bypass the dam',true,''],['Tell the salmon to swim faster',false,'APES solutions must be realistic, specific engineering or policy actions!']]}]},
+
+  {title:'FRQ 2: Quantitative Data (Climate)',
+   prompt:'From CED FRQ 2 (Arctic vs. Global Temperature Anomalies, 1900–2016): build a full-credit response.',
+   slots:[
+    {lbl:'1. Trend (2000–2016)',opts:[['Arctic is warming faster than the global average',true,''],['Global temperatures are rising faster than the Arctic',false,'Arctic amplification (ice-albedo feedback) makes the Arctic warm much faster than the global average!']]},
+    {lbl:'2. GHG with GWP > 1',opts:[['Methane (CH₄), N₂O, or CFCs',true,''],['Carbon dioxide (CO₂)',false,'Trap! CO₂ is the reference gas with GWP = 1 (not > 1).'],['Oxygen (O₂)',false,'O₂ is not a greenhouse gas.']]},
+    {lbl:'3. Link to Ocean pH',opts:[['More CO₂ dissolves in ocean → lowers pH (acidification)',true,''],['Warm water raises ocean pH',false,'Dissolved CO₂ forms carbonic acid, which DECREASES pH (more acidic)!']]},
+    {lbl:'4. Justify solution',opts:[['Switch to solar/wind → burns less fossil fuel → less CO₂',true,''],['Use solar panels because they look modern',false,'To earn a Justify point, explicitly connect the action → fewer fossil fuels → lower GHG emissions.']]}]},
+
+  {title:'FRQ 3: Calculations (Garden)',
+   prompt:'From CED FRQ 3: A 50 m × 7 m garden needs 1 kg N per 70 m². Synthetic fertilizer is 34% N ($3.11/kg); compost is 2.5% N ($0.04/kg).',
+   slots:[
+    {lbl:'1. Garden area',opts:[['50 m × 7 m = 350 m²',true,''],['50 m + 7 m = 57 m²',false,'Area of a rectangle is length × width = 350 m².']]},
+    {lbl:'2. Synthetic fertilizer',opts:[['350 m² × (1 kg / 70 m²) = 5.0 kg',true,''],['350 × 70 = 24,500 kg',false,'Set up dimensional analysis so m² cancels: 350 / 70 = 5.0 kg.']]},
+    {lbl:'3. Compost needed',opts:[['5.0 kg × (0.34 / 0.025) = 68 kg',true,''],['5.0 kg × 0.025 = 0.125 kg',false,'Compost has much less N (2.5% vs 34%), so you need MORE compost: 5 × (0.34 / 0.025) = 68 kg.']]},
+    {lbl:'4. Total savings',opts:[['($3.11 × 5) − ($0.04 × 68) = $12.83',true,''],['$3.11 − $0.04 = $3.07',false,'Multiply each price by the kilograms needed first: $15.55 − $2.72 = $12.83!']]}]}
+ ];
+ let ci=0;
+ el.innerHTML=`<div class="chips" id="afTabs"></div><div id="afBody"></div>`;
+ const drawTabs=()=>{$('#afTabs',el).innerHTML=CH.map((c,i)=>`<button class="chip${i===ci?' sel':''}${S.frqDone[i]?' passed':''}" data-c="${i}">${S.frqDone[i]?'✓ ':''}${c.title}</button>`).join('')};
+ const drawBody=()=>{const c=CH[ci],shuffled=c.slots.map(s=>shuf(s.opts));
+  $('#afBody',el).innerHTML=`<p class="say warn">${c.prompt}</p><div id="afSlots">${c.slots.map((s,i)=>`<div class="frq-slot"><label for="afs${i}">${s.lbl}</label><select id="afs${i}"><option value="-1" selected>-- Choose an answer --</option>${shuffled[i].map((o,j)=>`<option value="${j}">${esc(o[0])}</option>`).join('')}</select></div>`).join('')}</div><div class="btns"><button class="btn" id="afRun">Score My FRQ ▶</button></div><div class="tests" id="afRes"></div>`;
+  $('#afRun',el).onclick=()=>{const g=c.slots.map((_,i)=>+$('#afs'+i,el).value);
+   if(g.some(v=>v<0)){$('#afRes',el).innerHTML='<p class="say warn">Choose an answer for every slot before scoring!</p>';return}
+   const errs=[];
+   const rows=c.slots.map((s,i)=>{const picked=shuffled[i][g[i]],isOk=picked[1];if(!isOk)errs.push(picked[2]);return`<div class="tcase ${isOk?'pass':'fail'}"><span>${s.lbl}</span><b>${isOk?'✓ Rubric point earned':'✗ Needs fix'}</b></div>`}).join('');
+   const ok=!errs.length;
+   if(ok&&!S.frqDone[ci]){S.frqDone[ci]=true;save();updateTiles();drawTabs()}
+   $('#afRes',el).innerHTML=rows+`<p class="say ${ok?'good':'bad'}">${ok?`🎉 Full credit on ${c.title}! (${S.frqDone.filter(Boolean).length}/3 APES FRQ types mastered.)`:errs.join('<br>')}</p>`}};
+ $('#afTabs',el).onclick=e=>{const b=e.target.closest('[data-c]');if(b){ci=+b.dataset.c;drawTabs();drawBody()}};
+ drawTabs();drawBody()}
+};
+
+/* ---------- 9 APES Units + Unit 10 FRQ & Laws Survival Guide ---------- */
+const mc=(q,right,wrong,h,st)=>{const c=[right,...wrong].map((t,i)=>({t,i})).sort(()=>Math.random()-.5);return{q,type:'mc',c:c.map(x=>x.t),ans:c.findIndex(x=>x.i===0),h,st}};
+const nq=(q,ans,u,h,st,extra={})=>({q,type:'num',ans,u,h,st,...extra});
+
+const UN=[
+{name:'Ecosystems',wt:'6–8%',sub:'Biomes, C/N/P/H₂O cycles, 10% rule',
+steps:[
+ {t:'Species Interactions & Biomes',p:`<p>Ecosystems run on <b>biotic</b> (living) and <b>abiotic</b> (nonliving) interactions.</p><ul class="big"><li><b>Symbiosis:</b> Mutualism (+/+), Commensalism (+/0), Parasitism (+/−).</li><li><b>Resource partitioning:</b> Species share limited resources by using them in different ways, places, or times to reduce competition.</li><li><b>Biomes:</b> Shaped by climate (temp &amp; precipitation) for terrestrial biomes, and salinity, depth, turbidity, nutrients, &amp; temp for aquatic biomes.</li></ul>`,l:`Warblers eating insects at different heights of the same spruce tree is classic <b>resource partitioning</b> — everyone gets dinner without fighting.`},
+ {t:'Biogeochemical Cycles (C, N, P, H₂O)',p:`<p>Matter cycles between <b>sources</b> and <b>sinks (reservoirs)</b>:</p><ul class="big"><li><b>Carbon:</b> Fast cycle = photosynthesis ↔ cellular respiration. Slow reservoir = fossil fuels &amp; ocean sediments. Burning fossil fuels rapidly adds CO₂ to the air.</li><li><b>Nitrogen:</b> Largest reservoir = atmosphere (N₂). Soil bacteria do <b>nitrogen fixation</b> (N₂ → NH₃/NH₄⁺), nitrification, assimilation, ammonification, and denitrification.</li><li><b>Phosphorus:</b> <b>NO atmospheric phase!</b> Stored in rocks/sediments; rocks weather slowly, so P is often a limiting nutrient.</li><li><b>Hydrologic (Water):</b> Powered by the Sun; oceans are the primary reservoir.</li></ul>`,l:`Exam favorite: <b>Phosphorus has NO gas/atmosphere phase</b>, and <b>Nitrogen relies on soil bacteria</b> to fix N₂ so plants can use it.`},
+ {t:'Productivity & The 10% Rule',w:'energy10',wt:'Energy Pyramid & NPP Lab',p:`<p><b>Primary productivity</b> is how fast producers turn sunlight into organic energy (kcal/m²/yr).</p><p class="eqline">NPP = GPP − R</p><ul class="big"><li><b>GPP:</b> Total photosynthesis. <b>R:</b> Energy plants burn in respiration. <b>NPP:</b> Net energy left for consumers.</li><li><b>10% Rule:</b> Only ~10% of energy transfers to the next trophic level (~90% lost as heat per the 2nd Law of Thermodynamics).</li></ul>`,l:`If grasses store 18,705 kg of biomass, grasshoppers (1st consumer) get ~10%, and mice (2nd consumer) get <code>18,705 × 0.10 × 0.10</code>!`}],
+cheat:[
+ {n:'Primary Productivity',f:'NPP = GPP − R',v:[['GPP','total photosynthesis','kcal/m²/yr'],['R','cellular respiration loss','kcal/m²/yr'],['NPP','net energy for consumers','kcal/m²/yr']]},
+ {n:'10% Energy Rule',f:'Next Level = Previous × 0.10',w:'90% lost as heat at each trophic step (2nd Law of Thermodynamics).'},
+ {n:'Biogeochemical Cycles',f:'C · N · P · H₂O',v:[['Carbon','fossil fuels / oceans','fast: photo ↔ resp'],['Nitrogen','atmosphere (N₂)','bacteria fix N₂ → NH₃'],['Phosphorus','rocks & sediments','NO gas phase!'],['Water','oceans','powered by Sun']]}],
+qs:[
+ ()=>mc('Which biogeochemical cycle lacks a significant atmospheric (gas) phase?','Phosphorus cycle',['Carbon cycle','Nitrogen cycle','Hydrologic cycle'],'Think about which nutrient comes from slow weathering of rocks.',['Phosphorus is stored in rock and ocean sediments and has no significant atmospheric component.']),
+ ()=>mc('In a grassland biomass pyramid (Grasses → Grasshoppers → Mice → Snakes), which organisms are herbivores (primary consumers)?','Grasshoppers',['Grasses','Mice','Snakes'],'Herbivores eat producers directly.',['Grasses are producers; grasshoppers eat grasses, making them primary consumers (herbivores).']),
+ ()=>{const b=pick([10000,18705,25000,40000]);return nq(`Grasses hold ${b.toLocaleString('en-US')} kg of biomass. Using the 10% rule, estimate the biomass of mice (secondary consumers, 2 levels up).`,b*.01,'kg','Multiply by 0.10 twice (once to grasshoppers, once to mice).',[`Producers = ${b} kg`,`Primary consumers = ${b} × 0.10 = ${b*.1} kg`,`Secondary consumers = ${b*.1} × 0.10 = ${fmt(b*.01,2)} kg`],{diag:x=>close(x,b*.1)?'That\'s only 1 trophic level up (grasshoppers)! Multiply by 0.10 one more time for mice.':close(x,b*10)?'Energy DECREASES going up a pyramid — multiply by 0.10, don\'t multiply by 10!':null})},
+ ()=>{const gpp=pick([12000,15000,20000]),r=pick([4000,5000,6000]);return nq(`A forest has a GPP of ${gpp} kcal/m²/yr and plant respiration (R) of ${r} kcal/m²/yr. What is its NPP?`,gpp-r,'kcal/m²/yr','Use NPP = GPP − R.',[`NPP = ${gpp} − ${r} = ${gpp-r} kcal/m²/yr`],{diag:x=>close(x,gpp+r)?'Plants USE respiration energy — subtract R from GPP instead of adding!':null})},
+ ()=>mc('Which process converts atmospheric nitrogen gas (N₂) into ammonia (NH₃) usable by living things?','Nitrogen fixation by soil bacteria',['Denitrification','Photosynthesis','Weathering of rock'],'N₂ is unusable by plants until soil microbes "fix" it.',['Nitrogen fixation converts N₂ → NH₃ / NH₄⁺ using soil bacteria.']),
+ ()=>mc('Five species of warblers feed on insects in different zones of the same spruce tree. This is an example of…','Resource partitioning',['Parasitism','Primary succession','Biomagnification'],'They divide up the same tree to reduce competition.',['Resource partitioning reduces competition by using limited resources in different places, ways, or times.']),
+ ()=>mc('Which biome has the highest net primary productivity (NPP) per square meter on land?','Tropical rainforest',['Tundra','Desert','Taiga'],'Warm temperatures + abundant rain year-round = maximum plant growth.',['Tropical rainforests have year-round warmth and precipitation, driving the highest terrestrial NPP.'])]},
+
+{name:'Biodiversity',wt:'6–8%',sub:'Services, island biogeography, succession',
+steps:[
+ {t:'Biodiversity & Ecosystem Services',p:`<p><b>Biodiversity</b> has three levels: <b>genetic</b>, <b>species</b> (species richness), and <b>habitat</b> diversity. Higher diversity = stronger recovery from disruptions! A <b>population bottleneck</b> shrinks genetic diversity.</p><p><b>4 Ecosystem Services</b> (free benefits nature gives humans):</p><ul class="big"><li><b>Provisioning:</b> Goods we take (food, lumber, clean water, medicine).</li><li><b>Regulating:</b> Nature stabilizing things (wetlands filtering water, trees storing CO₂, bees pollinating).</li><li><b>Cultural:</b> Recreation, hiking, tourism, spiritual value.</li><li><b>Supporting:</b> Behind-the-scenes basics (photosynthesis, soil formation, nutrient cycling).</li></ul>`,l:`When habitat shrinks, <b>specialist species</b> disappear first, followed by generalists.`},
+ {t:'Island Biogeography & Ecological Succession',w:'island',wt:'Island Biogeography Simulator',p:`<p><b>Island Biogeography:</b> Species richness on an island depends on <b>size</b> (bigger = more habitats, less extinction) and <b>distance from mainland</b> (closer = easier colonization).</p><ul class="big"><li><b>Ecological Tolerance:</b> The range of conditions (temp, salinity, pH) an organism can survive.</li><li><b>Primary Succession:</b> Starts on <b>bare rock</b> (no soil — e.g., cooled lava or retreating glacier). Pioneer species (lichens/moss) build soil.</li><li><b>Secondary Succession:</b> Starts after a disturbance where <b>soil remains</b> (e.g., forest fire, abandoned farm) — much faster!</li><li><b>Keystone species:</b> Disproportionately huge impact on community structure. <b>Indicator species:</b> Reveals ecosystem health (e.g., amphibians/lichens).</li></ul>`,l:`Island species often evolve into <b>specialists</b> — making them easy targets if generalist <b>invasive species</b> arrive.`}],
+cheat:[
+ {n:'4 Ecosystem Services',f:'P · R · C · S',v:[['Provisioning','goods (wood, food, water)',''],['Regulating','flood control, pollination, CO₂',''],['Cultural','parks, tourism, beauty',''],['Supporting','soil formation, photosynthesis','']]},
+ {n:'Succession',f:'Primary vs. Secondary',v:[['Primary','bare rock, NO soil','slow; lichens/moss first'],['Secondary','soil still intact (fire)','faster recovery']]},
+ {n:'Key Terms',f:'Species Roles',v:[['Keystone','holds food web together','e.g., sea otters'],['Indicator','signals ecosystem quality','e.g., frogs, lichens'],['Bottleneck','crash cuts genetic diversity','']]}],
+qs:[
+ ()=>mc('Which type of ecosystem service is a wetland filtering pollutants and preventing floods?','Regulating service',['Provisioning service','Cultural service','Supporting service'],'Filtering water and controlling floods regulates environmental conditions.',['Regulating services moderate natural phenomena like floods, climate, and water quality.']),
+ ()=>mc('Adding a new island that is much <b>farther</b> from the mainland to a study group will most likely cause the average number of species per island to…','Decrease, because fewer species migrate to the farther island',['Increase, because more species fly to remote islands','Stay the same regardless of distance','Double immediately'],'Island biogeography: farther = lower colonization rate.',['Farther islands receive fewer colonizing species, pulling the average down.']),
+ ()=>mc('After a volcanic eruption leaves bare cooled lava with no soil, which process begins?','Primary succession, starting with pioneer species like lichens',['Secondary succession','Population bottleneck','Resource partitioning'],'No soil = Primary succession!',['Primary succession starts on bare rock where soil must first be formed.']),
+ ()=>mc('Which species has a disproportionately large effect on community structure relative to its abundance?','Keystone species',['Indicator species','Pioneer species','Generalist species'],'Remove the keystone from an arch and the whole structure collapses.',['Keystone species maintain ecosystem balance and biodiversity.']),
+ ()=>mc('A wildfire burns a forest, leaving the soil and some seeds intact. What occurs next?','Secondary succession',['Primary succession','Desertification','Ocean acidification'],'Soil is already present!',['Secondary succession occurs when a disturbance leaves soil intact, allowing faster recovery.']),
+ ()=>mc('How does a <b>population bottleneck</b> affect a species\' ability to survive future environmental stressors?','It reduces genetic diversity, making the population less resilient to stressors',['It increases genetic diversity immediately','It turns specialists into generalists','It prevents extinction permanently'],'Fewer survivors = smaller gene pool.',['Bottlenecks reduce genetic variation, lowering a population\'s ability to adapt to disease or climate shifts.'])]},
+
+{name:'Populations',wt:'10–15%',sub:'K vs r, survivorship, Rule of 70, DTM',
+steps:[
+ {t:'Species Strategies & Carrying Capacity',p:`<ul class="big"><li><b>Generalists</b> thrive in changing habitats; <b>Specialists</b> thrive in stable habitats.</li><li><b>K-selected:</b> Large, few offspring, high parental care, slow maturity, long lifespan (e.g., elephants, humans). Usually <b>Type I</b> survivorship curve.</li><li><b>r-selected:</b> Small, many offspring, little care, fast maturity (e.g., insects, weeds, most invasive species). <b>Type III</b> survivorship curve.</li><li><b>Carrying Capacity (K):</b> Max population an environment can sustain. Exceeding K causes <b>overshoot</b> → resource depletion → <b>dieback</b>.</li></ul>`,l:`<b>Density-dependent</b> limits (disease, food, space) hit harder when crowded; <b>density-independent</b> limits (hurricanes, fires) hit regardless of crowd size.`},
+ {t:'Human Population, Rule of 70 & DTM',w:'pop70',wt:'Rule of 70, DTM & Age Structure Lab',p:`<p>Human population growth depends on births, deaths, immigration, and emigration. Higher <b>female education</b> and access to healthcare/family planning lower <b>Total Fertility Rate (TFR)</b>.</p><p class="eqline">Doubling Time (yrs) = 70 ÷ growth rate (%)</p><p><b>Age Structure Diagrams:</b> Wide base (lots of young people) = rapid growth. Straight column = stable. Narrow base = declining population.</p>`,l:`<b>Stage 2</b> of the Demographic Transition Model has the fastest growth: death rates plummet while birth rates stay high!`}],
+cheat:[
+ {n:'Population Formulas',f:'RNI % = (CBR − CDR) ÷ 10<br>Doubling Time = 70 ÷ r%',w:'Use r as a percentage (for 2% growth, divide 70 by 2 = 35 years, NOT 0.02!).'},
+ {n:'K-Selected vs. r-Selected',f:'Life History',v:[['K-selected','few kids, high care, Type I','vulnerable to invasives'],['r-selected','many kids, low care, Type III','most invasive species']]},
+ {n:'Demographic Transition',f:'Stages 1 → 4',v:[['Stage 1','high birth, high death','slow growth'],['Stage 2','high birth, falling death','RAPID growth'],['Stage 3','falling birth, low death','slowing growth'],['Stage 4','low birth, low death','stable / declining']]}],
+qs:[
+ ()=>{const r=pick([1,2,3.5,5,7]);return nq(`A country has an annual population growth rate of ${r}%. Using the Rule of 70, how many years will it take to double?`,70/r,'years','Divide 70 by the percentage number directly (70 ÷ '+r+').',[`Doubling time = 70 ÷ ${r} = ${fmt(70/r,1)} years`],{diag:x=>close(x,70/(r/100))?'Keep r as a percentage (divide 70 by '+r+', NOT by '+(r/100)+')!':close(x,r/70)?'Flip it! Put 70 on top: 70 ÷ '+r+'.':null})},
+ ()=>{const b=pick([30,25,40]),d=pick([10,5,15]);return nq(`A country has a crude birth rate of ${b} and crude death rate of ${d} (per 1,000). What is its Rate of Natural Increase (RNI) in %?`,(b-d)/10,'%','Subtract CDR from CBR, then divide by 10 to convert per-1,000 into percent.',[`RNI = (${b} − ${d}) ÷ 10 = ${fmt((b-d)/10,1)}%`],{diag:x=>close(x,b-d)?'Almost! CBR and CDR are per 1,000 — divide by 10 to get percent (%).':null})},
+ ()=>mc('Which best describes a country in <b>Stage 2</b> of the Demographic Transition Model?','High birth rate, declining death rate, rapid population growth',['High birth and high death rates, slow growth','Low birth and low death rates, stable population','Low birth and high death rates, rapid decline'],'In Stage 2, medicine and sanitation drop death rates first.',['Stage 2 sees death rates fall rapidly while birth rates remain high, causing rapid growth.']),
+ ()=>mc('Most invasive species have which combination of traits?','Generalist and r-selected',['Specialist and K-selected','Specialist and Type I survivorship','Low biotic potential'],'Think: adaptable to new places + reproduce fast!',['Invasive species are usually generalists (broad diet/habitat) and r-selected (reproduce quickly).']),
+ ()=>mc('Which is a <b>density-independent</b> limiting factor on a wildlife population?','A severe hurricane or wildfire',['Spread of an infectious disease','Competition for food','Limited nesting territory'],'Density-independent factors strike regardless of how crowded the population is.',['Major storms, fires, droughts, and heat waves are density-independent.']),
+ ()=>mc('An age structure diagram with a very wide base (large 0–14 age group) indicates…','Rapid future population growth',['Zero population growth','Rapid population decline','High life expectancy only'],'Lots of young people entering reproductive age creates population momentum.',['A wide base shows high birth rates and rapid population growth.'])]},
+
+{name:'Earth Systems',wt:'10–15%',sub:'Plates, soil, atmosphere, seasons, ENSO',
+steps:[
+ {t:'Plate Tectonics & Soil Properties',w:'soilplate',wt:'Soil Texture Triangle & Plate Boundary Lab',p:`<p>Earth's crust moves at three plate boundaries: <b>Convergent</b> (mountains, trenches, volcanoes, island arcs, earthquakes), <b>Divergent</b> (seafloor spreading, rift valleys, volcanoes), and <b>Transform</b> (earthquakes only).</p><p><b>Soil</b> forms from weathered parent rock + organic matter, layered in horizons (O, A, B, C). Particle size from largest to smallest: <b>Sand &gt; Silt &gt; Clay</b>. <b>Loam</b> is the ideal mix for crops.</p>`,l:`Lots of active volcanoes AND strong earthquakes in one country = a <b>convergent subduction zone</b>!`},
+ {t:'Atmosphere, Seasons & El Niño (ENSO)',p:`<ul class="big"><li><b>Atmosphere layers (bottom → top):</b> Troposphere (weather, smog) → Stratosphere (good ozone layer) → Mesosphere → Thermosphere → Exosphere.</li><li><b>Seasons:</b> Caused by Earth's <b>23.5° axial tilt</b> (NOT distance to the Sun!). Equator gets the most direct insolation.</li><li><b>Rain Shadow:</b> Moist air rises &amp; rains on the windward side of a mountain, leaving a dry desert on the leeward side.</li><li><b>El Niño:</b> Trade winds weaken → warm surface water piles up off South America → <b>decreases cold nutrient-rich upwelling</b> (due to density difference) → fish populations crash!</li></ul>`,l:`Mnemonic for atmosphere layers: <b>T</b>he <b>S</b>trong <b>M</b>an <b>T</b>hrows <b>E</b>ggs (Troposphere, Stratosphere, Mesosphere, Thermosphere, Exosphere).`}],
+cheat:[
+ {n:'Plate Boundaries',f:'Convergent · Divergent · Transform',v:[['Convergent','collide / subduct','volcanoes, mountains, quakes'],['Divergent','pull apart','seafloor spreading, rifts'],['Transform','slide past','earthquakes only']]},
+ {n:'Soil Particles',f:'Sand &gt; Silt &gt; Clay',v:[['Sand','fast drainage','low water holding'],['Clay','slow drainage','high water holding'],['Loam','balanced mix','best for agriculture']]},
+ {n:'El Niño (ENSO)',f:'Warm water moves East',w:'Warm surface water off South America suppresses cold nutrient upwelling → fewer fish, wetter Americas, drier Australia/SE Asia.'}],
+qs:[
+ ()=>mc('Country D has 16 active volcanoes and 41 major earthquakes since 1900. Where is it most likely located?','A convergent subduction zone',['A transform boundary','The middle of a tectonic plate','A desert rain shadow'],'Both abundant volcanoes AND frequent earthquakes point to subduction.',['Subduction zones generate both intense volcanism and frequent strong earthquakes.']),
+ ()=>mc('During an El Niño event, how does warm surface water moving to eastern equatorial South America affect upwelling?','Decreases upwelling due to the density difference between warm surface water and cold deep water',['Increases upwelling dramatically','Has no effect on upwelling','Freezes the coastal currents'],'Warm water is less dense and sits like a cap on top of cold deep water.',['Less-dense warm surface water suppresses cold, nutrient-rich upwelling.']),
+ ()=>mc('What causes Earth\'s seasons?','The tilt of Earth\'s axis of rotation',['Earth moving closer and farther from the Sun','The Coriolis effect','Plate tectonics'],'Tilt changes the angle of sunlight and daylight hours.',['Earth\'s 23.5° tilt changes solar angle (insolation) and day length across the year.']),
+ ()=>mc('Which soil type has the highest permeability (water drains through fastest)?','Sandy soil',['Clay soil','Loam','Peat'],'Larger particles = bigger pore spaces between grains.',['Sand has the largest particles and largest pores, giving the highest permeability.']),
+ ()=>mc('Why is the leeward (downwind) side of a coastal mountain range often a dry desert?','A rain shadow forms because moist air drops precipitation on the windward slope, leaving dry air descending on the leeward side',['The Coriolis effect removes oxygen','Transform faults absorb all rain','Stratospheric ozone melts the clouds'],'Think of air rising, cooling, and raining before crossing the peak.',['Moist air loses its water on the windward side, creating an arid rain shadow on the leeward side.']),
+ ()=>mc('Which atmospheric layer contains the protective ozone layer?','Stratosphere',['Troposphere','Mesosphere','Thermosphere'],'Troposphere = weather/smog; Stratosphere = protective ozone!',['The stratospheric ozone layer absorbs harmful UV radiation.'])]},
+
+{name:'Land & Water Use',wt:'10–15%',sub:'Commons, farming, irrigation, mining, IPM',
+steps:[
+ {t:'Tragedy of the Commons, Forestry & Mining',p:`<ul class="big"><li><b>Tragedy of the Commons:</b> Individuals overuse a shared, unregulated resource (like ocean fish or public grazing land) in self-interest, depleting it for everyone.</li><li><b>Clearcutting:</b> Economical, but causes soil erosion, warmer streams, flooding, and releases stored CO₂. Mitigate via selective cutting, reforestation, and <b>prescribed burns</b>.</li><li><b>Mining:</b> Surface/strip mining removes <b>overburden</b> (soil/rock) and leaves waste (<b>slag &amp; tailings</b>), causing erosion and groundwater pollution.</li><li><b>Urbanization:</b> <b>Impervious surfaces</b> (asphalt, roofs) prevent infiltration → flooding &amp; urban runoff. Fix with permeable pavement, trees, and building up (not urban sprawl).</li></ul>`,l:`<b>Sustainable yield</b> = taking only what nature can naturally replace, like spending interest without touching your savings.`},
+ {t:'Agriculture, Irrigation & Sustainable Solutions',w:'irrig',wt:'Irrigation Efficiency Lab',p:`<p>Agriculture uses <b>~70%</b> of global freshwater. Over-irrigation causes <b>waterlogging</b> (drowns roots) and <b>salinization</b> (salts left behind after evaporation).</p><ul class="big"><li><b>Pest Control:</b> Chemical pesticides cause <b>pesticide resistance</b> (artificial selection). GMOs increase yield/resistance but can reduce <b>genetic diversity</b>.</li><li><b>IPM (Integrated Pest Management):</b> Combines biological (natural predators), physical, and minimal chemical methods — safer, though more complex/costly.</li><li><b>Meat Production:</b> CAFOs are cheap/dense but produce manure runoff &amp; antibiotic resistance; overgrazing causes soil compaction &amp; desertification. <b>Rotational grazing</b> helps!</li><li><b>Soil Conservation:</b> Contour plowing, terracing, windbreaks, no-till farming, crop rotation, strip cropping.</li></ul>`,l:`<b>Drip irrigation</b> loses only ~5% of water (best efficiency!), whereas <b>furrow irrigation</b> loses ~1/3.`}],
+cheat:[
+ {n:'Irrigation Efficiency',f:'Drip &gt; Flood &gt; Spray &gt; Furrow',v:[['Drip','~5% lost','most efficient, costly'],['Flood','~20% lost','waterlogging risk'],['Spray','≤ 25% lost','needs energy/pumps'],['Furrow','~33% lost','cheapest, most waste']]},
+ {n:'Sustainable Farming',f:'Soil &amp; Pest Protection',v:[['No-till / Terracing','prevents soil erosion',''],['Crop rotation','restores soil fertility',''],['IPM','biocontrol + minimal spray','reduces health/water risk'],['Rotational grazing','prevents overgrazing','']]}],
+qs:[
+ ()=>mc('Which is a disadvantage associated with genetically modified (GMO) crops?','They can decrease the genetic diversity of crop species',['They always reduce crop yield','They cannot resist any pests','They stop photosynthesis'],'Planting one identical engineered variety reduces diversity.',['Relying on genetically uniform GMO crops can decrease genetic diversity.']),
+ ()=>mc('Which irrigation method loses the LEAST water to evaporation and runoff (~5%)?','Drip irrigation',['Furrow irrigation','Flood irrigation','Spray irrigation'],'It delivers drops right to plant roots.',['Drip irrigation uses perforated hoses at roots and loses only ~5% of water.']),
+ ()=>mc('What happens when groundwater used for irrigation evaporates repeatedly, leaving dissolved minerals behind in topsoil?','Salinization',['Waterlogging','Eutrophication','Thermal inversion'],'Think: "saline" = salt!',['Salinization builds up toxic salt levels in soil over time.']),
+ ()=>mc('Which practice best reduces urban runoff and increases groundwater infiltration?','Replacing traditional asphalt with permeable pavement and planting trees',['Expanding low-density urban sprawl','Paving over wetlands','Clearcutting nearby forests'],'Water needs porous surfaces to soak into the ground.',['Permeable pavement and tree cover allow stormwater to infiltrate into soil.']),
+ ()=>mc('What is a major environmental drawback of <b>aquaculture</b> (fish farming)?','Wastewater contamination and disease/escape risks to wild fish',['It requires huge open-ocean trawlers','It cannot produce edible fish','It eliminates all water pollution'],'High density of farmed fish creates waste and disease transmission risks.',['Dense aquaculture pens generate concentrated waste and can spread disease or escaped fish to wild stocks.']),
+ ()=>mc('Why do forest managers use <b>prescribed burns</b>?','To safely clear built-up underbrush under controlled conditions, reducing severe wildfires',['To permanently convert forests into parking lots','To eliminate all soil nutrients','To increase atmospheric CO₂ on purpose'],'Controlled small fires prevent catastrophic crown fires.',['Prescribed burns reduce dead biomass fuel, lowering the risk of uncontrolled wildfires.'])]},
+
+{name:'Energy Resources',wt:'10–15%',sub:'Fossil fuels, nuclear half-life, renewables',
+steps:[
+ {t:'Fossil Fuels & Nuclear Power',w:'halflife',wt:'Radioactive Half-Life Lab',p:`<p><b>Fossil fuels</b> (coal, oil, natural gas) are nonrenewable and supply most global energy. Coal ranks from lowest to highest grade: <b>Lignite → Bituminous → Anthracite</b>. <b>Natural gas (CH₄)</b> is the cleanest fossil fuel, but <b>fracking</b> risks groundwater contamination and VOC release.</p><p><b>Electricity Generation (Fossil &amp; Nuclear):</b> Heat (combustion or <b>Uranium-235 fission</b>) boils water → <b>steam turns a turbine → spins a generator</b>.</p><p><b>Nuclear Power:</b> Nonrenewable, zero air pollutants, but produces <b>radioactive solid waste</b> and <b>thermal pollution</b>. Remember: Three Mile Island, Chernobyl, Fukushima.</p>`,l:`<b>Cogeneration</b> uses one fuel source to produce BOTH electricity and useful heat (higher efficiency!).`},
+ {t:'Renewable Energy & Conservation',p:`<ul class="big"><li><b>Solar:</b> Photovoltaic (PV) cells turn sunlight directly into electricity (clean, limited by sunlight, desert farms can disrupt habitat). Passive solar heats without machines.</li><li><b>Wind:</b> Moving air spins turbine → clean &amp; renewable, but can kill birds/bats.</li><li><b>Hydroelectric:</b> Flowing water/dams spin turbines → no air pollution, but costly &amp; disrupts river habitats/fish migration.</li><li><b>Geothermal:</b> Earth's interior heat makes steam → location-limited, can release H₂S.</li><li><b>Hydrogen Fuel Cell:</b> Combines H₂ + O₂ → electricity + <b>water</b> (only emission!), but costly &amp; takes energy to make H₂.</li><li><b>Biomass:</b> Low cost, but burning wood releases CO₂, CO, NOₓ, PM, and can cause deforestation.</li></ul>`,l:`The cheapest, cleanest energy is <b>energy conservation</b>: LED/efficient appliances, thermostat adjustments, hybrid/BEV cars, and public transit.`}],
+cheat:[
+ {n:'Half-Life Formula',f:'Remaining = Start × (0.5)ⁿ',w:'n = (Total Time) ÷ (Half-Life).'},
+ {n:'Power Plant Flow',f:'Heat → Steam → Turbine → Generator',w:'Applies to coal, natural gas, nuclear fission, biomass, and geothermal!'},
+ {n:'Clean Energy Tradeoffs',f:'Pros vs. Cons',v:[['Nuclear','no air pollution','radioactive waste, thermal'],['Solar PV','clean, low impact','costly, needs sunlight'],['Wind','clean, renewable','bird/bat collisions'],['Hydro','no air pollution','blocks fish, floods habitat'],['H₂ Fuel Cell','emits only H₂O','expensive to make H₂']]}],
+qs:[
+ ()=>{const a0=pick([160,187,240,400]);return nq(`A soil sample has ${a0} kBq/m² of cesium-137 (half-life = 30 years). How much remains after 90 years?`,a0/8,'kBq/m²','90 ÷ 30 = 3 half-lives. Cut the starting number in half 3 times (÷ 8).',[`Number of half-lives = 90 ÷ 30 = 3`,`Remaining = ${a0} × (0.5)³ = ${a0} ÷ 8 = ${fmt(a0/8,2)} kBq/m²`],{parts:[{p:'Step 1: How many half-lives pass in 90 years? (90 ÷ 30)',ans:3,u:'half-lives'},{p:`Step 2: Remaining amount = ${a0} × (0.5)³`,ans:a0/8,u:'kBq/m²'}],diag:x=>close(x,a0/3)?'Don\'t divide by 3! Halve the sample 3 times: divide by 2³ = 8.':close(x,a0/2)?'That\'s only 1 half-life (30 yr). After 90 yr, 3 half-lives pass (÷ 8).':null})},
+ ()=>mc('How is electricity generated in a nuclear power plant?','Uranium-235 fission releases heat → boils water to steam → turns a turbine → powers a generator',['Photons hit silicon to make direct current','Uranium is burned in oxygen like coal','Tides spin an underground turbine'],'Nuclear uses fission (splitting atoms) to make steam — NOT combustion!',['Fission of U-235 heats water into steam, turning a turbine connected to a generator.']),
+ ()=>mc('What is the only emission (product) released by a hydrogen fuel cell?','Water (H₂O)',['Carbon dioxide (CO₂)','Methane (CH₄)','Sulfur dioxide (SO₂)'],'Hydrogen combines with oxygen from the air.',['2H₂ + O₂ → 2H₂O + electricity.']),
+ ()=>mc('Which fossil fuel is the cleanest burning (mostly methane)?','Natural gas',['Anthracite coal','Lignite coal','Bitumen from tar sands'],'Natural gas emits the least CO₂ and pollutants per unit energy.',['Natural gas (mostly CH₄) is the cleanest-burning fossil fuel.']),
+ ()=>mc('What is <b>cogeneration</b>?','Using a single fuel source to produce both electricity and useful heat',['Burning coal and wind together','Splitting two uranium isotopes','Storing solar power in dams'],'Co- = two outputs (heat + electricity) from one fuel.',['Cogeneration captures waste heat from power generation for heating buildings or industrial processes.']),
+ ()=>mc('A meltdown in which nuclear power plant structure directly releases radioactive material?','Reactor core',['Cooling tower','Generator','Transmission line'],'Uranium fuel rods sit inside the reactor core.',['The reactor core houses radioactive Uranium-235 fuel rods.'])]},
+
+{name:'Air Pollution',wt:'7–10%',sub:'Smog, thermal inversion, indoor air, acid rain',
+steps:[
+ {t:'Outdoor Pollutants, Smog & Thermal Inversion',w:'smog',wt:'Smog & Thermal Inversion Lab',p:`<p><b>Primary pollutants</b> enter air directly (CO, NOₓ, SO₂, PM, VOCs). <b>Secondary pollutants</b> form via chemical reactions in air (tropospheric O₃, acid rain).</p><ul class="big"><li><b>Coal combustion</b> releases CO₂, SO₂, toxic metals (mercury), &amp; particulates.</li><li><b>Photochemical Smog:</b> <code>NOₓ + VOCs + sunlight/heat → O₃</code>. Peaks in warm urban afternoons; causes respiratory &amp; eye irritation.</li><li><b>Thermal Inversion:</b> Warm air traps cooler air at ground level → traps smog &amp; particulates right where people breathe!</li><li><b>Pollution Control:</b> <b>Catalytic converters</b> (cars: CO/NOₓ/HC → CO₂/N₂/H₂O), <b>vapor recovery nozzles</b> (gas pumps), <b>scrubbers &amp; electrostatic precipitators</b> (coal plants).</li></ul>`,l:`Through the <b>Clean Air Act</b>, the EPA phased out leaded gasoline — causing atmospheric lead levels to plummet!`},
+ {t:'Indoor Air, Acid Rain & Noise Pollution',p:`<ul class="big"><li><b>Indoor Air Pollutants:</b> Natural = <b>Radon-222</b> (radioactive gas from uranium in rock/soil → enters basements → 2nd leading cause of lung cancer!), mold, dust. Human-made = <b>asbestos</b> (mesothelioma), <b>formaldehyde</b> (furniture/carpet VOCs), lead paint. Combustion = <b>CO</b> (asphyxiant), smoke.</li><li><b>Acid Rain:</b> NOₓ (vehicles + coal) and SO₂ (coal) form nitric &amp; sulfuric acid → damages downwind lakes, soils, &amp; buildings. <b>Limestone bedrock</b> neutralizes (buffers) acid rain!</li><li><b>Noise Pollution:</b> Traffic/construction causes stress, hearing loss, and disrupts animal communication &amp; migration.</li></ul>`,l:`Remember: <b>Tropospheric ozone</b> = "bad nearby" (smog). <b>Stratospheric ozone</b> = "good up high" (blocks UV).`}],
+cheat:[
+ {n:'Photochemical Smog',f:'NOₓ + VOCs + Sunlight → O₃',w:'Peaks in afternoon & summer. Reduced by cutting NOₓ and VOCs.'},
+ {n:'Air Control Tech',f:'Match Device to Source',v:[['Catalytic converter','car exhaust','CO/NOₓ → CO₂/N₂/H₂O'],['Vapor recovery nozzle','gas pumps','traps VOC fumes'],['Scrubbers / ESPs','coal power plants','removes SO₂ & PM']]},
+ {n:'Indoor Air Risks',f:'Know the Big 4',v:[['Radon-222','uranium in bedrock','lung cancer (basements)'],['Carbon monoxide','incomplete combustion','asphyxiant'],['Asbestos','old insulation','mesothelioma'],['Formaldehyde','furniture/carpets','VOC irritant']]}],
+qs:[
+ ()=>mc('Which of the following is a <b>nonanthropogenic (natural)</b> source of atmospheric CO₂?','Cellular respiration',['Coal-fired power plant','Gasoline motor vehicle','Synthetic fertilizer factory'],'Living organisms naturally exhale CO₂.',['Cellular respiration, decomposition, and volcanoes are natural sources of CO₂.']),
+ ()=>mc('What happens during a <b>thermal inversion</b>?','Cool air at the surface is trapped under warmer air aloft, trapping smog and particulates near the ground',['Air cools twice as fast with altitude, clearing smog','Stratospheric ozone drops to the ocean','Acid rain turns into limestone'],'Inversion flips the normal temperature gradient.',['A warm air cap prevents vertical mixing, trapping pollution near ground level.']),
+ ()=>mc('Radon-222 enters homes primarily through…','Cracks in basement foundations or well water, from natural uranium decay in soil/rock',['Leaky air conditioners','Lead-based wall paint','Car catalytic converters'],'Radon is a naturally occurring radioactive gas from underground uranium.',['Uranium decay in bedrock produces Radon-222, which seeps into basements and causes lung cancer.']),
+ ()=>mc('Which bedrock type helps neutralize (buffer) acid rain in lakes and ponds?','Limestone',['Granite','Basalt','Quartz sandstone'],'Limestone (calcium carbonate) acts like an antacid!',['Limestone neutralizes acids, reducing acidification of nearby lakes.']),
+ ()=>mc('Which device removes sulfur dioxide (SO₂) and particulates from coal-burning power plant exhaust?','Wet/dry scrubbers and electrostatic precipitators',['Catalytic converters','Vapor recovery nozzles','Septic tanks'],'Catalytic converters are for cars; scrubbers are for smokestacks!',['Scrubbers and electrostatic precipitators remove SO₂ and PM from industrial smokestacks.']),
+ ()=>mc('Exposure to which indoor particulate pollutant is the main cause of <b>mesothelioma</b>?','Asbestos',['Radon-222','Carbon monoxide','Tropospheric ozone'],'Found in older building insulation.',['Inhaling asbestos fibers causes mesothelioma, a lung-lining cancer.'])]},
+
+{name:'Water & Land Pollution',wt:'7–10%',sub:'Eutrophication, POPs, landfills, sewage, LD₅₀',
+steps:[
+ {t:'Water Pollution, Eutrophication & Bioaccumulation',p:`<ul class="big"><li><b>Point source:</b> Single identifiable pipe/smokestack. <b>Nonpoint source:</b> Diffused runoff (farms, city streets).</li><li><b>Eutrophication:</b> Excess fertilizer/sewage nutrients → <b>algal bloom</b> → algae die → microbes decompose algae &amp; consume dissolved O₂ → <b>hypoxic dead zone</b> (oxygen sag curve) → fish die-offs!</li><li><b>Thermal pollution:</b> Warm water holds <b>less dissolved oxygen</b> than cold water.</li><li><b>POPs (DDT, PCBs) &amp; Mercury:</b> Fat-soluble, don't break down easily. <b>Bioaccumulation</b> = buildup in one organism. <b>Biomagnification</b> = increasing concentration UP the food chain (thinning eagle eggshells!).</li></ul>`,l:`<b>Oligotrophic</b> lakes = low nutrients, clear water, HIGH dissolved O₂. <b>Eutrophic</b> lakes = high nutrients, algae, LOW dissolved O₂.`},
+ {t:'Waste Disposal, Sewage Treatment & LD₅₀',w:'ld50',wt:'LD₅₀ Dose-Response Curve Lab',p:`<ul class="big"><li><b>Sanitary Municipal Landfill:</b> Bottom plastic/clay liner, leachate collection, stormwater control, cap, &amp; methane capture (can burn methane for electricity!).</li><li><b>Sewage Treatment:</b> <b>Primary</b> (physical screens + settling) → <b>Secondary</b> (aerated tanks where bacteria eat organic waste) → <b>Tertiary</b> (chemical/ecological polish) → <b>Disinfection</b> (chlorine, ozone, or UV).</li><li><b>Human Health &amp; Pathogens:</b> Untreated sewage → dysentery &amp; cholera. Mosquito vectors (spreading poleward with warming!) → malaria, West Nile, Zika.</li></ul>`,l:`<b>E-waste</b> (old phones/computers) contains toxic heavy metals like lead &amp; mercury — recycle instead of landfilling!`}],
+cheat:[
+ {n:'Sewage Treatment Steps',f:'1° Physical → 2° Biological → 3° Chemical → Disinfect',v:[['Primary','screens & settling','large solids'],['Secondary','aerated bacteria','breaks down organics'],['Tertiary','chemical/ecological','extra nutrients/toxins'],['Disinfection','Cl₂, O₃, or UV','kills pathogens']]},
+ {n:'Bioaccumulation vs. Biomagnification',f:'In 1 organism vs. Up food chain',w:'Fat-soluble POPs (DDT, PCBs) and methylmercury magnify in top predators.'},
+ {n:'Sanitary Landfill',f:'Liner · Leachate · Cap · Methane',w:'Plastic/clay bottom liner prevents leachate from contaminating groundwater.'}],
+qs:[
+ ()=>mc('Which feature of a modern sanitary landfill prevents leachate from contaminating groundwater?','A bottom liner made of plastic or clay',['Screens and grates for large objects','Aerated bacterial tanks','UV light disinfection'],'Think about what sits underneath the trash pile.',['A clay/plastic bottom liner keeps toxic leachate from seeping into groundwater.']),
+ ()=>mc('Why does an algal bloom during eutrophication cause massive fish die-offs?','Microbes decomposing dead algae consume dissolved oxygen, making the water hypoxic',['Algae eat all the fish directly','Algae freeze the water','Algae turn the water into pure salt'],'Watch the oxygen sag curve!',['Decomposing microbes use up dissolved O₂, suffocating fish in hypoxic dead zones.']),
+ ()=>mc('Which chemical is MORE toxic: Chemical A (LD₅₀ = 5 mg/kg) or Chemical B (LD₅₀ = 500 mg/kg)?','Chemical A (lower LD₅₀ means a tiny dose is lethal)',['Chemical B (higher number means stronger)','They are equally toxic','Cannot be determined'],'LD₅₀ = dose needed to kill 50%. Less needed = deadlier!',['A smaller LD₅₀ means far less chemical is needed to kill 50% of organisms, so Chemical A is much more toxic.']),
+ ()=>mc('In sewage treatment, what happens during <b>secondary treatment</b>?','Aerated tanks use bacteria to break down organic matter',['Metal screens filter out sticks and trash','UV light kills remaining pathogens','Clay liners trap methane'],'Primary = physical, Secondary = biological!',['Secondary treatment is a biological process using oxygen and bacteria to digest organic waste.']),
+ ()=>mc('How does <b>thermal pollution</b> (warm water discharged from power plants) harm aquatic life?','Warm water holds less dissolved oxygen, stressing or suffocating fish',['Warm water increases dissolved oxygen too much','Warm water turns freshwater into saltwater','Warm water eliminates all algae'],'Gas solubility drops as water temperature rises.',['Higher water temperatures reduce dissolved oxygen capacity, causing hypoxic stress.']),
+ ()=>mc('Which pair of diseases is transmitted to humans by <b>infected mosquitoes</b>?','Malaria and Zika virus',['Cholera and dysentery','Tuberculosis and SARS','Mesothelioma and asthma'],'Cholera & dysentery are waterborne; look for vector-borne!',['Malaria, West Nile virus, and Zika are transmitted by mosquitoes.'])]},
+
+{name:'Global Change',wt:'15–20%',sub:'Ozone, climate change, oceans, HIPPCO',
+steps:[
+ {t:'Ozone Depletion vs. Climate Change (Don\'t Mix Them Up!)',w:'climate',wt:'Greenhouse Gas & Arctic Feedback Lab',p:`<p><b>Exam Trap #1:</b> Ozone depletion and global climate change are <b>TWO DIFFERENT PROBLEMS</b>!</p><ul class="big"><li><b>Stratospheric Ozone Depletion:</b> Caused by <b>CFCs</b> → lets more <b>UV radiation</b> hit Earth → skin cancer &amp; cataracts. Solved by the <b>Montreal Protocol</b> (replaced CFCs with HFCs, though some HFCs are potent greenhouse gases).</li><li><b>Global Climate Change:</b> Caused by excess <b>greenhouse gases</b> (CO₂, CH₄, N₂O, CFCs) trapping infrared heat → rising temps, melting ice &amp; permafrost, <b>sea level rise</b> (thermal expansion + ice melt), shifting disease vectors.</li><li><b>Ocean Impacts:</b> <b>Ocean warming</b> causes <b>coral bleaching</b> (corals expel algae). <b>Ocean acidification</b> = ocean absorbs CO₂ → <b>pH drops</b> → less CaCO₃ for shells &amp; coral!</li></ul>`,l:`<b>Water vapor</b> is a greenhouse gas, but its short atmospheric residence time means it doesn't drive long-term human climate change the way CO₂, CH₄, N₂O, and CFCs do.`},
+ {t:'HIPPCO & Protecting Biodiversity',p:`<p><b>HIPPCO</b> lists the 6 main human threats to biodiversity:</p><ul class="big"><li><b>H</b>abitat destruction &amp; fragmentation (roads, farms, logging)</li><li><b>I</b>nvasive species (generalist, r-selected outcompeters)</li><li><b>P</b>opulation growth (human)</li><li><b>P</b>ollution</li><li><b>C</b>limate change</li><li><b>O</b>verexploitation (overfishing, poaching)</li></ul><p><b>Solutions:</b> Protected areas, <b>habitat corridors</b> (reconnect fragmented habitats!), sustainable land use, criminalizing poaching, and laws like <b>ESA</b> &amp; <b>CITES</b>.</p>`,l:`<b>Highest-weighted unit on the AP Exam (15–20%)!</b> Know the exact link: CO₂ ↑ → Ocean pH ↓ → CaCO₃ ↓ → weaker coral/shells.`}],
+cheat:[
+ {n:'Ozone vs. Climate',f:'NEVER confuse these!',v:[['Ozone Depletion','CFCs destroy O₃','more UV → skin cancer; Montreal Protocol'],['Climate Change','CO₂/CH₄/N₂O trap heat','warming, sea level rise; Kyoto Protocol']]},
+ {n:'Ocean Warming & Acidification',f:'CO₂ ↑ → pH ↓',v:[['Ocean Warming','coral bleaching','corals lose symbiotic algae'],['Ocean Acidification','more CO₂ absorbed','lower pH → less CaCO₃ for shells']]},
+ {n:'HIPPCO',f:'Threats to Biodiversity',w:'Habitat loss, Invasive species, Population growth, Pollution, Climate change, Overexploitation. Fix with corridors, reserves, ESA, CITES.'}],
+qs:[
+ ()=>mc('As Arctic sea ice melts, how does the positive feedback loop work?','Decreasing albedo and increasing absorption of heat by the ocean',['Increasing albedo and decreasing heat absorption','Increasing albedo and increasing heat absorption','Decreasing albedo and decreasing heat absorption'],'White ice reflects light (high albedo); dark ocean absorbs it (low albedo).',['Less ice → lower albedo → dark ocean absorbs more solar heat → even more warming & melting.']),
+ ()=>mc('Which international treaty successfully phased out CFCs to repair the stratospheric ozone layer?','Montreal Protocol',['Kyoto Protocol','CITES','CERCLA'],'M for Montreal, O₃ for Ozone!',['The Montreal Protocol phased out CFCs and other ozone-depleting substances.']),
+ ()=>mc('How does increasing atmospheric CO₂ lead to ocean acidification?','Oceans absorb excess CO₂, lowering ocean pH and reducing carbonate ions needed for shells/coral',['CO₂ boils the ocean water','CO₂ raises ocean pH to 12','CO₂ blocks sunlight from reaching fish'],'More dissolved CO₂ forms carbonic acid → pH goes DOWN.',['Ocean absorption of CO₂ decreases pH, making it harder for corals and shellfish to build CaCO₃ shells.']),
+ ()=>mc('Which solution directly mitigates <b>habitat fragmentation</b> caused by highways and development?','Building wildlife habitat corridors connecting isolated patches',['Introducing r-selected invasive species','Increasing clearcutting','Expanding urban sprawl'],'Corridors reconnect broken habitats so species can migrate and breed.',['Habitat corridors link fragmented habitats, supporting gene flow and migration.']),
+ ()=>mc('What causes <b>coral bleaching</b> during ocean warming events?','Corals expel their symbiotic algae due to heat stress, turning white',['Bleach is dumped from ships','Corals absorb too much calcium carbonate','Cold upwelling freezes the coral'],'Symbiotic algae give corals both food and color.',['Warming oceans stress corals into expelling photosynthetic algae, causing bleaching and potential die-off.']),
+ ()=>mc('Why is <b>water vapor</b> NOT considered a major driver of anthropogenic climate change despite being a greenhouse gas?','It has a very short residence time in the atmosphere',['It reflects all infrared radiation','It only exists in the stratosphere','It cools the ocean surface'],'Water vapor condenses and rains out in days.',['Unlike CO₂ or CH₄, water vapor cycles out of the atmosphere rapidly.'])]},
+
+{name:'FRQ & 10 Laws',wt:'40% Exam',sub:'3 FRQ types, task verbs, 10 required laws',frq:1,
+steps:[
+ {t:'The 3 APES FRQ Types & Task Verbs',w:'verbdecode',wt:'Decode Official APES Task Verbs',p:`<p>Section II of the APES Exam is <b>40% of your score</b>: 3 FRQs in 70 minutes (10 points each). Calculator IS allowed on both sections!</p><ul class="big"><li><b>FRQ 1 — Design an Investigation:</b> Analyze a scenario/model, identify IV/DV/control, and propose solutions.</li><li><b>FRQ 2 — Analyze Quantitative Data:</b> Read graphs/tables, explain trends, and justify environmental solutions.</li><li><b>FRQ 3 — Environmental Calculations:</b> Dimensional analysis &amp; multi-step math — <b>ALWAYS show setup + units!</b></li></ul>`,l:`<b>AP Reader Tip:</b> When a prompt asks for ONE reason or ONE solution, Readers ONLY score the <b>first</b> one you write. Make your first answer your best!`},
+ {t:'The 10 Required Environmental Laws',w:'lawsmatch',wt:'Flip & Study All 10 CED Laws',p:`<p>The Fall 2026 APES CED requires you to know <b>10 specific laws and treaties</b> and how they solve environmental problems.</p><p>Click every card below to test yourself on what each law regulates — these show up constantly in both Multiple-Choice and FRQ solution prompts!</p>`,l:`Quick pairs: <b>CITES</b> (international wildlife trade) vs. <b>ESA</b> (U.S. endangered species + habitat). <b>CERCLA</b> (cleanup old Superfund sites) vs. <b>RCRA</b> (cradle-to-grave active waste).`},
+ {t:'Build All 3 APES FRQ Types',w:'apesfrq',wt:'Assemble & Score 3 Real CED FRQs',p:`<p>Practice all three official APES FRQ formats using real scenarios from the Fall 2026 CED (Hydroelectric Dam, Arctic Climate Data, and Garden Fertilizer vs. Compost Calculations).</p><p>Choose an option for every slot and click <b>Score My FRQ</b> — passing all 3 automatically records on your <b>Turn-in Report</b>!</p>`,l:`On FRQ 3 calculation problems, even if you miss part (c), you can STILL earn full credit on part (e) if you use your number correctly with proper setup and units!`}],
+cheat:[
+ {n:'3 APES FRQ Types (70 min)',f:'10 pts each = 40% of Exam',v:[['FRQ 1','Design an Investigation','IV, DV, control, solutions'],['FRQ 2','Quantitative Data','trends, graphs, solutions'],['FRQ 3','Calculations','show work + UNITS!']]},
+ {n:'10 Required Laws (Part 1)',f:'Air, Water &amp; Wildlife',v:[['Clean Air Act','6 criteria air pollutants',''],['Clean Water Act','surface water discharges',''],['SDWA','public tap drinking water',''],['CITES','int\'l wildlife trade ban',''],['ESA','U.S. species + habitat','']]},
+ {n:'10 Required Laws (Part 2)',f:'Global, Waste &amp; Food',v:[['Montreal Protocol','phased out CFCs (ozone)',''],['Kyoto Protocol','cut greenhouse gases',''],['CERCLA','Superfund toxic cleanup',''],['RCRA','cradle-to-grave waste',''],['Delaney Clause','bans carcinogenic food additives','']]}],
+qs:[
+ ()=>mc('Which U.S. law establishes the "Superfund" to clean up abandoned hazardous waste sites?','CERCLA',['RCRA','CITES','Delaney Clause'],'CERCLA = Comprehensive Environmental Response, Compensation, and Liability Act.',['CERCLA funds cleanup of abandoned hazardous waste sites; RCRA tracks active waste cradle-to-grave.']),
+ ()=>mc('Which law regulates maximum contaminant levels in U.S. <b>tap drinking water</b>?','Safe Drinking Water Act (SDWA)',['Clean Water Act','Clean Air Act','Montreal Protocol'],'Clean Water Act = surface rivers/lakes; SDWA = drinking water!',['SDWA protects public drinking water supplies; CWA regulates surface water discharges.']),
+ ()=>mc('An FRQ task verb says <b>"Calculate"</b>. What must you include to earn full credit?','Setup/work with substituted numbers, accurate numeric answer, AND units',['Only the final rounded number','A two-paragraph essay without numbers','Only the formula with no numbers'],'Check the Fall 2026 CED Task Verbs!',['Calculate requires showing mathematical setup, substituted values, accurate result, and correct units.']),
+ ()=>mc('Which international treaty regulates trade in endangered animals and plants across borders?','CITES',['Endangered Species Act','Kyoto Protocol','RCRA'],'CITES = Convention on International Trade in Endangered Species.',['CITES controls international trade of endangered wildlife and plants.']),
+ ()=>{return nq(`CED FRQ 3 Math: A 50 m × 7 m garden needs 1 kg of synthetic fertilizer per 70 m². How many kg of synthetic fertilizer are needed?`,5,'kg','First find area (50 × 7), then divide by 70 m²/kg.',['Area = 50 m × 7 m = 350 m²','Fertilizer = 350 m² ÷ 70 m²/kg = 5.0 kg'],{parts:[{p:'Step 1: Garden area = 50 m × 7 m',ans:350,u:'m²'},{p:'Step 2: Fertilizer needed = Area ÷ 70',ans:5,u:'kg'}],diag:x=>close(x,350)?'350 m² is the garden area! Now divide 350 m² by 70 m²/kg.':null})},
+ ()=>mc('Which law tracks hazardous waste from "cradle to grave" (generation through disposal)?','RCRA',['CERCLA','Delaney Clause','Clean Air Act'],'CERCLA cleans old abandoned sites; RCRA tracks active waste!',['Resource Conservation and Recovery Act (RCRA) governs cradle-to-grave waste management.'])]}
+];
+
+/* ---------- state + rendering ---------- */
+const N=UN.length;
+let S={u:0,m:'learn',st:Array(N).fill(0),maxSt:Array(N).fill(0),sc:Array.from({length:N},()=>[0,0]),frqDone:[false,false,false],examBest:null,examLast:null,fn:'',li:'',th:''};
+try{
+ const v=JSON.parse(localStorage.getItem('apesStudy2026v3')||'null');
+ if(v&&Array.isArray(v.st)&&v.st.length===N)S=Object.assign(S,v);
+ if(!Array.isArray(S.maxSt)||S.maxSt.length!==N)S.maxSt=S.st.slice();
+ if(!Array.isArray(S.frqDone)||S.frqDone.length!==3)S.frqDone=[false,false,false];
+ if(S.examBest===undefined)S.examBest=null;
+}catch(e){}
+const save=()=>{try{localStorage.setItem('apesStudy2026v3',JSON.stringify(S))}catch(e){}};
+const main=$('#main');
+
+const effTheme=()=>S.th||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+const applyTheme=()=>{if(S.th)document.documentElement.dataset.theme=S.th;else document.documentElement.removeAttribute('data-theme');$('#themeBtn').textContent=effTheme()==='dark'?'☀ Light mode':'☾ Dark mode'};
+$('#themeBtn').onclick=()=>{S.th=effTheme()==='dark'?'light':'dark';applyTheme();save()};
+applyTheme();
+
+$('#units').innerHTML=UN.map((u,i)=>`<button class="unit${u.frq?' frq-tile':''}" role="tab" data-u="${i}"><div class="unit-top"><small>${u.frq?'Exam Guide':'Unit '+(i+1)}</small>${u.frq?'<span class="badge">FRQ + Laws</span>':`<span class="wt-tag">${u.wt}</span>`}</div><b>${u.name}</b><span class="sub">${u.sub}</span><span class="uprog"></span></button>`).join('');
+const updateTiles=()=>{$$('.unit').forEach((b,i)=>{const[r,n]=S.sc[i],st=Math.min(S.maxSt[i],UN[i].steps.length-1)+1;
+ let txt=`Step ${st}/${UN[i].steps.length}`;
+ if(n)txt+=` · ${r}/${n}`;
+ if(UN[i].frq)txt+=` · ${S.frqDone.filter(Boolean).length}/3 FRQs`;
+ $('.uprog',b).textContent=txt})};
+
+function learn(u){const U=UN[u],i=Math.min(S.st[u],U.steps.length-1),s=U.steps[i],last=i===U.steps.length-1;
+ if(i>S.maxSt[u]){S.maxSt[u]=i;save();updateTiles()}
+ main.innerHTML=`<article class="card lesson"><div class="prog">${U.steps.map((x,j)=>`<button class="dot${j===i?' on':''}${j<i?' done':''}" data-j="${j}" aria-label="Step ${j+1}: ${esc(x.t)}"></button>`).join('')}<span>Step ${i+1} of ${U.steps.length} · ${U.frq?'Exam Guide':'Unit '+(u+1)+' ('+U.wt+' of Exam)'}</span></div><h2>${s.t}</h2><div class="lgrid"><div class="plain">${s.p}</div><div class="like"><b>AP Exam Tip</b>${s.l}</div></div>${s.w?`<section class="wid-wrap"><h3 class="wt">Try it: ${s.wt}</h3><div id="wid"></div></section>`:''}<div class="nav"><button class="btn ghost" id="back"${i?'':' disabled'}>← Back</button>${last?'<button class="btn" id="toP">Practice this unit →</button>':'<button class="btn" id="next">Next step →</button>'}</div></article>`;
+ if(s.w)W[s.w]($('#wid'),s.o||{});
+ const go=j=>{S.st[u]=j;if(j>S.maxSt[u])S.maxSt[u]=j;render();scrollTo({top:$('#modes').offsetTop-10,behavior:RM?'auto':'smooth'})};
+ $$('.dot',main).forEach(b=>b.onclick=()=>go(+b.dataset.j));
+ $('#back').onclick=()=>go(i-1);if(last)$('#toP').onclick=()=>{S.m='practice';render()};else $('#next').onclick=()=>go(i+1)}
+
+function practice(u){const U=UN[u];let q,tries,done,guided,li=-1;
+ main.innerHTML=`<div class="pgrid"><div class="card" id="qc"></div><aside class="card recipe"><h3>APES Problem-Solving Steps</h3><ol><li><b>Read the task verb:</b> Identify, Describe, Explain, Justify, or Calculate?</li><li><b>Check units &amp; labels:</b> Dimensional analysis cancels units cleanly.</li><li><b>Watch classic traps:</b> Ozone ≠ Climate; Lower LD₅₀ = MORE toxic; P has no gas phase.</li><li><b>Use the Cheat Sheet</b> if you need a formula or law name.</li></ol><div class="scrow"><p class="score" id="sc"></p><button class="btn ghost sm" id="rst">Reset score</button></div></aside></div>`;
+ const score=()=>{const[r,n]=S.sc[u];$('#sc').textContent=n?`This unit: ${r}/${n} right (${Math.round(r/n*100)}%).`:'Your score for this unit will appear here.';$('#rst').disabled=!n;updateTiles()};
+ $('#rst').onclick=()=>{S.sc[u]=[0,0];save();score()};
+ const next=()=>{let i;do{i=Math.floor(Math.random()*U.qs.length)}while(U.qs.length>1&&i===li);li=i;q=U.qs[i]();tries=0;done=false;guided=false;draw()};
+ const fb=(c,t)=>{$('#fb').innerHTML=`<p class="fb ${c}">${t}</p>`};
+ const how=(fromBtn)=>{if(fromBtn&&!done){guided=true;fb('info','Guided mode — study the steps below. This question won\'t count toward your score.')}$('#hx').innerHTML=`<div class="how"><b>How to solve it</b><ol>${q.st.map(s=>`<li>${s}</li>`).join('')}</ol></div>`};
+ const drawSteps=()=>{const sp=$('#sp');if(sp.innerHTML){sp.innerHTML='';return}
+  sp.innerHTML=`<div class="parts">${q.parts.map((pt,idx)=>`<div class="part"><label for="pi${idx}">${pt.p}</label><div class="part-row"><input type="text" inputmode="decimal" id="pi${idx}" autocomplete="off"><span class="u">${pt.u}</span><button class="btn sm ghost" type="button" data-pi="${idx}">Check step</button><span class="pfb" id="pf${idx}"></span></div></div>`).join('')}</div>`;
+  $$('[data-pi]',sp).forEach(btn=>btn.onclick=()=>{const idx=+btn.dataset.pi,pt=q.parts[idx],val=parseFloat($(`#pi${idx}`,sp).value.replace(/,/g,'')),pf=$(`#pf${idx}`,sp);
+   if(isNaN(val)){pf.className='pfb bad';pf.textContent='Type a number.';return}
+   if(close(val,pt.ans)){pf.className='pfb good';pf.textContent=`✓ Yes! (${fmt(pt.ans)} ${pt.u})`;if(idx===q.parts.length-1&&$('#ai'))$('#ai').value=fmt(pt.ans)}
+   else{pf.className='pfb bad';pf.textContent='Not quite — check the formula for this step.'}})};
+ const draw=()=>{$('#qc').innerHTML=`<p class="qn">Practice · ${U.frq?'FRQ & 10 Laws':'Unit '+(u+1)+': '+U.name}</p><div class="qt">${q.q}</div>${q.type==='mc'?`<div class="choices">${q.c.map((c,i)=>`<button class="choice" data-i="${i}"><span class="ck">${i+1}.</span><span>${c}</span></button>`).join('')}</div>`:`<form class="ans" id="af"><input type="text" inputmode="decimal" id="ai" aria-label="Your answer" autocomplete="off"><span class="u">${q.u}</span><button class="btn">Check</button></form><div id="sp"></div>`}<div id="fb" aria-live="polite"></div><div class="btns"><button class="btn warn sm" id="hb">Hint</button>${q.parts?'<button class="btn ghost sm" id="bb">Break it into steps</button>':''}<button class="btn ghost sm" id="sb">Show me how</button><button class="btn" id="nb">Next question →</button></div><div id="hx" aria-live="polite"></div><p class="note kbd">Shortcuts: ${q.type==='mc'?'press 1–4 to pick · ':''}press Enter after checking for next question.</p>`;
+  $('#hb').onclick=()=>{$('#hx').innerHTML=`<div class="hint"><b>Hint:</b> ${q.h}</div>`};
+  if(q.parts)$('#bb').onclick=drawSteps;
+  $('#sb').onclick=()=>how(true);$('#nb').onclick=next;
+  if(q.type==='mc')$$('.choice',main).forEach(b=>b.onclick=()=>check(+b.dataset.i,b));
+  else{$('#af').onsubmit=e=>{e.preventDefault();if(done){next();return}const x=parseFloat($('#ai').value.replace(/,/g,''));if(isNaN(x)){fb('bad','Type a number first.');return}check(x)};$('#ai').focus({preventScroll:true})}};
+ const check=(x,b)=>{if(done)return;const ok=q.type==='mc'?x===q.ans:close(x,q.ans);
+  if(tries===0&&!guided)S.sc[u][1]++;tries++;
+  if(ok){done=true;if(!guided)S.sc[u][0]++;if(b)b.classList.add('right');fb('good',guided?'Correct! (Guided — not scored.)':pick(['Correct! Nice work.','Nailed it!','Spot on!','Yes — that\'s AP-ready.']));how(false)}
+  else{if(b)b.classList.add('wrong');const dmsg=q.type==='num'&&q.diag?q.diag(x):null;
+   if(tries>=2){done=true;if(q.type==='mc')$$('.choice',main)[q.ans].classList.add('right');fb('bad',`${dmsg?dmsg+' ':''}The answer is ${q.type==='mc'?'the green one':fmt(q.ans)+' '+q.u}. Review the steps below.`);how(false)}
+   else{fb('bad',dmsg||'Not quite. Tap Hint, then try again.')}}
+  save();score()};
+ const onKey=e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;
+  const tag=document.activeElement?.tagName;
+  if(e.key==='Enter'&&done&&!['BUTTON','INPUT','TEXTAREA','SELECT'].includes(tag)){e.preventDefault();next()}
+  else if(!done&&q.type==='mc'&&/^[1-4]$/.test(e.key)&&!['INPUT','TEXTAREA','SELECT'].includes(tag)){const btn=$$('.choice',main)[+e.key-1];if(btn){e.preventDefault();btn.click()}}};
+ addEventListener('keydown',onKey);onStop(()=>removeEventListener('keydown',onKey));
+ next();score()}
+
+function examQuiz(){
+ /* Build a 15-question weighted MC exam across all 9 units + laws */
+ const quotas=[1,1,2,2,2,2,1,1,2,1];
+ const qs=[];
+ quotas.forEach((cnt,ui)=>{
+  const mcFns=shuf(UN[ui].qs.map(f=>f()).filter(q=>q.type==='mc'));
+  mcFns.slice(0,cnt).forEach(q=>qs.push({...q,ui,uName:UN[ui].frq?'FRQ & Laws':'Unit '+(ui+1)+': '+UN[ui].name}));
+ });
+ const picks={},graded={v:false};
+ main.innerHTML=`<article class="card"><div class="printbar"><h2>Mixed APES Exam Quiz (${qs.length} Questions)</h2><button class="btn ghost sm" id="eqNew">New randomized quiz</button></div><p class="note">Weighted across all 9 APES units + required laws. Pick an answer for each question, then click <b>Grade Exam Quiz</b> to log your score in the Canvas Turn-in Report. Best score: <b id="eqBest">${S.examBest==null?'—':S.examBest+'/'+qs.length}</b>.</p><div id="eqList"></div><div class="btns"><button class="btn blue" id="eqGrade">Grade Exam Quiz</button></div><div id="eqOut" aria-live="polite"></div></article>`;
+ $('#eqList',main).innerHTML=qs.map((q,idx)=>`<div class="eq-card" data-q="${idx}"><div class="eq-meta"><span>Question ${idx+1} of ${qs.length}</span><span>${q.uName}</span></div><p class="eq-q">${q.q}</p><div class="choices">${q.c.map((c,ci)=>`<button class="choice" data-q="${idx}" data-c="${ci}"><span class="ck">${'ABCD'[ci]}.</span><span>${c}</span></button>`).join('')}</div><div class="eq-exp" id="ex${idx}"></div></div>`).join('');
+ $('#eqList',main).onclick=e=>{const b=e.target.closest('.choice');if(!b||graded.v)return;const qi=+b.dataset.q,ci=+b.dataset.c;picks[qi]=ci;
+  $$(`.choice[data-q="${qi}"]`,main).forEach((x,k)=>x.classList.toggle('picked',k===ci))};
+ $('#eqGrade',main).onclick=()=>{if(graded.v)return;graded.v=true;let right=0;const byU={};
+  qs.forEach((q,qi)=>{const p=picks[qi],ok=p===q.ans;byU[q.uName]=byU[q.uName]||{r:0,n:0};byU[q.uName].n++;if(ok){right++;byU[q.uName].r++}
+   $$(`.choice[data-q="${qi}"]`,main).forEach((x,k)=>{x.classList.remove('picked');if(k===q.ans)x.classList.add('right');else if(k===p)x.classList.add('wrong');x.disabled=true});
+   $(`#ex${qi}`,main).innerHTML=`<p class="note" style="margin-top:8px"><b>${ok?'✓ Correct':'✗ Missed'}:</b> ${q.st.join(' ')}</p>`});
+  if(S.examBest===null||right>S.examBest)S.examBest=right;
+  S.examLast={r:right,n:qs.length,byU};save();
+  $('#eqBest',main).textContent=`${S.examBest}/${qs.length}`;
+  $('#eqOut',main).innerHTML=`<div class="say ${right/qs.length>=.7?'good':'warn'}">Score: ${right} / ${qs.length} (${Math.round(right/qs.length*100)}%) — saved to your Canvas Turn-in Report!</div><div class="bars">${Object.entries(byU).map(([nm,v])=>`<div class="bar${v.r===v.n?' sel':''}"><b>${nm}</b><i style="width:${v.r/v.n*100}%"></i><span>${v.r}/${v.n}</span></div>`).join('')}</div>`;
+  $('#eqGrade',main).disabled=true};
+ $('#eqNew',main).onclick=examQuiz}
+
+function cheat(u){main.innerHTML=`<div class="printbar"><h2>${UN[u].frq?'FRQ & 10 Laws Survival Guide':`Unit ${u+1}: ${UN[u].name}`} — Cheat Sheet</h2><button class="btn warn sm" id="printBtn">Print cheat sheet</button></div><div class="cgrid">${UN[u].cheat.map(c=>`<div class="card fc"><h3>${c.n}</h3><div class="eq">${c.f}</div>${c.w?`<p>${c.w}</p>`:''}${c.v?`<table class="vars"><tbody>${c.v.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td class="u">${r[2]}</td></tr>`).join('')}</tbody></table>`:''}${c.e?`<p class="use"><b>Tip:</b> ${c.e}</p>`:''}</div>`).join('')}</div>`;
+ $('#printBtn').onclick=()=>window.print()}
+
+function report(){
+ const totR=S.sc.reduce((a,b)=>a+b[0],0),totN=S.sc.reduce((a,b)=>a+b[1],0),frqC=S.frqDone.filter(Boolean).length;
+ main.innerHTML=`<article class="card"><div class="printbar"><h2>Canvas Turn-in Report</h2><button class="btn ghost sm" id="repPrint">Print / Save PDF</button></div><p class="note no-print">Enter your first name and last initial, then click <b>Copy for Canvas</b> and paste into your Canvas assignment.</p><div class="ctrl no-print" style="margin-top:12px"><label>First Name<input id="rFn" type="text" placeholder="e.g. Jordan" value="${esc(S.fn)}" maxlength="24"></label><label>Last Initial<input id="rLi" type="text" placeholder="e.g. M" value="${esc(S.li)}" maxlength="2"></label></div><table class="rep-table"><thead><tr><th>Unit</th><th>Lessons Reached</th><th>Practice Score</th></tr></thead><tbody>${UN.map((u,i)=>{const[r,n]=S.sc[i],st=Math.min(S.maxSt[i],u.steps.length-1)+1;return`<tr><td><b>${u.frq?'FRQ & 10 Laws Guide':'Unit '+(i+1)+': '+u.name}</b></td><td>Step ${st} / ${u.steps.length}</td><td>${n?`${r} / ${n} (${Math.round(r/n*100)}%)`:'Not started'}</td></tr>`}).join('')}<tr><td><b>APES FRQ Challenges</b></td><td colspan="2"><b>${frqC} / 3 passed</b> (${['FRQ 1: Investigation','FRQ 2: Quantitative Data','FRQ 3: Calculations'].map((nm,i)=>(S.frqDone[i]?'✓ ':'○ ')+nm).join(' · ')})</td></tr><tr><td><b>Mixed Exam Quiz</b></td><td colspan="2"><b>${S.examBest===null?'Not taken yet':`Best: ${S.examBest}/15 (${Math.round(S.examBest/15*100)}%)`}</b></td></tr></tbody></table><div class="no-print"><label style="display:block;font-weight:600;font-size:15px;margin-bottom:6px" for="repTxt">Canvas-ready text</label><textarea id="repTxt" class="rep-box" readonly></textarea><div class="btns"><button class="btn" id="repCopy">Copy for Canvas</button><button class="btn ghost sm" id="repReset">Reset all progress</button><span id="repMsg" class="rep-msg" aria-live="polite"></span></div></div></article>`;
+ const cleanLi=()=>S.li.replace(/[^A-Za-z]/g,'').charAt(0).toUpperCase();
+ const buildText=()=>{
+  const fn=S.fn.trim()||'(First Name)',liC=cleanLi(),li=liC?liC+'.':'(Last Initial)';
+  const now=new Date().toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short'});
+  const lines=[
+   '=== AP Environmental Science (Fall 2026 CED) — Progress Report ===',
+   `Student: ${fn} ${li}`,
+   `Date: ${now}`,
+   '',
+   ...UN.map((u,i)=>{const[r,n]=S.sc[i],st=Math.min(S.maxSt[i],u.steps.length-1)+1;return`- ${u.frq?'FRQ & 10 Laws Guide':'Unit '+(i+1)+' ('+u.name+')'}: Step ${st}/${u.steps.length} | Practice: ${n?r+'/'+n+' ('+Math.round(r/n*100)+'%)':'0/0'}`}),
+   `- FRQ Challenges: ${frqC}/3 passed (${['FRQ 1: Investigation','FRQ 2: Quantitative Data','FRQ 3: Calculations'].map((nm,i)=>(S.frqDone[i]?'[PASS] ':'[ ] ')+nm).join(', ')})`,
+   `- Mixed Exam Quiz Best: ${S.examBest===null?'Not taken yet':S.examBest+'/15 ('+Math.round(S.examBest/15*100)+'%)'}`,
+   '',
+   `Total Unit Practice Score: ${totR}/${totN}`+(totN?` (${Math.round(totR/totN*100)}%)`:'')
+  ];
+  $('#repTxt',main).value=lines.join('\n')};
+ $('#rFn',main).oninput=e=>{S.fn=e.target.value;save();buildText()};
+ $('#rLi',main).oninput=e=>{S.li=e.target.value;save();buildText()};
+ $('#repPrint',main).onclick=()=>window.print();
+ $('#repCopy',main).onclick=()=>{const ta=$('#repTxt',main),msg=$('#repMsg',main),missing=!S.fn.trim()||!cleanLi();
+  const done=()=>{msg.className='rep-msg '+(missing?'warn':'ok');msg.textContent=missing?'Copied! Tip: enter your First Name and Last Initial above before pasting into Canvas.':'✓ Copied! Ready to paste into Canvas.'};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(ta.value).then(done,()=>{ta.select();document.execCommand('copy');done()});
+  else{ta.select();document.execCommand('copy');done()}};
+ $('#repReset',main).onclick=()=>{if(!confirm('Reset all APES progress, practice scores, quiz scores, and FRQ checkmarks?'))return;
+  S.st=Array(N).fill(0);S.maxSt=Array(N).fill(0);S.sc=Array.from({length:N},()=>[0,0]);S.frqDone=[false,false,false];S.examBest=null;S.examLast=null;save();render()};
+ buildText()}
+
+function render(){stops.forEach(f=>f());stops=[];
+ $$('.unit').forEach(b=>b.setAttribute('aria-selected',+b.dataset.u===S.u));
+ $$('.mode').forEach(b=>b.setAttribute('aria-selected',b.dataset.m===S.m));
+ updateTiles();
+ if(S.m==='learn')learn(S.u);else if(S.m==='practice')practice(S.u);else if(S.m==='exam')examQuiz();else if(S.m==='cheat')cheat(S.u);else report();
+ const h='unit-'+(S.u+1);if(location.hash.slice(1)!==h)history.replaceState(null,'','#'+h);save()}
+const fromHash=()=>{const m=location.hash.match(/^#unit-([1-9]|10)$/);if(m&&+m[1]-1!==S.u){S.u=+m[1]-1;render()}};
+$('#units').onclick=e=>{const b=e.target.closest('.unit');if(b){S.u=+b.dataset.u;if(S.m==='report'||S.m==='exam')S.m='learn';render()}};
+$('#modes').onclick=e=>{const b=e.target.closest('.mode');if(b){S.m=b.dataset.m;render()}};
+addEventListener('hashchange',fromHash);
+const m0=location.hash.match(/^#unit-([1-9]|10)$/);if(m0)S.u=+m0[1]-1;
+render();
+}
+</script>
+</body></html>
