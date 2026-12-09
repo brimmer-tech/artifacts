@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dragon Genetics Lab</title>
+<style>
+:root{--bg:#f3f1ec;--panel:#fff;--ink:#1d2a2a;--mute:#5d6b6b;--line:#d5d9d4;--acc:#1f7a6d;--acc2:#c2410c;--sky:#e6efe9;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#13201f;--panel:#1b2c2b;--ink:#e8f0ec;--mute:#9db1ab;--line:#2f4442;--acc:#4fc3ae;--acc2:#f59e5b;--sky:#223a37}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#13201f;--panel:#1b2c2b;--ink:#e8f0ec;--mute:#9db1ab;--line:#2f4442;--acc:#4fc3ae;--acc2:#f59e5b;--sky:#223a37}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Georgia,"Times New Roman",serif}
+h1,h2,h3,button,select,th,.tag{font-family:"Trebuchet MS","Segoe UI",Arial,sans-serif}
+main{max-width:980px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:2rem;margin:0 0 4px}
+h2{font-size:1.25rem;margin:0 0 8px}
+.lead{color:var(--mute);margin:0 0 16px;max-width:62ch}
+section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;margin:16px 0}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0}
+button{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:9px 14px;font-size:14px;cursor:pointer}
+button.alt{background:transparent;color:var(--acc);border:1px solid var(--acc)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+input,select{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:5px;padding:5px 7px;font-size:14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:13px;color:var(--mute)}
+td.w{white-space:normal}
+.tag{font-size:12px;background:var(--sky);padding:2px 7px;border-radius:10px}
+.grid{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:16px}
+@media (max-width:760px){.grid{grid-template-columns:1fr}}
+.card{background:var(--sky);border-radius:10px;padding:8px;text-align:center}
+svg{max-width:100%;height:auto}
+.pun td{text-align:center;border:1px solid var(--line);white-space:normal}
+.pun{width:auto;margin:8px 0}
+.bar{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:13px}
+.bar .l{width:190px;flex:none}
+.bt{flex:1;background:var(--sky);height:14px;border-radius:3px;position:relative;min-width:60px}
+.bt i{position:absolute;left:0;top:0;height:7px;background:var(--acc);border-radius:3px}
+.bt b{position:absolute;left:0;top:7px;height:7px;background:var(--acc2);border-radius:3px}
+.note{color:var(--mute);font-size:13px}
+textarea{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:5px;padding:6px}
+.fam{display:flex;gap:10px;overflow-x:auto;margin:8px 0}.fam .card{min-width:150px;font-size:12px}
+details{margin:10px 0}summary{cursor:pointer;font-family:"Trebuchet MS",Arial,sans-serif}
+@media print{button,.noprint{display:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>Dragon Genetics Lab</h1>
+<p class="lead">Set the genotypes of two dragon parents, drop the chromosome sticks, and decode your baby. Then test your predictions with a Punnett square and a large breeding run.</p>
+<div class="row"><label>Parent names: <input id="mn" value="Mom" size="10" aria-label="Mom name"> <input id="dn" value="Dad" size="10" aria-label="Dad name"></label></div>
+
+<section>
+<h2>1. Choose the parents’ genotypes</h2>
+<div class="row noprint">
+<button id="rand">Randomize both</button>
+<button id="het" class="alt">Make all heterozygous</button>
+<button id="hom" class="alt">Make all homozygous dominant</button>
+</div>
+<div class="scroll"><table id="ptab"></table></div>
+<p class="note">Dad has one X and one Y, so for X-linked genes he carries a single allele. Mom carries two.</p>
+</section>
+
+<section>
+<h2>2. Drop the sticks</h2>
+<div class="row noprint"><button id="drop">Drop the sticks and make a baby</button><span id="sexout" class="tag"></span></div>
+<div class="grid">
+<div class="card"><svg id="dragon" viewBox="0 0 320 230" role="img" aria-label="Your baby dragon"></svg></div>
+<div class="scroll"><table id="btab"></table></div>
+</div>
+<div class="row noprint"><button class="alt" onclick="window.print()">Print lab page</button><button id="raise">Raise this baby and breed the next generation</button></div>
+<div id="fam" class="fam"></div>
+<details class="noprint"><summary>Design a dragon trait by trait</summary><div id="des" class="row"></div><button id="build">Build this dragon</button> <span class="note">The first allele shown is placed in the “From Mom” column.</span></details>
+</section>
+
+<section>
+<h2>3. Predict, then test</h2>
+<div class="row"><label>Gene to analyze: <select id="gsel"></select></label>
+<button id="b1" class="noprint">Breed 1 more</button><button id="b200" class="noprint">Breed 200</button><button id="rs" class="alt noprint">Reset tally</button></div>
+<div id="pun"></div>
+<div id="bars"></div>
+<p id="chi" class="note"></p>
+<p class="note"><span style="color:var(--acc)">■</span> expected % from the Punnett square &nbsp; <span style="color:var(--acc2)">■</span> observed % from your breeding run</p>
+</section>
+
+<section>
+<h2>4. Linked genes and gene mapping</h2>
+<p class="lead">Nose spike (B) and ear hole (D) sit on the same chromosome. Mom is heterozygous for both, and Dad is bb dd (a test cross). Crossing over sometimes swaps pieces between her homologues.</p>
+<div class="row"><label>Mom’s arrangement <select id="lph"><option value="c">BD / bd (coupling)</option><option value="r">Bd / bD (repulsion)</option></select></label>
+<label>True map distance <input id="lmd" type="range" min="1" max="50" value="20"> <span id="lmv">20</span> cM</label>
+<button id="lb">Breed 200 test-cross offspring</button><button id="lr" class="alt">Reset</button></div>
+<div id="lout" class="scroll"></div>
+</section>
+<section>
+<h2>5. Natural selection and genetic drift</h2>
+<p class="lead">Release a population of dragons into an environment. Each generation, dragons with the selected-against phenotype are less likely to survive to breed, and survivors mate at random. Watch the recessive allele frequency (q) change. Try a small population with 0% selection to see drift.</p>
+<div class="row"><label>Trait <select id="nsg"></select></label>
+<label>Selected against <select id="nst"></select></label>
+<label>Chance of dying before breeding <input id="nss" type="range" min="0" max="100" value="30"> <span id="nssv">30</span>%</label></div>
+<div class="row"><label>Starting recessive allele frequency (q) <input id="nsq" type="range" min="5" max="95" value="50"> <span id="nsqv">0.50</span></label>
+<label>Population size <select id="nsn"><option>20</option><option selected>200</option><option>2000</option></select></label>
+<button id="nsr">Run one population</button><button id="nsr5" class="alt">Run 5 populations</button></div>
+<div class="card"><svg id="nsc" viewBox="0 0 600 275" role="img" aria-label="Recessive allele frequency over 30 generations"></svg></div>
+<div id="nso"></div>
+</section>
+</main>
+
+<script>
+const T={id:"Incomplete dominance",le:"Lethal allele",ep:"Epistasis",dom:"Complete dominance",co:"Codominance",si:"Sex-influenced",sl:"Sex-limited",xl:"X-linked"};
+const G=[
+{id:"A",n:"Chin spike",t:"dom",L:["No chin spike","Chin spike"]},
+{id:"C",n:"Head flaps",t:"dom",L:["Three head flaps","Four head flaps"]},
+{id:"E",n:"Eye shape",t:"co",L:["Pointed at each end","Round","Round at front only"]},
+{id:"G",n:"Back hump",t:"dom",L:["No back hump","Back hump"]},
+{id:"N",n:"Fangs",t:"dom",L:["No fangs","Fangs"]},
+{id:"M",n:"Wings",t:"si",L:["Wings","No wings"]},
+{id:"Q",n:"Body color",t:"dom",L:["Green body","Purple body"]},
+{id:"R",n:"Head comb",t:"sl",L:["Small comb","Large comb","No comb (female)"]},
+{id:"S",n:"Spot color",t:"co",L:["Red spots","Yellow spots","Orange spots"]},
+{id:"W",n:"Chest plate",t:"xl",L:["No chest plate","Chest plate"]},
+{id:"X",n:"Tail spike",t:"xl",L:["No tail spike","Tail spike"]},
+{id:"F",n:"Neck length",t:"id",L:["Long neck","Short neck","Medium neck"]},
+{id:"H",n:"Gold crest",t:"le",L:["Gold crest","Plain head","Egg does not hatch"]},
+{id:"Z",n:"Pigment (epistatic to Q)",t:"ep",L:["Pigment made","No pigment: white"]}];
+const gq=G.find(g=>g.id==="Q"),gz=G.find(g=>g.id==="Z"),gh=G.find(g=>g.id==="H");
+const QZ={id:"QZ",n:"Body color (Q × Z epistasis)",t:"ep",L:["Green","Purple","White (albino)"]},GA=[...G,QZ];
+const $=s=>document.querySelector(s);
+const pick=a=>a[Math.random()*a.length|0];
+const ra=g=>Math.random()<.5?g.id:g.id.toLowerCase();
+let mom={},dad={},baby=null,tally={},nB=0;
+function idx(g,als,sex){
+ const U=als.filter(a=>a===a.toUpperCase()).length;
+ if(g.t==="co"||g.t==="id")return U==2?0:U==0?1:2;
+ if(g.t==="le")return U==2?2:U==1?0:1;
+ if(g.t==="si")return sex==="M"?(U>0?0:1):(U==2?0:1);
+ if(g.t==="sl")return sex==="F"?2:(U>0?0:1);
+ return U>0?0:1;
+}
+function setParents(mode){
+ G.forEach(g=>{
+  const f=()=>mode==="het"?[g.id,g.id.toLowerCase()]:mode==="hom"?[g.id,g.id]:[ra(g),ra(g)];
+  mom[g.id]=f();dad[g.id]=g.t==="xl"?[f()[0]]:f();
+ });
+ drawParents();resetTally();
+}
+function sel(p,g,i,v){
+ const o=[g.id,g.id.toLowerCase()].map(a=>`<option${a===v?" selected":""}>${a}</option>`).join("");
+ return `<select data-p="${p}" data-g="${g.id}" data-i="${i}" aria-label="${p} allele ${i+1} of ${g.n}">${o}</select> `;
+}
+function drawParents(){
+ let h="<tr><th>Gene</th><th>Inheritance</th><th>"+$("#mn").value+" (XX)</th><th>"+$("#dn").value+" (XY)</th></tr>";
+ G.forEach(g=>{
+  const m=mom[g.id],d=dad[g.id];
+  h+=`<tr><td>${g.id}: ${g.n}</td><td><span class="tag">${T[g.t]}</span></td><td>${sel("mom",g,0,m[0])}${sel("mom",g,1,m[1])}</td><td>${sel("dad",g,0,d[0])}${g.t==="xl"?"<span class=note>/ Y</span>":sel("dad",g,1,d[1])}</td></tr>`;
+ });
+ $("#ptab").innerHTML=h;
+}
+function offspring(){
+ const sex=Math.random()<.5?"F":"M",gen={};
+ G.forEach(g=>{
+  const a=pick(mom[g.id]);
+  const b=g.t==="xl"?(sex==="F"?dad[g.id][0]:null):pick(dad[g.id]);
+  gen[g.id]={a,b,als:[a,b].filter(Boolean)};
+ });
+ return{sex,gen};
+}
+function drop(){baby=offspring();showBaby()}
+function showBaby(){
+ const s=baby.sex;
+ $("#sexout").textContent="Sex: "+(s==="F"?"female (XX)":"male (XY)");
+ let h="<tr><th>Gene</th><th>From "+$("#mn").value+"</th><th>From "+$("#dn").value+"</th><th>Genotype</th><th>Phenotype</th></tr>";
+ G.forEach(g=>{
+  const x=baby.gen[g.id];
+  const gt=x.b?x.a+x.b:x.a+" / Y";
+  h+=`<tr><td>${g.id}: ${g.n}</td><td>${x.a}</td><td>${x.b||"Y (no allele)"}</td><td>${gt}</td><td>${ph(g)}</td></tr>`;
+ });
+ $("#btab").innerHTML=h;
+ draw();if(idx(gh,baby.gen.H.als,"F")===2)$("#sexout").textContent+=" - the egg did not hatch (lethal HH)";
+}
+function svgOf(b){
+ const s=b.sex,P={};
+ G.forEach(g=>P[g.id]=idx(g,b.gen[g.id].als,s));
+ if(P.H===2)return '<ellipse cx="160" cy="125" rx="60" ry="80" fill="#d8cfc0" stroke="#222" stroke-width="2"/><path d="M110 120l25 20 20-25 25 25 25-20" fill="none" stroke="#222" stroke-width="3"/>';
+ const al=P.Z,body=al?"#f1efe8":P.Q?"#7a4fa3":"#4a9d5b",dark=al?"#c9c5b8":P.Q?"#5b3880":"#357a44",dx=[0,-14,-7][P.F],dy=[0,24,12][P.F];
+ const sp=["#d9453b","#e8c32a","#ee8a2b"][P.S];
+ let o="";
+ if(P.M===0)o+=`<path d="M135 120 Q120 40 170 25 Q165 70 195 105 Z" fill="${dark}" stroke="#222" stroke-width="2"/><path d="M135 120 Q150 70 170 25" stroke="#222" fill="none"/>`;
+ o+=`<path d="M85 150 Q40 160 18 190 Q60 180 100 172 Z" fill="${body}" stroke="#222" stroke-width="2"/>`;
+ if(P.X)o+=`<path d="M22 188 L2 170 L30 175 Z" fill="#f2e6c9" stroke="#222" stroke-width="2"/>`;
+ o+=`<rect x="115" y="170" width="18" height="38" rx="6" fill="${dark}" stroke="#222" stroke-width="2"/><rect x="175" y="170" width="18" height="38" rx="6" fill="${dark}" stroke="#222" stroke-width="2"/>`;
+ if(P.G)o+=`<circle cx="130" cy="118" r="20" fill="${body}" stroke="#222" stroke-width="2"/>`;
+ o+=`<ellipse cx="150" cy="150" rx="72" ry="40" fill="${body}" stroke="#222" stroke-width="2"/>`;
+ [[120,148],[150,160],[175,142],[140,135]].forEach(c=>o+=`<circle cx="${c[0]}" cy="${c[1]}" r="6" fill="${sp}" stroke="#222"/>`);
+ if(P.W)o+=`<ellipse cx="205" cy="160" rx="14" ry="24" fill="#e9d79a" stroke="#222" stroke-width="2"/><path d="M193 150h24M192 160h26M193 170h24" stroke="#222"/>`;
+ o+=`<line x1="205" y1="135" x2="${240+dx}" y2="${80+dy}" stroke="#222" stroke-width="30" stroke-linecap="round"/><line x1="205" y1="135" x2="${240+dx}" y2="${80+dy}" stroke="${body}" stroke-width="26" stroke-linecap="round"/>`;
+ o+=`<g transform="translate(${dx} ${dy})">`;for(let i=0;i<(P.C?4:3);i++)o+=`<path d="M238 ${46+i*8} q-18 ${-2+i} -26 ${6+i*3}" stroke="${dark}" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+ if(s==="M"){const n=P.R?5:3,h=P.R?18:9;for(let i=0;i<n;i++)o+=`<path d="M${240+i*(P.R?6:8)} 52 l3 -${h} l3 ${h}" fill="#c0392b" stroke="#222"/>`}
+ o+=`<ellipse cx="262" cy="66" rx="32" ry="20" fill="${body}" stroke="#222" stroke-width="2"/>`;
+ if(P.A)o+=`<path d="M255 84 L262 104 L270 84 Z" fill="#f2e6c9" stroke="#222" stroke-width="2"/>`;
+ if(P.N)o+=`<path d="M276 78 l4 10 l4 -10 M288 74 l4 9 l3 -9" fill="#fff" stroke="#222"/>`;
+ const e=["M258 58 Q268 50 278 58 Q268 66 258 58Z","","M258 58 Q266 50 272 52 A6 6 0 0 1 272 64 Q266 66 258 58Z"][P.E];
+ o+=P.E===1?`<circle cx="268" cy="58" r="6" fill="#fff" stroke="#222" stroke-width="1.5"/><circle cx="269" cy="58" r="2.5" fill="#222"/>`:`<path d="${e}" fill="#fff" stroke="#222" stroke-width="1.5"/><circle cx="269" cy="58" r="2.5" fill="#222"/>`;
+ o+="</g>";return o}
+function draw(){$("#dragon").innerHTML=svgOf(baby)}
+/* analysis */
+function gam(g){return g.t==="xl"?[dad[g.id][0],"Y"]:dad[g.id]}
+function expected(g){if(g.id==="QZ")return qzEx();
+ const ex=g.L.map(()=>0),cells=[];
+ mom[g.id].forEach(m=>gam(g).forEach(d=>{
+  if(g.t==="xl"){
+   const sex=d==="Y"?"M":"F",als=d==="Y"?[m]:[m,d],i=idx(g,als,sex);ex[i]+=1/4;
+   cells.push({m,d,gt:d==="Y"?m+" / Y":m+d,txt:(sex==="F"?"♀ ":"♂ ")+g.L[i]});
+  }else{
+   const f=idx(g,[m,d],"F"),ml=idx(g,[m,d],"M");ex[f]+=1/8;ex[ml]+=1/8;
+   cells.push({m,d,gt:m+d,txt:f===ml?g.L[f]:"♀ "+g.L[f]+" / ♂ "+g.L[ml]});
+  }
+ }));
+ return{ex,cells};
+}
+function drawAnalysis(){
+ const S=src(),nB=S.n,g=GA.find(x=>x.id===$("#gsel").value),{ex,cells}=expected(g);
+ const ds=cells.length?gam(g):[];
+ let p=`<table class="pun"><tr><td></td>${ds.map(d=>`<td><b>${d==="Y"?"Y":d}</b><br><span class=note>${$("#dn").value}</span></td>`).join("")}</tr>`;
+ (cells.length?mom[g.id]:[]).forEach((m,i)=>{p+=`<tr><td><b>${m}</b><br><span class=note>${$("#mn").value}</span></td>${ds.map((d,j)=>{const c=cells[i*2+j];return `<td>${c.gt}<br><span class=note>${c.txt}</span></td>`}).join("")}</tr>`});
+ $("#pun").innerHTML=cells.length?p+"</table>":"<p class=note>Two genes at once: two QqZz parents are expected to give 9 green : 3 purple : 4 white.</p>";
+ const ob=S.t[g.id]||g.L.map(()=>0);
+ let b="",chi=0,k=0;
+ g.L.forEach((l,i)=>{
+  const e=ex[i]*100,o=nB?ob[i]/nB*100:0;
+  if(e>0||ob[i]>0){
+   b+=`<div class="bar"><span class="l">${l}: ${e.toFixed(1)}% exp, ${o.toFixed(1)}% obs</span><div class="bt"><i style="width:${e}%"></i><b style="width:${o}%"></b></div></div>`;
+  }
+  if(e>0){k++;const E=ex[i]*nB;chi+=(ob[i]-E)**2/E}
+ });
+ $("#bars").innerHTML=b;
+ const crit={1:3.84,2:5.99,3:7.81}[k-1];
+ $("#chi").textContent=nB&&k>1?`Offspring bred: ${nB}. χ² = ${chi.toFixed(2)} with ${k-1} degrees of freedom. The 0.05 critical value is ${crit}, so the data ${chi<crit?"fit":"do not fit"} the expected ratio.`:(nB?`Offspring bred: ${nB}. Only one phenotype is expected, so no chi-square test is needed.`:"No offspring bred yet.");
+}
+function breed(n){
+ for(let i=0;i<n;i++){
+  const o=offspring();nB++;
+  G.forEach(g=>{(tally[g.id]=tally[g.id]||g.L.map(()=>0))[idx(g,o.gen[g.id].als,o.sex)]++});
+  (tally.QZ=tally.QZ||[0,0,0])[qzIdx(o.gen)]++;
+ }
+ drawAnalysis();
+}
+function resetTally(){tally={};nB=0;drawAnalysis()}
+$("#gsel").innerHTML=GA.map(g=>`<option value="${g.id}">${g.id}: ${g.n}</option>`).join("");
+$("#gsel").onchange=drawAnalysis;
+$("#rand").onclick=()=>setParents("rand");
+$("#het").onclick=()=>setParents("het");
+$("#hom").onclick=()=>setParents("hom");
+$("#drop").onclick=drop;
+$("#b1").onclick=()=>breed(1);
+$("#b200").onclick=()=>breed(200);
+$("#rs").onclick=resetTally;
+$("#ptab").addEventListener("change",e=>{
+ const t=e.target;
+ (t.dataset.p==="mom"?mom:dad)[t.dataset.g][+t.dataset.i]=t.value;
+ resetTally();
+});
+["#mn","#dn"].forEach(s=>$(s).oninput=()=>{drawParents();drawAnalysis()});
+const ph=g=>g.id==="Q"&&idx(gz,baby.gen.Z.als,"F")?"Masked by Z (white)":g.L[idx(g,baby.gen[g.id].als,baby.sex)];
+function qzIdx(o){return idx(gz,o.Z.als,"F")?2:idx(gq,o.Q.als,"F")}
+function qzEx(){const ex=[0,0,0];
+ for(const mq of mom.Q)for(const mz of mom.Z)for(const dq of dad.Q)for(const dz of dad.Z)ex[qzIdx({Q:{als:[mq,dq]},Z:{als:[mz,dz]}})]+=1/16;
+ return{ex,cells:[]}}
+let fam=[],pool={n:0,t:{}},lk=[0,0,0,0];
+function src(){return{n:nB,t:tally}}
+function drawFam(){$("#fam").innerHTML=fam.map(f=>`<div class="card"><svg viewBox="0 0 320 230">${f.svg}</svg>Generation ${f.n}: ${f.s==="F"?"♀ became Mom":"♂ became Dad"}</div>`).join("")||"<span class=note>Raise a baby to start a family tree.</span>"}
+function raise(){
+ if(idx(gh,baby.gen.H.als,"F")===2)return;
+ const F=baby.sex==="F",keep=F?mom:dad,mate=F?dad:mom;
+ fam.push({n:fam.length+1,s:baby.sex,svg:svgOf(baby)});
+ G.forEach(g=>{keep[g.id]=baby.gen[g.id].als.slice();mate[g.id]=(g.t==="xl"&&F)?[ra(g)]:[ra(g),ra(g)]});
+ $(F?"#mn":"#dn").value="Gen "+fam.length+(F?" daughter":" son");
+ $(F?"#dn":"#mn").value="New mate";
+ drawParents();resetTally();drop();drawFam();
+}
+function drawDes(){$("#des").innerHTML=`<label>Sex <select id="dsx"><option value="F">Female</option><option value="M">Male</option></select></label> `+G.map(g=>`<label>${g.n} <select data-d="${g.id}">${g.L.map((l,j)=>g.t==="le"&&j===2?"":`<option value="${j}">${l}</option>`).join("")}</select></label>`).join(" ")}
+function build(){
+ const sex=$("#dsx").value,gen={},bad=[];
+ G.forEach(g=>{
+  const want=+document.querySelector(`[data-d="${g.id}"]`).value,u=g.id,l=u.toLowerCase();
+  const opts=g.t==="xl"&&sex==="M"?[[u],[l]]:[[u,u],[u,l],[l,l]];
+  const f=opts.find(a=>idx(g,a,sex)===want);
+  if(!f)bad.push(g.n);
+  const als=f||opts[opts.length-1];
+  gen[g.id]={a:als[0],b:als[1]||null,als};
+ });
+ baby={sex,gen};showBaby();
+ if(bad.length)$("#sexout").textContent+=" (not possible for this sex: "+bad.join(", ")+")";
+}
+function lbreed(){
+ const d=+$("#lmd").value/100,hs=$("#lph").value==="c"?[["B","D"],["b","d"]]:[["B","d"],["b","D"]];
+ for(let i=0;i<200;i++){
+  const h=Math.random()<.5?0:1,x=hs[h][0],y=Math.random()<d?hs[1-h][1]:hs[h][1];
+  lk[(x==="B"?0:2)+(y==="D"?0:1)]++;
+ }
+ lshow();
+}
+function lshow(){
+ const n=lk.reduce((a,b)=>a+b),c=$("#lph").value==="c",nm=["BD","Bd","bD","bd"],par=c?[0,3]:[1,2];
+ const rec=n-lk[par[0]]-lk[par[1]],e=n/4,x=lk.reduce((s,o)=>s+(o-e)**2/e,0),rf=(rec/n*100).toFixed(1);
+ $("#lout").innerHTML=n?`<table><tr>${nm.map((m,i)=>`<th>${m} (${par.includes(i)?"parental":"recombinant"})</th>`).join("")}</tr><tr>${lk.map(v=>`<td>${v}</td>`).join("")}</tr></table><p>Offspring: ${n}. Recombinants: ${rec} (${rf}%), so the estimated map distance is ${rf} cM (true distance: ${$("#lmd").value} cM). χ² against 1:1:1:1 is ${x.toFixed(1)} (critical value 7.81), so ${x>7.81?"the genes are linked.":"there is no evidence of linkage."}</p>`:"";
+}
+$("#raise").onclick=raise;$("#build").onclick=build;$("#lb").onclick=lbreed;
+$("#lr").onclick=()=>{lk=[0,0,0,0];lshow()};
+$("#lph").onchange=()=>{lk=[0,0,0,0];lshow()};
+$("#lmd").oninput=()=>{$("#lmv").textContent=$("#lmd").value};
+const domG=G.filter(g=>g.t==="dom");
+function nsFill(){const g=domG.find(x=>x.id===$("#nsg").value);$("#nst").innerHTML=`<option value="rec">${g.L[1]} (aa)</option><option value="dom">${g.L[0]} (AA and Aa)</option>`}
+function nsRun(reps){
+ const q0=+$("#nsq").value/100,s=+$("#nss").value/100,N=+$("#nsn").value,T=30,ag=$("#nst").value;
+ const cols=["#1f7a6d","#c2410c","#6d4fa3","#b8860b","#2b6cb0"],runs=[];let hw=[0,0,0];
+ for(let r=0;r<reps;r++){
+  let q=q0;const h=[q];
+  for(let t=0;t<T&&q===q;t++){
+   const c=[0,0,0];let tot=0,qa=0;
+   for(let i=0;i<N;i++){
+    const k=(Math.random()<q)+(Math.random()<q);c[k]++;
+    const w=ag==="rec"?(k===2?1-s:1):(k<2?1-s:1);
+    if(Math.random()<w){tot++;qa+=k}
+   }
+   if(r===0&&t===0)hw=c;
+   q=tot?qa/(2*tot):NaN;h.push(q);
+  }
+  runs.push(h);
+ }
+ let o="";
+ for(let i=0;i<=4;i++){const y=230-i*50;o+=`<line x1="40" x2="580" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="34" y="${y+4}" text-anchor="end" font-size="11" fill="var(--mute)">${(i/4).toFixed(2)}</text>`}
+ for(let t=0;t<=T;t+=5)o+=`<text x="${40+t*18}" y="248" text-anchor="middle" font-size="11" fill="var(--mute)">${t}</text>`;
+ o+=`<text x="310" y="268" text-anchor="middle" font-size="12" fill="var(--mute)">Generation (y-axis: q)</text>`;
+ runs.forEach((h,r)=>{o+=`<polyline points="${h.filter(v=>v===v).map((v,t)=>`${40+t*18},${230-v*200}`).join(" ")}" fill="none" stroke="${cols[r]}" stroke-width="2.5"/>`});
+ $("#nsc").innerHTML=o;
+ const fin=runs.map(h=>h[h.length-1]),p=1-q0,ex=[p*p,2*p*q0,q0*q0].map(v=>Math.round(v*N));
+ $("#nso").innerHTML=`<p>Final q after ${T} generations: ${fin.map((v,i)=>`<b style="color:${cols[i]}">${v===v?v.toFixed(2):"extinct"}</b>`).join(", ")}</p><p class="note">Hardy-Weinberg check, generation 1 of the first population (before selection), AA / Aa / aa: expected ${ex.join(" / ")}, observed ${hw.join(" / ")}.</p>`;
+}
+$("#nsg").innerHTML=domG.map(g=>`<option value="${g.id}">${g.n}</option>`).join("");$("#nsg").value="N";nsFill();
+$("#nsg").onchange=nsFill;
+$("#nss").oninput=()=>{$("#nssv").textContent=$("#nss").value};
+$("#nsq").oninput=()=>{$("#nsqv").textContent=(+$("#nsq").value/100).toFixed(2)};
+$("#nsr").onclick=()=>nsRun(1);$("#nsr5").onclick=()=>nsRun(5);
+setParents("rand");drop();drawDes();drawFam();nsRun(1);
+</script>
+</body>
+</html>
