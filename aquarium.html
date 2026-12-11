@@ -98,7 +98,8 @@ canvas.tap{cursor:pointer} canvas.feed{cursor:copy} canvas.clean{cursor:none}
 .meter{display:grid;grid-template-columns:50px 1fr;align-items:center;gap:8px;margin:5px 0}
 .track{height:6px;border-radius:3px;background:var(--track);overflow:hidden}
 .track i{display:block;height:100%;width:50%;border-radius:3px;transition:width .4s ease,background-color .4s}
-.link{margin-top:6px;background:none;border:0;padding:2px 0;color:var(--panel-muted);font:inherit;font-size:12px;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.card-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px}
+.link{background:none;border:0;padding:2px 0;color:var(--panel-muted);font:inherit;font-size:12px;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
 .link:hover{color:var(--panel-ink)}
 
 .dock{position:fixed;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;gap:10px;
@@ -106,7 +107,7 @@ canvas.tap{cursor:pointer} canvas.feed{cursor:copy} canvas.clean{cursor:none}
 .bar{pointer-events:auto;display:flex;gap:4px;padding:6px;background:var(--panel);-webkit-backdrop-filter:blur(12px);
   backdrop-filter:blur(12px);border:1px solid var(--panel-edge);border-radius:20px;max-width:100%;overflow-x:auto}
 .tool{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:62px;padding:8px 10px 7px;border:0;border-radius:14px;
-  background:transparent;color:var(--panel-ink);font:500 12px/1 'Lexend',system-ui,sans-serif;cursor:pointer}
+  background:transparent;color:var(--panel-ink);font:500 12px/1 'Lexend',system-ui,sans-serif;cursor:pointer;flex:none}
 .tool svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .tool:hover{background:var(--track)}
 .tool[aria-pressed="true"]{background:var(--active);color:var(--active-ink)}
@@ -176,7 +177,10 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
         <button id="treat" type="button">Treat for ich</button>
       </div>
     </details>
-    <button id="reset" class="link" type="button">Start over</button>
+    <div class="card-foot">
+      <button id="reset" class="link" type="button">Start over</button>
+      <button id="themeBtn" class="link" type="button" aria-label="Switch panel theme"></button>
+    </div>
     </details>
   </div>
 </div>
@@ -263,6 +267,8 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
       <svg viewBox="0 0 24 24"><path d="M2.5 12c2.8-3.8 7.5-5 11.5-3l4-3v12l-4-3c-4 2-8.7.8-11.5-3z"/><circle cx="7" cy="11.2" r=".6"/></svg>Add fish</button>
     <button class="tool" id="lightBtn" aria-pressed="true" type="button" title="Lights (L)">
       <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>Lights</button>
+    <button class="tool" id="speedBtn" aria-pressed="false" type="button" title="Simulation speed (P)">
+      <svg viewBox="0 0 24 24"><polygon points="5,5 13,12 5,19"/><polygon points="13,5 21,12 13,19"/></svg><span id="speedLbl">1×</span></button>
     <button class="tool" id="soundBtn" aria-pressed="true" type="button" title="Sound (M)">
       <svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>Sound</button>
     <button class="tool" id="guideBtn" aria-expanded="false" aria-controls="guide" type="button" title="How the tank works (G)">
@@ -282,14 +288,34 @@ const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const pick = arr => arr[Math.floor(Math.random() * arr.length)];
 function seeded(seed){ return function(){ seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
-/* ---------- Species: each one is a set of behavior settings ---------- */
+/* ---------- Theme toggle ---------- */
+const darkMQ = window.matchMedia && matchMedia('(prefers-color-scheme: dark)');
+const THEME_KEY = 'aquarium-theme';
+let themePref = '';
+try{ themePref = localStorage.getItem(THEME_KEY) || ''; }catch(_){}
+const isDark = () => themePref ? themePref === 'dark' : !!(darkMQ && darkMQ.matches);
+const themeBtn = document.getElementById('themeBtn');
+function applyTheme(){
+  if(themePref) document.documentElement.setAttribute('data-theme', themePref);
+  else document.documentElement.removeAttribute('data-theme');
+  themeBtn.textContent = isDark() ? 'Light panel' : 'Dark panel';
+}
+themeBtn.addEventListener('click', () => {
+  themePref = isDark() ? 'light' : 'dark';
+  try{ localStorage.setItem(THEME_KEY, themePref); }catch(_){}
+  applyTheme();
+});
+if(darkMQ && darkMQ.addEventListener) darkMQ.addEventListener('change', () => { if(!themePref) applyTheme(); });
+applyTheme();
+
+/* ---------- Species: each one is a set of behavior settings (lengths scaled +20%) ---------- */
 const SPECIES = {
-  tetra: { name:'Neon tetra', len:44, speed:110, depth:[0.25,0.7], school:true, curious:-1, colors:['neon'] },
-  guppy: { name:'Guppy', len:52, speed:118, depth:[0.08,0.55], greedy:true, curious:0.4, colors:['#ff7a3d','#3d8bff','#c45cff','#ffc93d','#ff4d8d'] },
-  angel: { name:'Angelfish', len:92, speed:64, depth:[0.2,0.65], curious:1, colors:['silver','gold','marble'] },
-  cory:  { name:'Cory catfish', len:60, speed:58, depth:[0.96,1.05], bottom:true, curious:0, colors:['bronze','pepper'] },
-  betta: { name:'Betta', len:60, speed:56, depth:[0.05,0.45], curious:0.7, colors:['#d4233f','#2b52d8','#7d33cc'] },
-  rainbow: { name:'Rainbowfish', len:56, speed:118, depth:[0.15,0.6], school:true, curious:0.2, colors:['boesemani'] }
+  tetra: { name:'Neon tetra', len:53, speed:110, depth:[0.25,0.7], school:true, curious:-1, colors:['neon'] },
+  guppy: { name:'Guppy', len:62, speed:118, depth:[0.08,0.55], greedy:true, curious:0.4, colors:['#ff7a3d','#3d8bff','#c45cff','#ffc93d','#ff4d8d'] },
+  angel: { name:'Angelfish', len:110, speed:64, depth:[0.2,0.65], curious:1, colors:['silver','gold','marble'] },
+  cory:  { name:'Cory catfish', len:72, speed:58, depth:[0.96,1.05], bottom:true, curious:0, colors:['bronze','pepper'] },
+  betta: { name:'Betta', len:72, speed:56, depth:[0.05,0.45], curious:0.7, colors:['#d4233f','#2b52d8','#7d33cc'] },
+  rainbow: { name:'Rainbowfish', len:67, speed:118, depth:[0.15,0.6], school:true, curious:0.2, colors:['boesemani'] }
 };
 const HUNGER_SECS = 150;   // seconds of play for a full fish to become starving
 const MAX_FISH = 40;
@@ -300,13 +326,14 @@ const sandAt = x => sandY + Math.sin(x*0.0045 + 1.3)*10*S + Math.sin(x*0.013)*4*
 /* ---------- State ---------- */
 let fish = [], food = [], bubbles = [], ripples = [];
 let lightsOn = true, light = 1, water = 1, glass = 1;
+let simSpeed = 1;          // 1 = normal, 5 = fast forward, 0 = paused
 // Water chemistry in ppm. Filter bacteria run from 0 (none yet) to 1 (fully established).
 const chem = { amm:0, no2:0, no3:10, bacA:1, bacN:1, temp:78, set:78, meds:0 };
 const TANK_CAPACITY = 30;     // how much fish waste the filter can keep up with
 const GROW_SECS = 3*3600;     // time for a young fish to reach adult size
 let stocking = 0, settledCount = 0, extraPlants = [];
-// Bioload: bigger fish make more waste
-const bioOf = f => Math.pow(SPECIES[f.sp].len/44,1.5)*(0.55+0.45*(f.growth ?? 1));
+// Bioload: bigger fish make more waste (normalized to neon tetra length)
+const bioOf = f => Math.pow(SPECIES[f.sp].len/SPECIES.tetra.len,1.5)*(0.55+0.45*(f.growth ?? 1));
 const schools = { tetra:{ x:0, y:0, t:0 }, rainbow:{ x:0, y:0, t:0 } };  // each schooling species has its own target
 const pointer = { x:-999, y:-999, inside:false, down:false, type:'mouse', last:0 };
 let tool = 'tap';
@@ -337,7 +364,7 @@ const audio = (() => {
     src.connect(lp); lp.connect(ambGain); ambGain.connect(master); src.start();
     ambience(light);
   }
-  function ambience(level){ if(!ac || !ambGain) return; ambGain.gain.setTargetAtTime(on ? 0.1 + 0.08*level : 0, ac.currentTime, 0.8); }
+  function ambience(level){ if(!ac || !ambGain) return; ambGain.gain.setTargetAtTime(on && simSpeed>0 ? 0.1 + 0.08*level : 0, ac.currentTime, 0.8); }
   function env(node, t, vol, dur){
     const g = ac.createGain(); g.gain.setValueAtTime(0.0001, t);
     g.gain.exponentialRampToValueAtTime(vol, t+0.004); g.gain.exponentialRampToValueAtTime(0.0001, t+dur);
@@ -447,6 +474,7 @@ function defaultTank(){
   algae = new Float32Array(AW*AH);
   for(let i=0;i<5;i++) addAlgae(Math.random()<0.5?rand(0,8):rand(AW-8,AW), rand(0,AH), 0.4, 3);
   food = []; lightsOn = true; light = 1;
+  lightBtn.setAttribute('aria-pressed', 'true');
 }
 function pickWander(f, s, rest){
   const band = rest ? (s.bottom ? [0.97,1.05] : [0.55,0.85]) : s.depth;
@@ -584,7 +612,7 @@ function updateFish(f, dt){
 
   // Schooling (boids): stay close, match direction, don't bump
   if(s.school){
-    let n=0,cx=0,cy=0,vx=0,vy=0,sx=0,sy=0; const R=140*S, sep=36*S;
+    let n=0,cx=0,cy=0,vx=0,vy=0,sx=0,sy=0; const R=150*S, sep=42*S;
     for(const o of fish){
       if(o===f || o.sp!==f.sp || o.dead) continue;
       const dx=o.x-f.x, dy=o.y-f.y, d2=dx*dx+dy*dy;
@@ -596,7 +624,7 @@ function updateFish(f, dt){
       ay += (cy/n-f.y)*coh + (vy/n-f.vy)*1.1 + sy*7; }
   }
   // Soft walls
-  const m = 45*S;
+  const m = 48*S;
   if(f.x<m) ax += (m-f.x)*8; else if(f.x>W-m) ax -= (f.x-(W-m))*8;
   if(f.y<top) ay += (top-f.y)*10; else if(f.y>bot) ay -= (f.y-bot)*10;
 
@@ -844,7 +872,7 @@ function drawRainbow(L,f,m){
 }
 const RENDER = { tetra:drawTetra, guppy:drawGuppy, angel:drawAngel, cory:drawCory, betta:drawBetta, rainbow:drawRainbow };
 
-function drawFish(f){
+function drawFish(f, t){
   const s=SPECIES[f.sp], L=s.len*S*f.size;
   // Soft shadow on the sand, stronger the closer the fish is to the bottom
   if(!f.dead){
@@ -860,7 +888,7 @@ function drawFish(f){
   ctx.globalAlpha = f.dead ? 0.55 : 0.45+0.55*f.health;  // sick fish look pale
   if(f.dead) ctx.scale(1,-1);
   const sw=clamp(Math.hypot(f.vx,f.vy)/(s.speed*S),0,1);
-  RENDER[f.sp](L, f, { ph:f.tailT, amp:f.dead?0:0.3+0.55*sw, t:performance.now()/1000, seed:(f.seed%1000)/100 });
+  RENDER[f.sp](L, f, { ph:f.tailT, amp:f.dead?0:0.3+0.55*sw, t, seed:(f.seed%1000)/100 });
   if(f.ich>0.1 && !f.dead){   // ich: white spots like grains of salt
     const r=seeded(f.seed+11), n=Math.floor(f.ich*24); ctx.fillStyle='rgba(255,255,255,0.92)';
     for(let i=0;i<n;i++){ ctx.beginPath(); ctx.arc(L*(0.42-r()*0.78)*0.85, L*(r()-0.5)*0.17, Math.max(0.8,L*0.011), 0, Math.PI*2); ctx.fill(); }
@@ -1041,7 +1069,12 @@ function wipe(x,y){
     const d=Math.hypot(i-gx,j-gy); if(d>rad) continue;
     algae[j*AW+i] = Math.max(0, algae[j*AW+i] - 0.35*(1-d/rad*0.6));
   }
-  for(const p of food) if(p.state==='settled' && Math.hypot(p.x-x,p.y-y)<48*S) p.gone=true;
+  for(const p of food){
+    if(p.state==='settled' && !p.gone && Math.hypot(p.x-x,p.y-y)<48*S){
+      p.gone=true;
+      for(let k=0;k<2;k++) bubbles.push({ x:p.x+rand(-6,6)*S, y:p.y-2*S, r:rand(1.5,3)*S, vy:rand(55,85)*S, ph:rand(0,6) });
+    }
+  }
 }
 
 /* ---------- Interactions ---------- */
@@ -1050,6 +1083,7 @@ function tapGlass(x,y){
   ripples.push({x,y,t:0});
   const R=290*S;
   for(const f of fish){
+    if(f.dead) continue;
     const d=Math.hypot(f.x-x,f.y-y);
     if(d<R){ const k=1-d/R, dd=d||1;
       f.fear=Math.min(1,f.fear+(0.4+k*0.9)*(1.25-0.6*f.bold)); f.fx=x; f.fy=y;
@@ -1059,13 +1093,18 @@ function tapGlass(x,y){
 function setLights(on){
   audio.click();
   lightsOn=on; lightBtn.setAttribute('aria-pressed', String(on));
-  if(on){ for(const f of fish){ f.fear=Math.min(1,f.fear+0.65); const a=Math.random()*Math.PI*2; f.fx=f.x+Math.cos(a)*50; f.fy=f.y+Math.sin(a)*50; }
-    showHint('Lights on. Switching them on suddenly startles the fish.'); }
+  if(on){
+    for(const f of fish){
+      if(f.dead) continue;
+      f.fear=Math.min(1,f.fear+0.65); const a=Math.random()*Math.PI*2; f.fx=f.x+Math.cos(a)*50; f.fy=f.y+Math.sin(a)*50;
+    }
+    showHint('Lights on. Switching them on suddenly startles the fish.');
+  }
   else showHint('Lights off. The fish slow down and rest near the bottom.');
 }
 function addFish(sp){
   if(sp==='betta' && fish.some(f=>f.sp==='betta' && !f.dead)){ showHint('Your tank already has a betta. Two male bettas will fight, so keep just one.',6000); return; }
-  if(fish.length>=MAX_FISH){ showHint('The tank is full. Crowded fish get stressed.'); return; }
+  if(fish.filter(f=>!f.dead).length>=MAX_FISH){ showHint('The tank is full. Crowded fish get stressed.'); return; }
   const f=makeFish(sp,{ y:surfaceY+12*S, hunger:0.2, fear:0.55, growth:0, ich: Math.random()<0.3 ? 0.03 : 0 });
   f.fx=f.x; f.fy=surfaceY-40*S; f.vy=60*S;
   fish.push(f); ripples.push({x:f.x,y:surfaceY+4,t:0}); audio.splash();
@@ -1086,21 +1125,30 @@ const HINTS={
 };
 const toolBtns=[...document.querySelectorAll('[data-tool]')];
 const picker=document.getElementById('picker'), addBtn=document.getElementById('addBtn'), lightBtn=document.getElementById('lightBtn');
+const speedBtn=document.getElementById('speedBtn'), speedLbl=document.getElementById('speedLbl');
 function setTool(name){
   tool=name; cv.className=name;
   toolBtns.forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.tool===name)));
   closePicker(); showHint(HINTS[name]);
 }
 const guide=document.getElementById('guide'), guideBtn=document.getElementById('guideBtn');
-function openGuide(){ closePicker(); guide.hidden=false; guideBtn.setAttribute('aria-expanded','true'); guideBtn.setAttribute('aria-pressed','true'); }
+function openGuide(){ closePicker(); closeCard(); guide.hidden=false; guideBtn.setAttribute('aria-expanded','true'); guideBtn.setAttribute('aria-pressed','true'); }
 function closeGuide(){ guide.hidden=true; guideBtn.setAttribute('aria-expanded','false'); guideBtn.removeAttribute('aria-pressed'); }
 guideBtn.addEventListener('click',()=> guide.hidden ? openGuide() : closeGuide());
-function openPicker(){ closeGuide(); picker.hidden=false; addBtn.setAttribute('aria-expanded','true'); addBtn.setAttribute('aria-pressed','true'); picker.querySelector('button').focus(); }
+function openPicker(){ closeGuide(); closeCard(); picker.hidden=false; addBtn.setAttribute('aria-expanded','true'); addBtn.setAttribute('aria-pressed','true'); picker.querySelector('button').focus(); }
 function closePicker(){ picker.hidden=true; addBtn.setAttribute('aria-expanded','false'); addBtn.removeAttribute('aria-pressed'); }
 toolBtns.forEach(b=>b.addEventListener('click',()=>setTool(b.dataset.tool)));
 addBtn.addEventListener('click',()=> picker.hidden ? openPicker() : closePicker());
 picker.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{ addFish(b.dataset.sp); closePicker(); }));
 lightBtn.addEventListener('click',()=>setLights(!lightsOn));
+function cycleSpeed(){
+  simSpeed = simSpeed === 1 ? 5 : simSpeed === 5 ? 0 : 1;
+  speedLbl.textContent = simSpeed === 0 ? 'Paused' : simSpeed + '×';
+  speedBtn.setAttribute('aria-pressed', String(simSpeed !== 1));
+  audio.ambience(light);
+  showHint(simSpeed === 0 ? 'Tank paused.' : simSpeed === 5 ? 'Fast-forward (5×). Great for watching the nitrogen cycle and fish growth.' : 'Normal speed (1×).', 3000);
+}
+speedBtn.addEventListener('click', cycleSpeed);
 const soundBtn=document.getElementById('soundBtn');
 soundBtn.setAttribute('aria-pressed', String(audio.enabled()));
 function setSound(v){ audio.setEnabled(v); soundBtn.setAttribute('aria-pressed', String(v)); showHint(v ? 'Sound on.' : 'Sound off.', 2000); }
@@ -1112,7 +1160,7 @@ const resetBtn=document.getElementById('reset'); let resetArmed=0;
 resetBtn.addEventListener('click',()=>{
   if(!resetArmed){ resetBtn.textContent='Click again to reset'; resetArmed=setTimeout(()=>{ resetBtn.textContent='Start over'; resetArmed=0; },3000); return; }
   clearTimeout(resetArmed); resetArmed=0; resetBtn.textContent='Start over';
-  closeCard(); defaultTank(); setLights(true); save(); showHint('New tank! The filter bacteria are just getting started, so watch the ammonia in the water test and add fish slowly.',8000);
+  closeCard(); defaultTank(); updateChem(0); updateUI(); save(); showHint('New tank! The filter bacteria are just getting started, so watch the ammonia in the water test and add fish slowly.',8000);
 });
 window.addEventListener('keydown',e=>{
   if(e.metaKey||e.ctrlKey||e.altKey) return;
@@ -1120,9 +1168,15 @@ window.addEventListener('keydown',e=>{
   if(e.key==='1') setTool('tap'); else if(e.key==='2') setTool('feed'); else if(e.key==='3') setTool('clean');
   else if(e.key==='4') (picker.hidden?openPicker():closePicker());
   else if(e.key==='l'||e.key==='L') setLights(!lightsOn);
+  else if(e.key==='p'||e.key==='P') cycleSpeed();
   else if(e.key==='m'||e.key==='M') setSound(!audio.enabled());
   else if(e.key==='g'||e.key==='G') (guide.hidden?openGuide():closeGuide());
-  else if(e.key==='Escape'){ closePicker(); closeGuide(); closeCard(); }
+  else if(e.key==='Escape'){
+    const hadPicker = !picker.hidden, hadGuide = !guide.hidden;
+    closePicker(); closeGuide(); closeCard();
+    if(hadPicker) addBtn.focus();
+    else if(hadGuide) guideBtn.focus();
+  }
 });
 
 function setPointer(e){ pointer.x=e.clientX; pointer.y=e.clientY; pointer.type=e.pointerType||'mouse'; pointer.last=performance.now(); pointer.inside=true; }
@@ -1174,7 +1228,7 @@ function favoriteSpot(f){
   return ['Near the surface','Mid-water','Near the bottom'][Math.floor(i/3)]+', '+['left side','center','right side'][i%3];
 }
 function openCard(f){
-  resetRemove(); selected=f; card.hidden=false; document.body.classList.add('card-open');
+  closePicker(); closeGuide(); resetRemove(); selected=f; card.hidden=false; document.body.classList.add('card-open');
   fcName.value=f.name; fc.Species.textContent=SPECIES[f.sp].name; fc.Summary.textContent=personality(f);
   fc.Bold.style.width=Math.round(f.bold*100)+'%'; fc.Appetite.style.width=Math.round(f.appetite*100)+'%';
   fc.Curious.style.width=Math.round(f.curious*100)+'%'; fc.Energy.style.width=Math.round(f.energy*100)+'%';
@@ -1216,7 +1270,7 @@ fcRemove.addEventListener('click',()=>{
   f.dead=true; fish=fish.filter(x=>x!==f);
   ripples.push({x:f.x,y:f.y,t:0}); audio.splash();
   showHint(`${f.name} was scooped out with the net and moved to a new home.`);
-  save();
+  updateChem(0); updateUI(); save();
 });
 
 const $ = id => document.getElementById(id);
@@ -1237,11 +1291,17 @@ $('setDown').addEventListener('click',()=>{ chem.set=Math.max(68,chem.set-1); up
 $('setUp').addEventListener('click',()=>{ chem.set=Math.min(88,chem.set+1); updateReadings(); save();
   if(chem.set===84) showHint('84°F speeds up the ich life cycle so it clears faster. Much warmer and fish run short on oxygen.',6500); });
 $('waterChange').addEventListener('click',()=>{
+  const oldTemp = chem.temp;
   chem.amm*=0.7; chem.no2*=0.7; chem.no3*=0.7;
-  chem.temp = chem.temp*0.7 + 70*0.3;   // tap water is cooler than the tank
+  chem.temp = chem.temp*0.7 + 70*0.3;   // tap water is around 70°F
   for(const p of food) if(p.state==='settled' && Math.random()<0.5) p.gone=true;
   audio.splash(); ripples.push({x:W*0.5,y:surfaceY+6,t:0});
-  showHint(`Changed 30% of the water. The fresh water was cooler, so the tank dropped to ${Math.round(chem.temp)}°F. The heater will warm it back up.`,6500);
+  const tempMsg = chem.temp < oldTemp - 0.2
+    ? `The fresh water was cooler, so the tank dropped to ${Math.round(chem.temp)}°F. The heater will warm it back up.`
+    : chem.temp > oldTemp + 0.2
+    ? `The fresh water was warmer, so the tank rose to ${Math.round(chem.temp)}°F.`
+    : `The water temperature stayed right around ${Math.round(chem.temp)}°F.`;
+  showHint(`Changed 30% of the water. ${tempMsg}`,6500);
   updateReadings(); save();
 });
 $('addPlant').addEventListener('click',()=>{
@@ -1293,7 +1353,7 @@ function drawCleanCursor(){
 const KEY='aquarium-tank-v1';
 function save(){
   try{
-    localStorage.setItem(KEY, JSON.stringify({ savedAt:Date.now(), lightsOn, rb:1, chem:{...chem, meds:0}, plants:extraPlants,
+    localStorage.setItem(KEY, JSON.stringify({ savedAt:Date.now(), lightsOn, rb:1, chem:{...chem}, plants:extraPlants,
       fish:fish.filter(f=>!f.dead).map(f=>({ sp:f.sp, h:+f.hunger.toFixed(3), c:f.color, s:+f.adult.toFixed(2), g:+f.growth.toFixed(4), i:+f.ich.toFixed(3), n:f.name,
         b:+f.bold.toFixed(2), a:+f.appetite.toFixed(2), q:+f.curious.toFixed(2), e:+f.energy.toFixed(2),
         hp:+f.health.toFixed(3), born:f.born, sp9:f.spots.map(v=>Math.round(v)) })),
@@ -1317,8 +1377,11 @@ function restore(){
   }
   if(!fish.length) return false;
   if(d.chem){   // tanks saved before chemistry existed keep an established filter
-    Object.assign(chem, d.chem); chem.meds=0;
-    chem.no3=Math.min(120, chem.no3+hours*6); chem.bacA=Math.min(1,chem.bacA+hours); chem.bacN=Math.min(1,chem.bacN+hours);
+    Object.assign(chem, d.chem);
+    chem.meds = Math.max(0, (d.chem.meds || 0) - hours*3600);
+    chem.no3 = Math.min(120, chem.no3 + hours*6);
+    chem.bacA = Math.min(1, chem.bacA + hours*0.08);
+    chem.bacN = Math.min(1, chem.bacN + hours*0.06);
   }
   if(Array.isArray(d.plants) && d.plants.length){ extraPlants=d.plants.slice(0,10); buildScenery(); }
   if(!d.rb){ fish.push(makeFish('betta')); for(let i=0;i<4;i++) fish.push(makeFish('rainbow')); }  // one-time addition to older tanks
@@ -1352,8 +1415,8 @@ if(!restore()){ defaultTank(); setTimeout(()=>showHint(HINTS.tap,6000),400); }
 for(const sp in schools){ schools[sp].x=W/2; schools[sp].y=surfaceY+(sandY-surfaceY)*0.45; }
 
 let last=performance.now(), time=0, algaeAcc=0, uiAcc=0, saveAcc=0;
-function frame(now){
-  const dt=Math.min(0.05,(now-last)/1000); last=now; time+=dt;
+function stepSim(dt){
+  time += dt;
   light += ((lightsOn?1:0)-light)*Math.min(1,dt*1.5);
   for(const sp in schools){ const sc=schools[sp]; sc.t-=dt;
     if(sc.t<=0){ const band=light<0.45?[0.55,0.8]:SPECIES[sp].depth;
@@ -1364,11 +1427,16 @@ function frame(now){
   updateFood(dt,time); updateChem(dt); updateBubbles(dt);
   for(const f of fish) updateFish(f,dt);
   if(fish.some(f=>f.dead && f.deadT>9)){ fish = fish.filter(f=>!(f.dead && f.deadT>9)); save(); }
+}
+function frame(now){
+  const dt=Math.min(0.05,(now-last)/1000); last=now;
+  const steps = simSpeed === 5 ? 5 : simSpeed === 1 ? 1 : 0;
+  for(let k=0;k<steps;k++) stepSim(dt);
 
   drawEnvironment(time);
   drawFood(food.filter(p=>p.state==='settled'));
   const order=[...fish].sort((a,b)=>SPECIES[a.sp].len*a.size-SPECIES[b.sp].len*b.size);
-  for(const f of order) drawFish(f);
+  for(const f of order) drawFish(f, time);
   drawSelection(time);
   drawPlants(plantsFront,time);
   drawBubbles();
@@ -1385,6 +1453,7 @@ function frame(now){
   saveAcc+=dt; if(saveAcc>4){ saveAcc=0; save(); }
   requestAnimationFrame(frame);
 }
+updateChem(0);
 updateUI();
 requestAnimationFrame(t=>{ last=t; frame(t); });
 window.addEventListener('pagehide',save);
