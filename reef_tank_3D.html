@@ -35,8 +35,7 @@ body{background:var(--bg);color:var(--ink);font-family:'Lexend',system-ui,-apple
 /* ============ LAYOUT ============ */
 .app{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;height:100%;padding:16px}
 .tank{position:relative;min-height:0;background:#070b14;border-radius:14px;overflow:hidden}
-.tank canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none}
-.tank canvas:active{cursor:grabbing}
+.tank canvas{display:block;width:100%;height:100%;cursor:default;touch-action:none}
 #labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .flabel{position:absolute;left:0;top:0;background:rgba(6,14,32,.74);color:#fff;font-size:12px;font-weight:500;padding:2px 9px;border-radius:999px;white-space:nowrap;will-change:transform}
 .flabel.sel{background:#fff;color:#0b1430;font-weight:600;box-shadow:0 0 0 2px rgba(255,255,255,.35)}
@@ -158,10 +157,10 @@ select,input[type=text]{width:100%;font:inherit;font-size:.88rem;padding:8px 10p
 <body>
 <main class="app">
   <div class="tank" id="tankBox">
-    <canvas id="tank" aria-label="3D reef aquarium. Drag to look around, scroll or pinch to zoom, click a fish to see its name."></canvas>
+    <canvas id="tank" aria-label="3D reef aquarium. Click a fish to see its name, or scroll or pinch to zoom."></canvas>
     <div id="labels" aria-hidden="true"></div>
     <div class="hud" aria-live="polite"><span id="hudCount">0 fish</span><span id="hudHealth">Water health 100%</span><span id="hudLight">Daylight</span><span id="hudClock">Day 1, 8:00 AM</span><span id="hudChal" class="chal" hidden></span><button id="viewBtn" class="hudbtn">Reset view</button><button id="followStop" class="hudbtn" hidden>Stop following</button></div>
-    <div class="hint" id="hint">Drag to look around. Click a fish to meet it, or click the glass to tap it.</div>
+    <div class="hint" id="hint">Click a fish to meet it, or click the glass to tap it. Scroll or pinch to zoom.</div>
     <div class="tools" role="toolbar" aria-label="Tank tools">
       <button data-tool="look" aria-pressed="true">Look</button>
       <button data-tool="feed" aria-pressed="false">Feed</button>
@@ -692,9 +691,9 @@ function updateLighting(dt, t){
   sun.color.copy(cur.sun); sun.intensity = cur.sunI;
   ambient.color.copy(cur.amb); ambient.intensity = cur.ambI;
   fill.intensity = 0.45 * cur.sunI; fill.color.copy(cur.sun).lerp(WHITE, 0.5);
-  cur.fishLit = 0.3 * Math.min(1, cur.sunI + 0.15);  // fish colors stay vivid, fading with the lights
-  FX.uTime.value = t; FX.uCaustic.value = cur.caust * 1.1; FX.uCauCol.value.copy(cur.sun);
-  FX.uRim.value = 0.04 + 0.32 * cur.sunI; FX.uRimCol.value.set(0x9fd4ff).lerp(cur.sun, 0.4);
+  cur.fishLit = 0.065 * Math.min(1, cur.sunI + 0.12);  // subtle ambient bounce so real 3D shading sculpts the fish
+  FX.uTime.value = t; FX.uCaustic.value = cur.caust * 0.72; FX.uCauCol.value.copy(cur.sun);
+  FX.uRim.value = 0.02 + 0.16 * cur.sunI; FX.uRimCol.value.set(0x9fd4ff).lerp(cur.sun, 0.45);
   for (const m of fishLitMats) m.emissiveIntensity = cur.fishLit * m.userData.lit;
   backMat.emissive.copy(cur.back); backMat.emissiveIntensity = cur.backI;
   for (const m of glowMats) m.emissiveIntensity = m.userData.glow * cur.fluor * (1 - coral.bleach * 0.85);
@@ -774,38 +773,109 @@ function uniqueName(){
   let i = 2; while (used.has('Fish ' + i)) i++; return 'Fish ' + i;
 }
 
-// side-view skin painted on a canvas, wrapped onto the 3D body
+// side-view skin painted on a canvas with organic feathered markings
 function drawPattern(g, p, L, h, s){
+  const rng = seeded(p.length * 131 + 17);
   if (p === 'clown'){
-    [[.22, .07], [-.02, .09], [-.31, .05]].forEach(([x, w]) => { g.fillStyle = '#fbfbfb'; g.strokeStyle = '#0a0a0a'; g.lineWidth = 3 * s; g.beginPath(); g.ellipse(L * x, 0, L * w / 2 + 2, h * 1.3, 0, 0, 7); g.fill(); g.stroke(); });
+    // Natural wavy saddle bands with soft dark borders
+    [[.24, .068, .02], [-.02, .088, .035], [-.31, .048, .015]].forEach(([cx, bw, bulge]) => {
+      const bandPath = () => {
+        g.beginPath();
+        g.moveTo(L * (cx - bw * 0.45), -h * 1.25);
+        g.bezierCurveTo(L * (cx - bw * 0.55 - bulge), -h * 0.35, L * (cx - bw * 0.5 + bulge * 0.6), h * 0.4, L * (cx - bw * 0.4), h * 1.25);
+        g.lineTo(L * (cx + bw * 0.42), h * 1.25);
+        g.bezierCurveTo(L * (cx + bw * 0.52 + bulge * 0.5), h * 0.35, L * (cx + bw * 0.6 + bulge), -h * 0.35, L * (cx + bw * 0.48), -h * 1.25);
+        g.closePath();
+      };
+      g.save();
+      g.shadowColor = 'rgba(12,10,8,0.75)'; g.shadowBlur = 4 * s;
+      bandPath(); g.strokeStyle = 'rgba(15,12,10,0.88)'; g.lineWidth = 2.6 * s; g.stroke();
+      g.shadowBlur = 0;
+      const wg = g.createLinearGradient(0, -h, 0, h);
+      wg.addColorStop(0, '#eef1f4'); wg.addColorStop(0.5, '#fbfcfa'); wg.addColorStop(1, '#dce2e8');
+      bandPath(); g.fillStyle = wg; g.fill();
+      g.restore();
+    });
   } else if (p === 'stripes'){
-    for (let x = -.5; x < .5; x += .09){ g.fillStyle = '#2a2838'; g.fillRect(L * x, -h * 1.3, L * .045, h * 2.6); g.fillStyle = '#e6c24a'; g.fillRect(L * (x + .055), -h * 1.3, L * .012, h * 2.6); }
-    g.fillStyle = 'rgba(255,255,255,.75)';
-    for (let i = 0; i < 16; i++){ g.beginPath(); g.arc(L * (.34 + (i % 4) * .035), -h * .45 + (i >> 2) * h * .25, 1.6 * s, 0, 7); g.fill(); }
+    // Sailfin tang: tapered organic dark bars, warm ochre lines, fine pale facial speckles
+    for (let x = -.44; x < .32; x += .092){
+      const bg = g.createLinearGradient(L * (x - .01), 0, L * (x + .055), 0);
+      bg.addColorStop(0, 'rgba(42,38,52,0)'); bg.addColorStop(0.22, 'rgba(44,40,54,0.82)');
+      bg.addColorStop(0.78, 'rgba(36,33,46,0.82)'); bg.addColorStop(1, 'rgba(42,38,52,0)');
+      g.fillStyle = bg;
+      g.beginPath(); g.moveTo(L * x, -h * 1.25); g.quadraticCurveTo(L * (x + .018), 0, L * (x + .005), h * 1.25);
+      g.lineTo(L * (x + .048), h * 1.25); g.quadraticCurveTo(L * (x + .062), 0, L * (x + .045), -h * 1.25); g.closePath(); g.fill();
+      g.fillStyle = 'rgba(224,186,78,0.62)'; g.fillRect(L * (x + .056), -h * 1.2, L * .011, h * 2.4);
+    }
+    for (let i = 0; i < 42; i++){
+      g.fillStyle = `rgba(245,236,215,${0.25 + rng() * 0.45})`;
+      g.beginPath(); g.arc(L * (.26 + rng() * .2), (rng() - .5) * h * 1.15, (0.7 + rng() * 1.2) * s, 0, 7); g.fill();
+    }
   } else if (p === 'spine'){
-    g.fillStyle = '#fff'; g.beginPath(); g.ellipse(-L * .38, 0, L * .035, h * .06, 0, 0, 7); g.fill();
-    g.strokeStyle = 'rgba(190,130,0,.16)'; g.lineWidth = 1.2 * s;
-    for (let i = -6; i <= 6; i++){ g.beginPath(); g.moveTo(L * .3, i * h * .14); g.quadraticCurveTo(0, i * h * .16, -L * .38, i * h * .06); g.stroke(); }
+    // Yellow tang: subtle warm-ochre back, pearlescent flank sheen, white caudal spine
+    const dg = g.createLinearGradient(0, -h, 0, h * 0.35);
+    dg.addColorStop(0, 'rgba(210,138,0,0.34)'); dg.addColorStop(0.55, 'rgba(255,220,40,0.06)'); dg.addColorStop(1, 'rgba(255,250,210,0.16)');
+    g.fillStyle = dg; g.fillRect(-L * .5, -h, L, h * 1.4);
+    g.strokeStyle = 'rgba(185,125,0,0.12)'; g.lineWidth = 1.1 * s;
+    for (let i = -7; i <= 7; i++){ g.beginPath(); g.moveTo(L * .32, i * h * .12); g.quadraticCurveTo(0, i * h * .14, -L * .38, i * h * .05); g.stroke(); }
+    g.fillStyle = 'rgba(255,252,240,0.92)'; g.strokeStyle = 'rgba(140,100,10,0.35)'; g.lineWidth = 0.8 * s;
+    g.beginPath(); g.ellipse(-L * .39, 0, L * .036, h * .048, 0, 0, 7); g.fill(); g.stroke();
   } else if (p === 'purple'){
-    g.strokeStyle = 'rgba(10,0,40,.5)'; g.lineWidth = 1.5;
-    for (let i = 0; i < 7; i++){ g.beginPath(); g.moveTo(L * .5, -h * .55 + i * h * .17); g.lineTo(L * .12, -h * .6 + i * h * .19); g.stroke(); }
-    g.strokeStyle = 'rgba(10,0,40,.18)'; g.lineWidth = 1;
-    for (let i = -7; i <= 7; i++){ g.beginPath(); g.moveTo(L * .12, i * h * .13); g.quadraticCurveTo(-L * .1, i * h * .15, -L * .4, i * h * .05); g.stroke(); }
+    // Purple tang: rich velvety violet, fine dark horizontal scribbling, soft yellow tail base
+    const tg = g.createLinearGradient(-L * .5, 0, -L * .24, 0);
+    tg.addColorStop(0, 'rgba(255,204,24,0.72)'); tg.addColorStop(0.55, 'rgba(240,180,30,0.22)'); tg.addColorStop(1, 'rgba(40,20,120,0)');
+    g.fillStyle = tg; g.fillRect(-L * .5, -h, L * .3, h * 2);
+    g.strokeStyle = 'rgba(14,4,42,0.38)'; g.lineWidth = 1.1 * s;
+    for (let i = -6; i <= 6; i++){
+      g.beginPath(); g.moveTo(L * .42, i * h * .13);
+      g.bezierCurveTo(L * .18, i * h * .15, -L * .08, i * h * .13, -L * .34, i * h * .05); g.stroke();
+    }
+    for (let i = 0; i < 36; i++){
+      g.fillStyle = 'rgba(12,4,36,0.35)';
+      g.beginPath(); g.arc(L * (.18 + rng() * .26), (rng() - .5) * h * 1.1, (0.6 + rng() * 0.9) * s, 0, 7); g.fill();
+    }
   } else if (p === 'powder'){
-    g.fillStyle = '#ff8a1a'; g.fillRect(L * .08, -h * .05, L * .04, h * .7);
-    g.fillStyle = '#e6e6ea'; g.beginPath(); g.ellipse(L * .4, h * .22, L * .1, h * .26, 0, 0, 7); g.fill();
+    // Powder brown tang: soft dark face mask, muted warm amber accent, pale crescent cheek
+    const fg = g.createRadialGradient(L * .34, 0, L * .02, L * .32, 0, L * .22);
+    fg.addColorStop(0, 'rgba(28,24,26,0.72)'); fg.addColorStop(1, 'rgba(28,24,26,0)');
+    g.fillStyle = fg; g.fillRect(L * .05, -h, L * .45, h * 2);
+    const ag = g.createLinearGradient(0, -h, 0, -h * .45);
+    ag.addColorStop(0, 'rgba(235,120,28,0.85)'); ag.addColorStop(1, 'rgba(235,120,28,0)');
+    g.fillStyle = ag; g.fillRect(-L * .42, -h, L * .65, h * .6);
+    g.fillStyle = 'rgba(238,238,242,0.82)'; g.beginPath(); g.ellipse(L * .36, h * .24, L * .085, h * .18, -0.25, 0, 7); g.fill();
   } else if (p === 'anthias'){
-    g.strokeStyle = '#c84bd6'; g.lineWidth = 4 * s; g.beginPath(); g.moveTo(L * .32, -h * .1); g.quadraticCurveTo(L * .22, h * .3, L * .08, h * .6); g.stroke();
+    // Anthias: luminous pearlescent coral-peach to rose fade with soft magenta cheek streak
+    const ag = g.createLinearGradient(0, -h, 0, h);
+    ag.addColorStop(0, 'rgba(255,70,115,0.45)'); ag.addColorStop(0.5, 'rgba(255,155,105,0.2)'); ag.addColorStop(1, 'rgba(255,220,210,0.45)');
+    g.fillStyle = ag; g.fillRect(-L * .5, -h, L, h * 2);
+    g.save(); g.shadowColor = 'rgba(200,70,215,0.5)'; g.shadowBlur = 3 * s;
+    g.strokeStyle = 'rgba(210,75,215,0.75)'; g.lineWidth = 2.6 * s;
+    g.beginPath(); g.moveTo(L * .32, -h * .08); g.quadraticCurveTo(L * .22, h * .26, L * .06, h * .52); g.stroke();
+    g.restore();
   } else if (p === 'cardinal'){
-    const gr = g.createLinearGradient(L * .5, 0, L * .1, 0); gr.addColorStop(0, '#c7d84a'); gr.addColorStop(1, '#e7d660');
-    g.fillStyle = gr; g.fillRect(L * .14, -h * 1.3, L * .5, h * 2.6);
-    g.fillStyle = '#3a2620'; g.fillRect(-L * .02, -h * 1.3, L * .16, h * 2.6);
-    g.fillStyle = '#e04f22';
-    for (let i = 0; i < 12; i++){ g.beginPath(); g.arc(-L * (.08 + (i % 4) * .08), -h * .55 + (i >> 2) * h * .5, 3 * s, 0, 7); g.fill(); }
+    // Pajama cardinal: feathered olive-gold head, diffused dark band, organic rust speckles
+    const gr = g.createLinearGradient(L * .5, 0, L * .08, 0);
+    gr.addColorStop(0, 'rgba(182,198,68,0.92)'); gr.addColorStop(0.75, 'rgba(214,200,92,0.85)'); gr.addColorStop(1, 'rgba(214,200,92,0)');
+    g.fillStyle = gr; g.fillRect(L * .06, -h * 1.25, L * .46, h * 2.5);
+    const bg = g.createLinearGradient(-L * .04, 0, L * .14, 0);
+    bg.addColorStop(0, 'rgba(42,28,24,0)'); bg.addColorStop(0.25, 'rgba(48,32,26,0.88)');
+    bg.addColorStop(0.75, 'rgba(48,32,26,0.88)'); bg.addColorStop(1, 'rgba(42,28,24,0)');
+    g.fillStyle = bg; g.fillRect(-L * .05, -h * 1.25, L * .2, h * 2.5);
+    for (let i = 0; i < 24; i++){
+      const rx = -L * (.06 + rng() * .34), ry = (rng() - .5) * h * 1.35, rr = (1.6 + rng() * 2.2) * s;
+      const dg = g.createRadialGradient(rx, ry, 0, rx, ry, rr);
+      dg.addColorStop(0, 'rgba(210,72,34,0.9)'); dg.addColorStop(0.7, 'rgba(190,56,24,0.55)'); dg.addColorStop(1, 'rgba(190,56,24,0)');
+      g.fillStyle = dg; g.beginPath(); g.arc(rx, ry, rr, 0, 7); g.fill();
+    }
   } else if (p === 'wrasse'){
-    g.fillStyle = 'rgba(120,230,110,.75)'; g.beginPath(); g.ellipse(L * .4, 0, L * .17, h * 1.1, 0, 0, 7); g.fill();
-    g.strokeStyle = 'rgba(255,140,200,.85)'; g.lineWidth = 2.5 * s;
-    for (const y of [-.4, 0, .4]){ g.beginPath(); g.moveTo(L * .5, h * y); g.lineTo(-L * .5, h * y * .5); g.stroke(); }
+    // Wrasse: iridescent emerald head blush and soft rose-pink facial markings
+    const hg = g.createRadialGradient(L * .38, 0, L * .02, L * .36, 0, L * .24);
+    hg.addColorStop(0, 'rgba(110,224,132,0.68)'); hg.addColorStop(1, 'rgba(40,180,170,0)');
+    g.fillStyle = hg; g.fillRect(L * .08, -h, L * .45, h * 2);
+    g.strokeStyle = 'rgba(245,125,180,0.58)'; g.lineWidth = 1.9 * s; g.lineCap = 'round';
+    for (const y of [-.36, -.06, .28]){
+      g.beginPath(); g.moveTo(L * .46, h * y); g.bezierCurveTo(L * .22, h * (y * 0.9), -L * .1, h * (y * 0.65), -L * .44, h * (y * 0.4)); g.stroke();
+    }
   }
 }
 /* ---- Realistic fish bodies ----
@@ -868,40 +938,100 @@ function bodyGeometry(prof, L, h, T){
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   g.setIndex(idx); g.computeVertexNormals(); return g;
 }
-function fishSkin(sp, prof){
-  return canvasTex(512, 256, (g, w, hh) => {
-    const gr = g.createLinearGradient(0, 0, 0, hh); gr.addColorStop(0, sp.body[1]); gr.addColorStop(.55, sp.body[0]); gr.addColorStop(1, sp.body[0]);
-    g.fillStyle = gr; g.fillRect(0, 0, w, hh);
-    g.save(); g.translate(w / 2, hh / 2); drawPattern(g, sp.pattern, w, hh / 2, w / 120); g.restore();
-    // countershading: darker back, paler belly, like real fish
-    const cs = g.createLinearGradient(0, 0, 0, hh);
-    cs.addColorStop(0, 'rgba(0,0,0,0.3)'); cs.addColorStop(.42, 'rgba(0,0,0,0)'); cs.addColorStop(.7, 'rgba(255,255,255,0)'); cs.addColorStop(1, 'rgba(255,255,255,0.28)');
-    g.fillStyle = cs; g.fillRect(0, 0, w, hh);
-    // overlapping scales
-    g.lineWidth = 1.2;
-    for (let row = 0, y = 4; y < hh; y += 10, row++) for (let x = (row % 2) * 7; x < w * 0.8; x += 14){
-      g.strokeStyle = 'rgba(0,0,0,0.035)'; g.beginPath(); g.arc(x, y, 8, Math.PI * 0.55, Math.PI * 1.45); g.stroke();
-      g.strokeStyle = 'rgba(255,255,255,0.035)'; g.beginPath(); g.arc(x + 2, y, 8, Math.PI * 0.6, Math.PI * 1.1); g.stroke();
+const scaleBumpTex = canvasTex(512, 256, (g, w, hh) => {
+  g.fillStyle = '#808080'; g.fillRect(0, 0, w, hh);
+  for (let row = 0, y = 3; y < hh + 8; y += 8, row++) for (let x = (row % 2) * 6; x < w * 0.74; x += 12){
+    const sg = g.createRadialGradient(x - 1.5, y, 0.5, x, y, 6.5);
+    sg.addColorStop(0, '#a8a8a8'); sg.addColorStop(0.7, '#848484'); sg.addColorStop(1, '#585858');
+    g.fillStyle = sg; g.beginPath(); g.arc(x, y, 6.2, Math.PI * 0.45, Math.PI * 1.55); g.fill();
+  }
+  // subtle operculum crease in bump map
+  g.strokeStyle = '#3c3c3c'; g.lineWidth = 3.5; g.beginPath(); g.ellipse(w * 0.71, hh * 0.5, w * 0.045, hh * 0.28, 0, -Math.PI * 0.46, Math.PI * 0.46); g.stroke();
+  g.strokeStyle = '#a4a4a4'; g.lineWidth = 2; g.beginPath(); g.ellipse(w * 0.718, hh * 0.5, w * 0.045, hh * 0.28, 0, -Math.PI * 0.44, Math.PI * 0.44); g.stroke();
+});
+function eyeIrisTex(color){
+  return canvasTex(128, 128, (g, w, h) => {
+    const cx = w / 2, cy = h / 2, r = w / 2;
+    const base = new THREE.Color(color), hi = base.clone().lerp(new THREE.Color(0xfff4d6), 0.48), lo = base.clone().multiplyScalar(0.32);
+    const rg = g.createRadialGradient(cx, cy, r * 0.28, cx, cy, r);
+    rg.addColorStop(0, '#' + lo.getHexString()); rg.addColorStop(0.45, '#' + hi.getHexString());
+    rg.addColorStop(0.82, '#' + base.getHexString()); rg.addColorStop(1, '#080c12');
+    g.fillStyle = rg; g.fillRect(0, 0, w, h);
+    g.strokeStyle = 'rgba(255,255,255,0.14)'; g.lineWidth = 1.2;
+    for (let i = 0; i < 28; i++){
+      const a = i / 28 * Math.PI * 2;
+      g.beginPath(); g.moveTo(cx + Math.cos(a) * r * 0.42, cy + Math.sin(a) * r * 0.42);
+      g.lineTo(cx + Math.cos(a) * r * 0.88, cy + Math.sin(a) * r * 0.88); g.stroke();
     }
-    // gill cover
-    g.strokeStyle = 'rgba(0,0,0,0.28)'; g.lineWidth = 3; g.beginPath(); g.ellipse(w * 0.71, hh * 0.5, w * 0.05, hh * 0.3, 0, -Math.PI / 2, Math.PI / 2); g.stroke();
-    // lateral line
-    g.strokeStyle = 'rgba(255,255,255,0.2)'; g.lineWidth = 2; g.setLineDash([3, 4]);
-    g.beginPath(); g.moveTo(w * 0.7, hh * 0.32); g.quadraticCurveTo(w * 0.4, hh * 0.26, w * 0.08, hh * 0.48); g.stroke(); g.setLineDash([]);
-    // mouth
-    g.fillStyle = 'rgba(30,10,10,0.65)'; g.beginPath(); g.ellipse(w * 0.985, (0.5 - prof.drop / 2) * hh, w * 0.012, hh * 0.022, 0, 0, 7); g.fill();
+    g.fillStyle = '#040608'; g.beginPath(); g.arc(cx, cy, r * 0.44, 0, Math.PI * 2); g.fill();
   });
 }
-// see-through fins with fin rays; dir is the direction from the fin's base to its edge
-function finTex(color, dir){
-  return canvasTex(128, 128, (g, w, h) => {
+function fishSkin(sp, prof){
+  return canvasTex(512, 256, (g, w, hh) => {
+    const gr = g.createLinearGradient(0, 0, 0, hh);
+    gr.addColorStop(0, sp.body[1]); gr.addColorStop(.48, sp.body[0]); gr.addColorStop(.82, sp.body[0]); gr.addColorStop(1, sp.body[1]);
+    g.fillStyle = gr; g.fillRect(0, 0, w, hh);
+    // subtle organic mottling so no surface looks like a flat digital fill
+    const rn = seeded(sp.L * 37 + sp.label.length * 19);
+    for (let i = 0; i < 420; i++){
+      const x = rn() * w, y = rn() * hh, r = 4 + rn() * 14;
+      g.fillStyle = rn() > 0.5 ? 'rgba(255,255,255,0.022)' : 'rgba(0,0,0,0.028)';
+      g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+    }
+    g.save(); g.translate(w / 2, hh / 2); drawPattern(g, sp.pattern, w, hh / 2, w / 120); g.restore();
+    // natural countershading: deeper dorsal tone, soft silvery-pale belly
+    const cs = g.createLinearGradient(0, 0, 0, hh);
+    cs.addColorStop(0, 'rgba(6,12,24,0.34)'); cs.addColorStop(.36, 'rgba(6,12,24,0.04)');
+    cs.addColorStop(.62, 'rgba(255,255,255,0)'); cs.addColorStop(1, 'rgba(240,248,255,0.26)');
+    g.fillStyle = cs; g.fillRect(0, 0, w, hh);
+    // fine overlapping diamond scales with subtle sheen
+    g.lineWidth = 0.9;
+    for (let row = 0, y = 3; y < hh; y += 8, row++) for (let x = (row % 2) * 6; x < w * 0.74; x += 12){
+      g.strokeStyle = 'rgba(0,0,0,0.045)'; g.beginPath(); g.arc(x, y, 6.2, Math.PI * 0.52, Math.PI * 1.48); g.stroke();
+      g.strokeStyle = 'rgba(255,255,255,0.05)'; g.beginPath(); g.arc(x + 1.4, y, 5.6, Math.PI * 0.65, Math.PI * 1.25); g.stroke();
+    }
+    // realistic operculum (gill plate) with soft shadow and pale rim
+    g.save(); g.shadowColor = 'rgba(0,0,0,0.28)'; g.shadowBlur = 3;
+    g.strokeStyle = 'rgba(10,12,18,0.34)'; g.lineWidth = 2.6;
+    g.beginPath(); g.ellipse(w * 0.71, hh * 0.5, w * 0.046, hh * 0.28, 0, -Math.PI * 0.45, Math.PI * 0.45); g.stroke();
+    g.shadowBlur = 0; g.strokeStyle = 'rgba(255,255,255,0.16)'; g.lineWidth = 1.4;
+    g.beginPath(); g.ellipse(w * 0.717, hh * 0.5, w * 0.046, hh * 0.28, 0, -Math.PI * 0.4, Math.PI * 0.4); g.stroke();
+    g.restore();
+    // subtle lateral line
+    g.strokeStyle = 'rgba(255,255,255,0.13)'; g.lineWidth = 1.4; g.setLineDash([2, 5]);
+    g.beginPath(); g.moveTo(w * 0.7, hh * 0.34); g.quadraticCurveTo(w * 0.4, hh * 0.28, w * 0.08, hh * 0.49); g.stroke(); g.setLineDash([]);
+    // subtle mouth lip crease
+    const my = (0.5 - prof.drop * 0.45) * hh;
+    g.strokeStyle = 'rgba(18,8,8,0.52)'; g.lineWidth = 2.2; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(w * 0.995, my); g.quadraticCurveTo(w * 0.975, my + hh * 0.014, w * 0.96, my + hh * 0.028); g.stroke();
+  });
+}
+// delicate translucent fins with fine radiating bony rays and soft feathered edges
+function finTex(color, dir, darkEdge = false){
+  return canvasTex(256, 256, (g, w, h) => {
     const c = new THREE.Color(color), rgb = `${(c.r * 255) | 0},${(c.g * 255) | 0},${(c.b * 255) | 0}`;
     const gr = dir === 'up' ? g.createLinearGradient(0, h, 0, 0) : dir === 'down' ? g.createLinearGradient(0, 0, 0, h) : g.createLinearGradient(w, 0, 0, 0);
-    gr.addColorStop(0, `rgba(${rgb},0.95)`); gr.addColorStop(0.65, `rgba(${rgb},0.78)`); gr.addColorStop(1, `rgba(${rgb},0.42)`);
+    gr.addColorStop(0, `rgba(${rgb},0.92)`);
+    gr.addColorStop(0.58, `rgba(${rgb},0.68)`);
+    gr.addColorStop(0.86, darkEdge ? 'rgba(14,14,18,0.82)' : `rgba(${rgb},0.34)`);
+    gr.addColorStop(1, darkEdge ? 'rgba(14,14,18,0.45)' : `rgba(${rgb},0.12)`);
     g.fillStyle = gr; g.fillRect(0, 0, w, h);
-    g.strokeStyle = 'rgba(0,0,0,0.22)'; g.lineWidth = 1.4;
-    if (dir === 'left') for (let i = 0; i <= 16; i++){ g.beginPath(); g.moveTo(w, h / 2); g.lineTo(0, i / 16 * h); g.stroke(); }
-    else for (let x = 4; x < w + 20; x += 9){ g.beginPath(); g.moveTo(x, dir === 'up' ? h : 0); g.lineTo(x - 18, dir === 'up' ? 0 : h); g.stroke(); }
+    if (dir === 'left'){
+      for (let i = 0; i <= 22; i++){
+        const y = i / 22 * h;
+        g.strokeStyle = 'rgba(0,0,0,0.14)'; g.lineWidth = 1.6;
+        g.beginPath(); g.moveTo(w, h * 0.5); g.quadraticCurveTo(w * 0.45, h * 0.5 + (y - h * 0.5) * 0.65, 0, y); g.stroke();
+        g.strokeStyle = 'rgba(255,255,255,0.16)'; g.lineWidth = 0.9;
+        g.beginPath(); g.moveTo(w, h * 0.5); g.quadraticCurveTo(w * 0.45, h * 0.5 + (y - h * 0.5) * 0.65, 0, y - 1.5); g.stroke();
+      }
+    } else {
+      for (let x = 2; x < w + 36; x += 11){
+        g.strokeStyle = 'rgba(0,0,0,0.13)'; g.lineWidth = 1.5;
+        g.beginPath(); g.moveTo(x, dir === 'up' ? h : 0); g.quadraticCurveTo(x - 10, h * 0.5, x - 26, dir === 'up' ? 0 : h); g.stroke();
+        g.strokeStyle = 'rgba(255,255,255,0.14)'; g.lineWidth = 0.8;
+        g.beginPath(); g.moveTo(x + 1.5, dir === 'up' ? h : 0); g.quadraticCurveTo(x - 8.5, h * 0.5, x - 24.5, dir === 'up' ? 0 : h); g.stroke();
+      }
+    }
   });
 }
 function normUV(geo){
@@ -971,10 +1101,11 @@ const cache = {};
 function speciesParts(key){
   if (cache[key]) return cache[key];
   const sp = SPECIES[key], prof = PROFILES[sp.shape], L = sp.L * PX, h = L * sp.H, T = L * sp.T;
-  const shape = fn => { const s = new THREE.Shape(); fn(s); return normUV(new THREE.ShapeGeometry(s, 8)); };
-  const fd = sp.dorsal;
-  const dorsal = shape(s => { s.moveTo(.24 * L, .72 * h); s.quadraticCurveTo(-.02 * L, (fd + .1) * h, -.38 * L, .2 * h); s.lineTo(-.2 * L, .5 * h); s.closePath(); });
-  const anal = shape(s => { s.moveTo(.1 * L, -.72 * h); s.quadraticCurveTo(-.08 * L, -(fd * .9) * h, -.38 * L, -.2 * h); s.lineTo(-.2 * L, -.5 * h); s.closePath(); });
+  const shape = fn => { const s = new THREE.Shape(); fn(s); return normUV(new THREE.ShapeGeometry(s, 14)); };
+  const fd = sp.dorsal, darkEdge = sp.shape === 'clown';
+  const dorsal = shape(s => { s.moveTo(.24 * L, .68 * h); s.bezierCurveTo(.12 * L, (fd + .06) * h, -.12 * L, (fd + .08) * h, -.38 * L, .18 * h); s.lineTo(-.2 * L, .48 * h); s.closePath(); });
+  const anal = shape(s => { s.moveTo(.1 * L, -.68 * h); s.bezierCurveTo(0, -(fd * .86) * h, -.18 * L, -(fd * .84) * h, -.38 * L, -.18 * h); s.lineTo(-.2 * L, -.48 * h); s.closePath(); });
+  const pelvic = shape(s => { s.moveTo(.14 * L, -.52 * h); s.quadraticCurveTo(.04 * L, -.92 * h, -.06 * L, -.72 * h); s.lineTo(.02 * L, -.46 * h); s.closePath(); });
   const tail = shape(s => {
     if (sp.tail === 'lyre'){ s.moveTo(.06 * L, .1 * h); s.quadraticCurveTo(-.15 * L, .5 * h, -.32 * L, h); s.quadraticCurveTo(-.2 * L, .3 * h, -.16 * L, 0); s.quadraticCurveTo(-.2 * L, -.3 * h, -.32 * L, -h); s.quadraticCurveTo(-.15 * L, -.5 * h, .06 * L, -.1 * h); }
     else if (sp.tail === 'fork'){ s.moveTo(.06 * L, .12 * h); s.lineTo(-.22 * L, .62 * h); s.quadraticCurveTo(-.16 * L, .2 * h, -.13 * L, 0); s.quadraticCurveTo(-.16 * L, -.2 * h, -.22 * L, -.62 * h); s.lineTo(.06 * L, -.12 * h); }
@@ -982,39 +1113,50 @@ function speciesParts(key){
     else { s.moveTo(.06 * L, .12 * h); s.lineTo(-.21 * L, .64 * h); s.quadraticCurveTo(-.12 * L, 0, -.21 * L, -.64 * h); s.lineTo(.06 * L, -.12 * h); } // lunate (tangs)
     s.closePath();
   });
-  const pec = shape(s => { s.moveTo(0, 0); s.quadraticCurveTo(-.08 * L, .1 * h, -.15 * L, .05 * h); s.quadraticCurveTo(-.16 * L, -.08 * h, -.12 * L, -.15 * h); s.closePath(); });
-  const pecTex = finTex(sp.pec || sp.fin, 'left');
-  const pecMat = new THREE.MeshStandardMaterial({ map: pecTex, emissive: 0xffffff, emissiveMap: pecTex, transparent: true, depthWrite: false, side: THREE.DoubleSide, roughness: 0.5 });
-  pecMat.userData.lit = 0.7; fishLitMats.push(pecMat);
+  const pec = shape(s => { s.moveTo(0, 0); s.quadraticCurveTo(-.08 * L, .12 * h, -.16 * L, .05 * h); s.quadraticCurveTo(-.17 * L, -.08 * h, -.12 * L, -.17 * h); s.closePath(); });
+  const pecTex = finTex(sp.pec || sp.fin, 'left', darkEdge);
+  const pecMat = new THREE.MeshStandardMaterial({ map: pecTex, emissive: 0xffffff, emissiveMap: pecTex, transparent: true, opacity: 0.88, depthWrite: false, side: THREE.DoubleSide, roughness: 0.55 });
+  pecMat.userData.lit = 0.5; fishLitMats.push(pecMat);
   const eu = 0.8, top = profileAt(prof.top, eu) * h;
-  cache[key] = { L, h, T, prof, skin: fishSkin(sp, prof), body: bodyGeometry(prof, L, h, T), dorsal, anal, tail, pec, pecMat,
-    dorsalTex: finTex(sp.fin, 'up'), analTex: finTex(sp.fin, 'down'), tailTex: finTex(sp.tailCol, 'left'),
-    eyeMat: new THREE.MeshPhysicalMaterial({ color: sp.eye || '#c9a227', roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.05, envMap: envTex, envMapIntensity: 0.8 }),
-    eye: { x: 0.3 * L, y: Math.min(0.2 * h, top * 0.35), z: profileAt(prof.thick, eu) * T * 0.92, r: Math.max(0.022, prof.eye * L) } };
+  const irisMap = eyeIrisTex(sp.eye || '#c9a227');
+  cache[key] = { L, h, T, prof, skin: fishSkin(sp, prof), body: bodyGeometry(prof, L, h, T), dorsal, anal, pelvic, tail, pec, pecMat,
+    dorsalTex: finTex(sp.fin, 'up', darkEdge), analTex: finTex(sp.fin, 'down', darkEdge), tailTex: finTex(sp.tailCol, 'left', darkEdge),
+    eyeMat: new THREE.MeshPhysicalMaterial({ map: irisMap, roughness: 0.14, metalness: 0.15, clearcoat: 1, clearcoatRoughness: 0.04, envMap: envTex, envMapIntensity: 0.9 }),
+    eye: { x: 0.3 * L, y: Math.min(0.2 * h, top * 0.35), z: profileAt(prof.thick, eu) * T * 0.86, r: Math.max(0.02, prof.eye * L * 0.92) } };
   return cache[key];
 }
-const pupilMat = new THREE.MeshPhysicalMaterial({ color: 0x030303, roughness: 0.1, clearcoat: 1, clearcoatRoughness: 0.02, envMap: envTex, envMapIntensity: 1 });
-const glintMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+const eyeDiscGeo = (() => {
+  const g = new THREE.SphereGeometry(1, 16, 12), p = g.attributes.position, uv = g.attributes.uv;
+  for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) * 0.5 + 0.5, p.getY(i) * 0.5 + 0.5);
+  return g;
+})();
+const pupilMat = new THREE.MeshPhysicalMaterial({ color: 0x05070a, roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0.02, envMap: envTex, envMapIntensity: 0.9 });
 
 function buildFish(f){
   const c = speciesParts(f.species);
   const root = new THREE.Group(); root.rotation.order = 'YZX';
   const body = new THREE.Group(); root.add(body);
   f.bend = { uPhase: { value: 0 }, uAmp: { value: 0 }, uLen: { value: c.L * 0.7 }, uHead: { value: c.L * 0.2 }, uSeed: { value: Math.random() * 6.28 } };
-  f.mat = bendable(new THREE.MeshPhysicalMaterial({ map: c.skin, emissive: 0xffffff, emissiveMap: c.skin, emissiveIntensity: 0.3,
-    roughness: 0.38, metalness: 0, clearcoat: 0.7, clearcoatRoughness: 0.18, envMap: envTex, envMapIntensity: 0.55 }), f.bend, 0, 0, 1);
-  const finMat = tex => new THREE.MeshStandardMaterial({ map: tex, emissive: 0xffffff, emissiveMap: tex, transparent: true, depthWrite: false, side: THREE.DoubleSide, roughness: 0.5 });
-  const dm = bendable(finMat(c.dorsalTex), f.bend, 0, 1, 0.3), am = bendable(finMat(c.analTex), f.bend, 0, 1, 0.3), tm = bendable(finMat(c.tailTex), f.bend, -0.44 * c.L, 0.6, 0.3);
+  f.mat = bendable(new THREE.MeshPhysicalMaterial({ map: c.skin, bumpMap: scaleBumpTex, bumpScale: 0.014,
+    emissive: 0xffffff, emissiveMap: c.skin, emissiveIntensity: 0.06,
+    roughness: 0.44, metalness: 0.04, clearcoat: 0.24, clearcoatRoughness: 0.34, envMap: envTex, envMapIntensity: 0.35 }), f.bend, 0, 0, 0.8);
+  const finMat = tex => new THREE.MeshStandardMaterial({ map: tex, emissive: 0xffffff, emissiveMap: tex, transparent: true, opacity: 0.92, depthWrite: false, side: THREE.DoubleSide, roughness: 0.55 });
+  const dm = bendable(finMat(c.dorsalTex), f.bend, 0, 1, 0.25), am = bendable(finMat(c.analTex), f.bend, 0, 1, 0.25), tm = bendable(finMat(c.tailTex), f.bend, -0.44 * c.L, 0.65, 0.25);
   f.finMats = [dm, am, tm]; f.allMats = [f.mat, dm, am, tm];
-  const bm = new THREE.Mesh(c.body, f.mat); bm.castShadow = true; body.add(bm);
+  const bm = new THREE.Mesh(c.body, f.mat); bm.castShadow = true; bm.receiveShadow = true; body.add(bm);
   body.add(new THREE.Mesh(c.dorsal, dm)); body.add(new THREE.Mesh(c.anal, am));
+  [-1, 1].forEach(side => {
+    const pv = new THREE.Mesh(c.pelvic, am); pv.position.z = side * c.T * 0.14; pv.rotation.x = side * 0.22; body.add(pv);
+  });
   const tailPivot = new THREE.Group(); tailPivot.position.x = -0.44 * c.L; tailPivot.add(new THREE.Mesh(c.tail, tm)); body.add(tailPivot);
-  const pecs = [1, -1].map(side => { const g = new THREE.Group(); g.position.set(0.17 * c.L, -0.15 * c.h, side * c.T * 0.75); g.add(new THREE.Mesh(c.pec, c.pecMat)); g.userData.side = side; body.add(g); return g; });
+  const pecs = [1, -1].map(side => { const g = new THREE.Group(); g.position.set(0.17 * c.L, -0.15 * c.h, side * c.T * 0.72); g.add(new THREE.Mesh(c.pec, c.pecMat)); g.userData.side = side; body.add(g); return g; });
   const e = c.eye;
   [1, -1].forEach(side => {
-    const iris = new THREE.Mesh(G.sph, c.eyeMat); iris.scale.set(e.r, e.r, e.r * 0.7); iris.position.set(e.x, e.y, side * e.z); body.add(iris);
-    const pupil = new THREE.Mesh(G.sph, pupilMat); pupil.scale.set(e.r * 0.58, e.r * 0.58, e.r * 0.4); pupil.position.set(e.x + e.r * 0.05, e.y, side * (e.z + e.r * 0.48)); body.add(pupil);
-    const glint = new THREE.Mesh(G.sph, glintMat); glint.scale.setScalar(e.r * 0.16); glint.position.set(e.x + e.r * 0.3, e.y + e.r * 0.3, side * (e.z + e.r * 0.62)); body.add(glint);
+    const eye = new THREE.Mesh(eyeDiscGeo, c.eyeMat);
+    eye.scale.set(e.r, e.r, e.r * 0.34);
+    eye.position.set(e.x, e.y, side * e.z);
+    eye.rotation.y = side > 0 ? 0 : Math.PI;
+    body.add(eye);
   });
   const lk = f.look;
   f.baseColor = new THREE.Color(0xffffff).lerp(new THREE.Color().setHSL(lk.hue, 1, 0.55), lk.tint).multiplyScalar(lk.light);
@@ -1173,17 +1315,17 @@ function updateFish(f, dt, t){
   f.root.position.copy(f.pos);
   f.root.rotation.set(f.roll, f.yaw, f.pitch);
   f.root.scale.setScalar(Math.max(0.001, f.size * clamp(f.grow, 0, 1)));
-  const effort = clamp(f.vel.length() / (sp.speed * PX), 0.3, 1.6), prof = PROFILES[sp.shape];
+  const effort = clamp(f.vel.length() / (sp.speed * PX), 0.22, 1.5), prof = PROFILES[sp.shape];
   f.bend.uPhase.value = f.phase;
-  f.bend.uAmp.value = sp.L * PX * 0.075 * prof.wave * effort;          // body wave, strongest at the tail
-  f.tailPivot.rotation.y = Math.sin(f.phase - 5.5) * 0.18 * effort;   // extra flick of the tail fin
-  f.pecs.forEach(p => p.rotation.y = p.userData.side * (0.55 + Math.sin(f.phase * (1.6 - prof.wave * 0.5)) * 0.4 * (1.4 - prof.wave * 0.6)));
+  f.bend.uAmp.value = sp.L * PX * 0.062 * prof.wave * effort;          // natural S-curve body wave
+  f.tailPivot.rotation.y = Math.sin(f.phase - 5.2) * 0.15 * effort;    // soft trailing tail flick
+  f.pecs.forEach(p => p.rotation.y = p.userData.side * (0.48 + Math.sin(f.phase * (1.45 - prof.wave * 0.45)) * 0.32 * (1.35 - prof.wave * 0.5)));
   const stress = clamp((0.6 - state.health) / 0.5, 0, 1);
   f.mat.color.copy(f.baseColor).multiplyScalar(1 - stress * 0.45);
-  const glow = f === selected ? 0.25 + 0.15 * Math.sin(t * 5) : 0;
-  const thriving = f.hunger < 40 && state.health > 0.8 ? 0.06 : 0;   // well-fed fish in good water look brighter
-  f.mat.emissiveIntensity = cur.fishLit + thriving + glow * 1.6;
-  for (const m of f.finMats) m.emissiveIntensity = cur.fishLit * 0.7;
+  const glow = f === selected ? 0.14 + 0.08 * Math.sin(t * 4) : 0;
+  const thriving = f.hunger < 40 && state.health > 0.8 ? 0.02 : 0;
+  f.mat.emissiveIntensity = cur.fishLit + thriving + glow;
+  for (const m of f.finMats) m.emissiveIntensity = cur.fishLit * 0.45;
 }
 
 /* Fish-to-fish collisions: each body is a capsule (a line from nose to tail with a radius).
@@ -1326,38 +1468,32 @@ const sound = {
   }
 };
 
-/* ---------- 10. CAMERA (drag to orbit, scroll or pinch to zoom) ---------- */
-const orbit = { theta: -0.55, phi: 1.38, r: 18, tr: 18, vt: 0, def: 18, min: 5, max: 30, target: new THREE.Vector3(0, 3.0, 0), intro: true };
+/* ---------- 10. CAMERA (stationary front view, scroll or pinch to zoom) ---------- */
+const orbit = { theta: 0, phi: 1.50, r: 18, tr: 18, vt: 0, def: 18, min: 5, max: 24, target: new THREE.Vector3(0, 3.35, 0), intro: false };
 const pointers = new Map(); let down = null;
 function fitCamera(){
   const v = THREE.MathUtils.degToRad(camera.fov), hf = 2 * Math.atan(Math.tan(v / 2) * camera.aspect);
-  orbit.def = Math.max((TH / 2 + 1.4) / Math.tan(v / 2), (TW / 2 + 0.5) / Math.tan(hf / 2)) + TD / 2;
-  orbit.max = orbit.def * 1.7;
+  orbit.def = Math.max((TH / 2 + 0.55) / Math.tan(v / 2), (TW / 2 + 0.35) / Math.tan(hf / 2)) + TD / 2;
+  orbit.max = orbit.def * 1.25;
 }
-function resetView(){ if (follow) stopFollow(); orbit.intro = true; orbit.tr = orbit.def; orbit.vt = 0; }
+function resetView(){ if (follow) stopFollow(); orbit.tr = orbit.def; }
 cvs.addEventListener('pointerdown', e => {
   cvs.setPointerCapture(e.pointerId); pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (pointers.size === 1){
-    down = { x: e.clientX, y: e.clientY, moved: false, mode: 'orbit' };
+    down = { x: e.clientX, y: e.clientY, moved: false, mode: 'static' };
     if (tool === 'scrape'){ down.mode = 'scrape'; scrapeAt(e); }
     else if (tool === 'decor'){ const p = pickDecor(e); if (p){ down.mode = 'drag'; down.piece = p; selectDecor(p); } }
-  } else if (down) down.mode = 'orbit';
-  orbit.intro = false; orbit.vt = 0;
+  } else if (down) down.mode = 'pinch';
 });
 cvs.addEventListener('pointermove', e => {
   const p = pointers.get(e.pointerId); if (!p) return;
-  const dx = e.clientX - p.x, dy = e.clientY - p.y;
-  if (pointers.size === 1 && down && down.mode !== 'orbit'){
+  if (pointers.size === 1 && down && (down.mode === 'scrape' || down.mode === 'drag')){
     if (Math.hypot(e.clientX - down.x, e.clientY - down.y) > 4) down.moved = true;
     if (down.mode === 'scrape') scrapeAt(e);
     else { const h = surfaceHit(e, down.piece); if (h) placeDecor(down.piece, h.x, h.y, h.z); }
     p.x = e.clientX; p.y = e.clientY; return;
   }
-  if (pointers.size === 1){
-    followManual = 3;
-    orbit.vt = -dx * 0.006; orbit.theta += orbit.vt; orbit.phi = clamp(orbit.phi - dy * 0.005, 0.45, 1.72);
-    if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6) down.moved = true;
-  } else if (pointers.size === 2){
+  if (pointers.size === 2){
     const [a, b] = [...pointers.values()], before = Math.hypot(a.x - b.x, a.y - b.y);
     p.x = e.clientX; p.y = e.clientY;
     const [c, d] = [...pointers.values()], after = Math.hypot(c.x - d.x, c.y - d.y);
@@ -1385,18 +1521,16 @@ function endPointer(e){
   }
 }
 cvs.addEventListener('pointerup', endPointer); cvs.addEventListener('pointercancel', endPointer);
-cvs.addEventListener('wheel', e => { e.preventDefault(); orbit.intro = false; orbit.tr = clamp(orbit.tr * (1 + e.deltaY * 0.001), orbit.min, orbit.max); }, { passive: false });
+cvs.addEventListener('wheel', e => { e.preventDefault(); orbit.tr = clamp(orbit.tr * (1 + e.deltaY * 0.001), orbit.min, orbit.max); }, { passive: false });
+const camGoal = new THREE.Vector3();
 function updateCamera(dt){
-  if (orbit.intro){ orbit.theta = lerp(orbit.theta, 0, Math.min(1, dt * 0.9)); orbit.phi = lerp(orbit.phi, 1.42, Math.min(1, dt * 0.9)); }
-  else if (!pointers.size){ orbit.theta += orbit.vt; orbit.vt *= 0.92; }
-  orbit.target.lerp(follow ? follow.pos : HOME, Math.min(1, dt * (follow ? 3 : 2)));
-  if (follow && !pointers.size && (followManual -= dt) <= 0){
-    const behind = Math.atan2(-Math.cos(follow.yaw), Math.sin(follow.yaw));   // put the camera behind the fish
-    orbit.theta = angleLerp(orbit.theta, behind, Math.min(1, dt * 0.8)); orbit.phi = lerp(orbit.phi, 1.3, Math.min(1, dt));
-  }
+  if (follow){
+    camGoal.set(clamp(follow.pos.x, -TW / 2 + 1.5, TW / 2 - 1.5), clamp(follow.pos.y, 1.5, WATER - 0.8), clamp(follow.pos.z, -1.2, 1.2));
+  } else camGoal.copy(HOME);
+  orbit.target.lerp(camGoal, Math.min(1, dt * (follow ? 3.5 : 3)));
   orbit.r = lerp(orbit.r, orbit.tr, Math.min(1, dt * 6));
   const s = Math.sin(orbit.phi);
-  camera.position.set(orbit.target.x + orbit.r * s * Math.sin(orbit.theta), orbit.target.y + orbit.r * Math.cos(orbit.phi), orbit.target.z + orbit.r * s * Math.cos(orbit.theta));
+  camera.position.set(orbit.target.x, orbit.target.y + orbit.r * Math.cos(orbit.phi), orbit.target.z + orbit.r * s);
   camera.lookAt(orbit.target);
 }
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
@@ -1570,7 +1704,7 @@ function applyStateToUI(){
    13m Getting along (compatibility)  13n Graphs           13o Saving files and photo mode
    13p Challenges                     13q Extra sounds     13r Save, load, reset, panel wiring */
 
-const UP = new THREE.Vector3(0, 1, 0), HOME = new THREE.Vector3(0, 3.0, 0), alignV = new THREE.Vector3();
+const UP = new THREE.Vector3(0, 1, 0), HOME = new THREE.Vector3(0, 3.35, 0), alignV = new THREE.Vector3();
 let lastFeedLog = 0, lastChaseLog = 0;
 Object.assign(state, { clock: 8, day: 1, dayLen: 6 });
 orbit.min = 2.2;   // lets you zoom right into the water
@@ -1839,7 +1973,7 @@ function updateRipples(dt){
 
 /* ----- 13i. Tank tools: tap the glass, feed at a spot, scrape algae ----- */
 let tool = 'look';
-const HINTS = { look: 'Drag to look around. Click a fish to meet it, or click the glass to tap it.', feed: 'Click where you want to drop food.',
+const HINTS = { look: 'Click a fish to meet it, or click the glass to tap it. Scroll or pinch to zoom.', feed: 'Click where you want to drop food.',
   scrape: 'Drag across the front glass to scrape off algae.', decor: 'Click the sand or a rock to place a piece. Drag a piece to move it.' };
 function setTool(tl){
   tool = tl;
@@ -2374,7 +2508,7 @@ function frame(now){
 }
 
 resize();
-orbit.r = orbit.def * 1.25; orbit.tr = orbit.def;
+orbit.r = orbit.def; orbit.tr = orbit.def;
 const hadSave = load();
 if (!hadSave || !fish.length) stockDefault();
 if (!hadSave){ addSnail(); addSnail(); addCrab(); addCrab(); log('Welcome to your reef tank.'); }
