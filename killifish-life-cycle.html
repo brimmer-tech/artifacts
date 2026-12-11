@@ -34,27 +34,35 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:Figtree,"Segoe U
 main{max-width:1320px;margin:0 auto;padding:28px 20px 48px}
 h1{font-family:"Young Serif",Georgia,serif;font-weight:400;font-size:clamp(2rem,4.2vw,3.1rem);line-height:1.05;letter-spacing:-0.01em;margin:0 0 10px}
 h2{font-family:"Young Serif",Georgia,serif;font-weight:400;font-size:1.15rem;margin:0 0 8px}
+.intro{position:relative}
+.intro-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
 .intro p{max-width:64ch;color:var(--muted);margin:0 0 22px}
+.theme-btn{flex:none;font:inherit;font-size:.82rem;font-weight:600;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px 12px;cursor:pointer}
+.theme-btn:hover{color:var(--ink)}
 .stage{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:22px;align-items:start}
 @media (max-width:920px){.stage{grid-template-columns:1fr}}
 .tank{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#6b7d5d}
 #tank{display:block;width:100%;aspect-ratio:1000/560;touch-action:manipulation;cursor:default}
 .season-tag{position:absolute;left:12px;top:12px;background:rgba(20,28,24,.62);color:#f1eee2;padding:6px 12px;border-radius:10px;font-weight:600;font-size:.92rem;backdrop-filter:blur(3px);pointer-events:none}
-.controls{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:14px 0 18px}
+.controls{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;margin:14px 0 18px}
 .speeds{display:flex;flex-wrap:wrap;gap:4px;padding:4px;border:1px solid var(--line);border-radius:999px;background:var(--panel)}
 .btn{font:inherit;font-weight:600;font-size:.9rem;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:7px 14px;cursor:pointer}
 .speeds .btn{border-color:transparent;background:transparent;padding:6px 12px}
 .btn[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;min-width:84px}
 .btn.rain{background:var(--water);border-color:var(--water);color:#fff}
+.btn.short-rain{background:var(--amber);border-color:var(--amber);color:#fff}
 .btn:disabled{opacity:.4;cursor:not-allowed}
-.btn:focus-visible,.node:focus-visible{outline:2px solid var(--turq);outline-offset:2px}
+.btn:focus-visible,.node:focus-visible,.theme-btn:focus-visible{outline:2px solid var(--turq);outline-offset:2px}
 .tally{color:var(--muted);font-size:.9rem;margin:0 0 0 auto}
-.history{border-top:1px solid var(--line);padding-top:14px}
+.history{border-top:1px solid var(--line);padding-top:14px;position:relative}
 .hist-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;align-items:baseline}
 .legend{display:flex;gap:14px;list-style:none;margin:0;padding:0;font-size:.85rem;color:var(--muted)}
 .legend span{display:inline-block;width:12px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
-#hist{display:block;width:100%;height:110px;margin-top:6px}
+.hist-wrap{position:relative}
+#hist{display:block;width:100%;height:110px;margin-top:6px;cursor:crosshair}
+.hist-tip{position:absolute;top:4px;right:4px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:3px 9px;font-size:.78rem;color:var(--ink);pointer-events:none;opacity:0;transition:opacity .12s}
+.hist-tip.show{opacity:1}
 .side{display:flex;flex-direction:column;gap:18px}
 .cycle svg{width:100%;max-width:300px;display:block;margin:0 auto}
 .node{cursor:pointer}
@@ -79,9 +87,10 @@ h2{font-family:"Young Serif",Georgia,serif;font-weight:400;font-size:1.15rem;mar
 /* Fit everything in one screen on desktop-sized windows */
 @media (min-width:921px) and (min-height:600px){
   main{height:100vh;height:100dvh;display:flex;flex-direction:column;padding:14px 20px}
-  .intro{display:flex;align-items:center;gap:8px 28px;margin-bottom:12px;flex:none}
+  .intro{display:flex;align-items:center;gap:8px 24px;margin-bottom:12px;flex:none}
+  .intro-top{display:contents}
   .intro h1{margin:0;flex:none;font-size:clamp(1.6rem,2.4vw,2.2rem)}
-  .intro p{margin:0;font-size:.9rem;line-height:1.4;max-width:90ch}
+  .intro p{margin:0;font-size:.9rem;line-height:1.4;max-width:84ch;flex:1}
   .stage{flex:1;min-height:0;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:stretch}
   .tank-col{display:flex;flex-direction:column;min-height:0}
   .tank-fit{flex:1;min-height:0;container-type:size;display:flex;justify-content:center;align-items:flex-start}
@@ -106,7 +115,10 @@ h2{font-family:"Young Serif",Georgia,serif;font-weight:400;font-size:1.15rem;mar
 <body>
 <main>
   <header class="intro">
-    <h1>Killifish life-cycle tank</h1>
+    <div class="intro-top">
+      <h1>Killifish life-cycle tank</h1>
+      <button class="theme-btn" id="themeBtn" aria-label="Toggle color theme">Theme</button>
+    </div>
     <p>A seasonal pool in southern Africa, home to the turquoise killifish. Each year the rains fill it and the sun dries it back to cracked mud. The fish live only as long as the water does, but the eggs they bury wait in the mud for the next rains.</p>
   </header>
 
@@ -120,6 +132,7 @@ h2{font-family:"Young Serif",Georgia,serif;font-weight:400;font-size:1.15rem;mar
         <button class="btn primary" id="playBtn">Pause</button>
         <div class="speeds" role="group" aria-label="Simulation speed" id="speeds"></div>
         <button class="btn rain" id="rainBtn" disabled>Bring the rains</button>
+        <button class="btn short-rain" id="shortRainBtn" disabled title="Trigger a brief 16-day false start to see bet-hedging in action">Short rains</button>
         <button class="btn" id="resetBtn">Start over</button>
         <p class="tally" id="tally"></p>
       </div>
@@ -132,7 +145,10 @@ h2{font-family:"Young Serif",Georgia,serif;font-weight:400;font-size:1.15rem;mar
             <li><span style="background:var(--amber)"></span>Eggs in mud</li>
           </ul>
         </div>
-        <canvas id="hist" aria-label="Chart of water level, fish, and eggs over the last two years" role="img"></canvas>
+        <div class="hist-wrap">
+          <canvas id="hist" aria-label="Chart of water level, fish, and eggs over the last two years" role="img"></canvas>
+          <div class="hist-tip" id="histTip"></div>
+        </div>
       </div>
     </section>
 
@@ -158,7 +174,7 @@ h2{font-family:"Young Serif",Georgia,serif;font-weight:400;font-size:1.15rem;mar
 
 <script>
 (() => {
-const W=1000,H=560,MUD=450,MAXD=360,YEAR=365,WET_END=112,FISHCAP=90,EGGCAP=700,TAU=Math.PI*2;
+const W=1000,H=560,MUD=450,MAXD=360,YEAR=365,WET_END=112,SHORT_WET_END=16,FISHCAP=90,EGGCAP=700,TAU=Math.PI*2;
 const $=s=>document.querySelector(s);
 const rand=(a,b)=>a+Math.random()*(b-a);
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -167,19 +183,27 @@ const smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
 const hexCache={};
 const rgb=h=>hexCache[h]||(hexCache[h]=(n=>[n>>16&255,n>>8&255,n&255])(parseInt(h.slice(1),16)));
 const lerpA=(A,B,t)=>[A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t,A[2]+(B[2]-A[2])*t];
-const str=(A,al=1)=>`rgba(${A[0]|0},${A[1]|0},${A[2]|0},${al})`;
+const str=(A,al=1)=>`rgba(${A[0]\vert{}0},${A[1]|0},${A[2]\vert{}0},${al})`;
 const fmt=n=>Math.round(n).toLocaleString('en-US');
 
 /* ---------- seasons ---------- */
-function levelAt(d){
+const isShortYear=y=>sim&&sim.shortYear===y;
+const wetEndFor=y=>isShortYear(y)?SHORT_WET_END:WET_END;
+function levelAt(d,short=false){
+  if(short){
+    if(d<4) return 0.72*smooth(d/4);
+    if(d<8) return 0.72;
+    if(d<SHORT_WET_END) return 0.72*(1-smooth((d-8)/(SHORT_WET_END-8)));
+    return 0;
+  }
   if(d<6) return smooth(d/6);
   const plateau=x=>1-0.04*Math.pow(Math.sin(x/6),2);
   if(d<84) return plateau(d);
   if(d<WET_END) return plateau(84)*(1-smooth((d-84)/(WET_END-84)));
   return 0;
 }
-const rainAt=d=>d<5?1:d<55?clamp(Math.sin(d*0.7)*0.9+0.1,0,1)*(1-d/70):0;
-const dryAt=d=>d>=WET_END?clamp((d-WET_END)/20,0,1):d<5?1-d/5:0;
+const rainAt=(d,short=false)=>short?(d<4?0.9:0):(d<5?1:d<55?clamp(Math.sin(d*0.7)*0.9+0.1,0,1)*(1-d/70):0);
+const dryAt=(d,short=false)=>{const we=short?SHORT_WET_END:WET_END;return d>=we?clamp((d-we)/20,0,1):d<5?1-d/5:0};
 
 /* ---------- scenery (fixed) ---------- */
 const stems=[],pebbles=[],cracks=[];
@@ -188,7 +212,7 @@ for(let i=0;i<70;i++)pebbles.push({x:rand(0,W),y:rand(MUD+8,H),rx:rand(2,6),ry:r
 for(let i=0;i<16;i++){let x=rand(20,980),y=MUD;const pts=[[x,y]];const n=3+(Math.random()*4|0);for(let k=0;k<n;k++){x+=rand(-9,9);y+=rand(8,18);pts.push([x,y])}cracks.push(pts)}
 
 /* ---------- state ---------- */
-let sim,selected=null,paused=false,speed=1,nextId=1;
+let sim,selected=null,hovered=null,paused=false,speed=1,nextId=1,histHoverIdx=-1;
 const speeds=[{l:'Slow',v:0.25},{l:'1 day/s',v:1},{l:'1 week/s',v:7},{l:'1 month/s',v:30},{l:'3 months/s',v:90}];
 
 function makeEgg(x,y,gen,mom){
@@ -204,10 +228,10 @@ function makePrey(type,x,y){
 function kill(o,cause){o.alive=false;o.cause=cause;o.died=sim.day}
 
 function reset(){
-  sim={day:0,eggs:[],fish:[],prey:[],parts:[],ghosts:[],drops:[],hist:[],lastHist:-1,eatDebt:0,larvaAcc:0,preyYear:-1,laid:0,hatched:0};
+  sim={day:0,eggs:[],fish:[],prey:[],parts:[],ghosts:[],drops:[],hist:[],lastHist:-1,eatDebt:0,larvaAcc:0,preyYear:-1,laid:0,hatched:0,shortYear:-1};
   for(let i=0;i<46;i++){const e=makeEgg(rand(30,970),rand(MUD+10,H-14),1,null);e.dev=1;e.ready=true;e.pause=0;e.direct=false;e.laid=-rand(200,300);sim.eggs.push(e)}
   onRains();
-  selected=null;
+  selected=null;hovered=null;
 }
 function onRains(){
   for(const e of sim.eggs){if(e.ready&&!e.direct){e.wake=Math.random()<0.8;e.wakeAt=rand(2.5,7);if(!e.wake)e.slept++}}
@@ -285,25 +309,31 @@ function updatePrey(dt,doy,lvl){
     out.push(p);
   }
   for(const b of births)out.push(makePrey('daphnia',clamp(b.x+rand(-12,12),8,W-8),b.y));
-  if(doy<WET_END-20&&nl<30){sim.larvaAcc+=dt*2.5;while(sim.larvaAcc>=1){sim.larvaAcc--;out.push(makePrey('larva',rand(20,980),surf+6))}}
+  if(doy<wetEndFor(year)-20&&nl<30){sim.larvaAcc+=dt*2.5;while(sim.larvaAcc>=1){sim.larvaAcc--;out.push(makePrey('larva',rand(20,980),surf+6))}}
   sim.prey=out;
   while(sim.eatDebt>=1&&sim.prey.length){const i=Math.random()*sim.prey.length|0;kill(sim.prey[i],'eaten');sim.prey.splice(i,1);sim.eatDebt--}
   if(!sim.prey.length)sim.eatDebt=0;
 }
+function pushHist(di,lvl){
+  sim.hist.push({d:di,l:lvl,f:sim.fish.length,e:sim.eggs.length});
+  if(sim.hist.length>730)sim.hist.shift();
+}
 function step(dt){
   const py=Math.floor(sim.day/YEAR);
   sim.day+=dt;
-  if(Math.floor(sim.day/YEAR)>py)onRains();
-  const doy=sim.day%YEAR,lvl=levelAt(doy);
+  const ny=Math.floor(sim.day/YEAR);
+  if(ny>py)onRains();
+  const doy=sim.day%YEAR,lvl=levelAt(doy,isShortYear(ny));
   updateEggs(dt,doy,lvl);updateFish(dt,doy,lvl);updatePrey(dt,doy,lvl);
   const di=Math.floor(sim.day);
-  if(di!==sim.lastHist){sim.lastHist=di;sim.hist.push({l:lvl,f:sim.fish.length,e:sim.eggs.length});if(sim.hist.length>730)sim.hist.shift()}
+  if(di!==sim.lastHist){sim.lastHist=di;pushHist(di,lvl)}
 }
 
 /* ---------- motion (real seconds) ---------- */
 const fishPx=f=>4+f.len*0.85;
 function move(rt){
-  const lvl=levelAt(sim.day%YEAR),surf=MUD-MAXD*lvl,top=surf+8,bot=MUD-5;
+  const yr=Math.floor(sim.day/YEAR),short=isShortYear(yr);
+  const lvl=levelAt(sim.day%YEAR,short),surf=MUD-MAXD*lvl,top=surf+8,bot=MUD-5;
   for(const f of sim.fish){
     const sp0=Math.hypot(f.vx,f.vy);
     f.phase+=rt*(6+sp0*0.09);
@@ -356,12 +386,11 @@ function move(rt){
     }
     p.x=clamp(p.x+p.vx*rt,6,W-6);p.y=clamp(p.y+p.vy*rt,surf+3,MUD-4);
   }
-  // particles
   for(const q of sim.parts){q.a+=rt}
   sim.parts=sim.parts.filter(q=>q.a<q.life);
   for(const g of sim.ghosts)g.t+=rt;
   sim.ghosts=sim.ghosts.filter(g=>g.t<1.6);
-  const r=rainAt(sim.day%YEAR);
+  const r=rainAt(sim.day%YEAR,short);
   if(r>0.05){let n=r*rt*140;while(n>0){if(Math.random()<n)sim.drops.push({x:rand(0,W),y:rand(-40,0),v:rand(700,950)});n--}}
   for(const d of sim.drops){d.y+=d.v*rt;if(d.y>=surf){d.dead=true;if(Math.random()<0.35&&lvl>0.05)sim.parts.push({t:'ripple',x:d.x,y:surf,a:0,life:0.6})}}
   sim.drops=sim.drops.filter(d=>!d.dead);
@@ -386,63 +415,9 @@ function drawFishBody(c,f,L,alpha){
   c.globalAlpha=alpha;
   c.fillStyle=str(tailC,fry?0.45:0.95);
   c.beginPath();c.moveTo(-L*0.36,0);c.quadraticCurveTo(-L*0.5,-h,-L*0.6,-h*0.95*fl+wag);c.quadraticCurveTo(-L*0.55,wag,-L*0.6,h*0.95*fl+wag);c.quadraticCurveTo(-L*0.5,h,-L*0.36,0);c.fill();
-  if(male&&ct>0.5){c.strokeStyle=`rgba(18,18,18,${(ct-0.5)*1.6})`;c.lineWidth=Math.max(1,L*0.03);c.beginPath();c.moveTo(-L*0.6,-h*0.95*fl+wag);c.quadraticCurveTo(-L*0.55,wag,-L*0.6,h*0.95*fl+wag);c.stroke()}
-  c.fillStyle=str(finC,fry?0.3:0.85);
-  c.beginPath();c.moveTo(-L*0.02,-h*0.45);c.quadraticCurveTo(-L*0.16,-h*(male?1.45:0.95)*fl,-L*0.36,-h*0.3);c.closePath();c.fill();
-  c.beginPath();c.moveTo(0,h*0.45);c.quadraticCurveTo(-L*0.16,h*(male?1.4:0.9)*fl,-L*0.36,h*0.3);c.closePath();c.fill();
-  c.fillStyle=str(bodyC,fry?0.55:1);
-  c.beginPath();c.moveTo(L*0.44,0);c.bezierCurveTo(L*0.4,-h*0.6,0,-h*0.58,-L*0.4,-h*0.2);c.lineTo(-L*0.4,h*0.2);c.bezierCurveTo(0,h*0.6,L*0.4,h*0.6,L*0.44,0);c.fill();
-  c.fillStyle=`rgba(255,250,235,${fry?0.12:0.2})`;c.beginPath();c.ellipse(L*0.05,h*0.22,L*0.28,h*0.17,0,0,TAU);c.fill();
-  if(male&&ct>0.15&&L>12){c.fillStyle=`rgba(205,52,40,${ct*0.75})`;for(let i=0;i<7;i++){c.beginPath();c.arc(L*(0.2-i*0.083),((i%2)?-1:1)*h*0.13,Math.max(0.8,L*0.027),0,TAU);c.fill()}}
-  const er=Math.max(1.1,L*(fry?0.075:0.048));
-  c.fillStyle='#efe9d6';c.beginPath();c.arc(L*0.3,-h*0.1,er,0,TAU);c.fill();
-  c.fillStyle='#15120e';c.beginPath();c.arc(L*0.31,-h*0.1,er*0.6,0,TAU);c.fill();
-  c.globalAlpha=1;
-}
-function drawDaphnia(c,x,y,s,ph){
-  c.strokeStyle='rgba(225,212,180,.8)';c.lineWidth=0.6*s;
-  c.beginPath();c.moveTo(x-1*s,y-2.5*s);c.lineTo(x-4*s,y-4.5*s+Math.sin(ph)*1.2*s);c.moveTo(x-1*s,y-2.5*s);c.lineTo(x+2*s,y-5*s+Math.cos(ph)*1.2*s);c.stroke();
-  c.fillStyle='rgba(232,222,192,.78)';c.beginPath();c.ellipse(x,y,2.6*s,3.4*s,-0.3,0,TAU);c.fill();
-  c.fillStyle='rgba(110,70,30,.85)';c.beginPath();c.ellipse(x+0.3*s,y+0.4*s,0.8*s,1.8*s,-0.3,0,TAU);c.fill();
-  c.fillStyle='#1a1410';c.beginPath();c.arc(x-1.2*s,y-2.2*s,0.7*s,0,TAU);c.fill();
-}
-function drawLarva(c,x,y,s,ph){
-  c.strokeStyle='rgba(48,40,30,.9)';c.lineWidth=1.6*s;c.lineCap='round';
-  c.beginPath();for(let i=0;i<=6;i++){const yy=y+i*1.6*s,xx=x+Math.sin(ph+i*0.9)*1.4*s*(i/6);i?c.lineTo(xx,yy):c.moveTo(xx,yy)}c.stroke();
-  c.fillStyle='rgba(48,40,30,.95)';c.beginPath();c.arc(x+Math.sin(ph+5.4)*1.4*s,y+10.5*s,1.6*s,0,TAU);c.fill();
-}
-function draw(){
-  const c=ctx;c.setTransform(scale,0,0,scale,0,0);
-  const doy=sim.day%YEAR,lvl=levelAt(doy),rain=rainAt(doy),dry=dryAt(doy),surf=MUD-MAXD*lvl,t=performance.now()/1000;
-  // sky
-  const clearTop=lerpA(rgb('#86b9d6'),rgb('#e4cf98'),dry),clearBot=lerpA(rgb('#cfe2e6'),rgb('#f3e5bd'),dry);
-  const skyTop=lerpA(clearTop,rgb('#6d7c86'),rain*0.85),skyBot=lerpA(clearBot,rgb('#a3adb0'),rain*0.85);
-  let g=c.createLinearGradient(0,0,0,MUD);g.addColorStop(0,str(skyTop));g.addColorStop(1,str(skyBot));c.fillStyle=g;c.fillRect(0,0,W,MUD);
-  const sunA=(1-rain)*0.95;
-  if(sunA>0.02){const sg=c.createRadialGradient(840,78,10,840,78,110);sg.addColorStop(0,`rgba(255,246,214,${sunA})`);sg.addColorStop(0.3,`rgba(255,236,190,${sunA*0.35})`);sg.addColorStop(1,'rgba(255,236,190,0)');c.fillStyle=sg;c.beginPath();c.arc(840,78,110,0,TAU);c.fill();c.fillStyle=`rgba(255,248,226,${sunA})`;c.beginPath();c.arc(840,78,28,0,TAU);c.fill()}
-  if(rain>0.05){c.fillStyle=`rgba(120,130,138,${rain*0.7})`;for(const [x,y,rx] of [[120,40,140],[380,30,170],[640,46,150],[900,34,160],[250,70,120],[760,80,130]]){c.beginPath();c.ellipse(x+Math.sin(t*0.1+x)*12,y,rx,34,0,0,TAU);c.fill()}}
-  // far bank, only above the water
-  c.save();c.beginPath();c.rect(0,0,W,surf);c.clip();
-  const grass=lerpA(rgb('#6f8f45'),rgb('#c9a865'),dry);
-  c.fillStyle=str(lerpA(grass,rgb('#5b6f4a'),0.35));
-  c.beginPath();c.moveTo(0,310);for(let x=0;x<=W;x+=50)c.lineTo(x,305+Math.sin(x*0.013)*8);c.lineTo(W,MUD);c.lineTo(0,MUD);c.fill();
-  c.fillStyle=str(lerpA(grass,rgb('#33402b'),0.6),0.85);
-  for(const [x,s] of [[190,1],[700,1.3],[560,0.7]]){c.fillRect(x-2*s,300-46*s,4*s,48*s);c.beginPath();c.ellipse(x,300-50*s,48*s,11*s,0,0,TAU);c.fill();c.beginPath();c.ellipse(x+10*s,300-60*s,30*s,8*s,0,0,TAU);c.fill()}
-  c.restore();
-  // grass stems
-  const stemC=str(lerpA(rgb('#5d8a38'),rgb('#c4a25c'),dry));
-  c.strokeStyle=stemC;c.lineCap='round';
-  for(const s of stems){const hh=s.h*(1-dry*0.25),sw=Math.sin(t*0.8+s.ph)*(lvl>0.2?5:2.5);c.lineWidth=s.w;c.beginPath();c.moveTo(s.x,MUD);c.quadraticCurveTo(s.x+sw*0.4,MUD-hh*0.5,s.x+sw,MUD-hh);c.stroke()}
-  // water
-  if(lvl>0.002){
-    g=c.createLinearGradient(0,surf,0,MUD);g.addColorStop(0,'rgba(108,138,96,.62)');g.addColorStop(1,'rgba(62,74,42,.85)');c.fillStyle=g;c.fillRect(0,surf,W,MUD-surf);
-    c.fillStyle='rgba(255,255,230,.05)';for(let i=0;i<5;i++){c.beginPath();c.moveTo(120+i*190,surf);c.lineTo(160+i*190,surf);c.lineTo(90+i*190+Math.sin(t*0.5+i)*20,MUD);c.lineTo(40+i*190+Math.sin(t*0.5+i)*20,MUD);c.fill()}
-  }
-  // mud
-  g=c.createLinearGradient(0,MUD,0,H);g.addColorStop(0,str(lerpA(rgb('#4b3322'),rgb('#a8875f'),dry)));g.addColorStop(0.25,str(lerpA(rgb('#3f2a1b'),rgb('#86684a'),dry)));g.addColorStop(1,str(lerpA(rgb('#2a1b11'),rgb('#5e4630'),dry)));
-  c.fillStyle=g;c.fillRect(0,MUD,W,H-MUD);
-  for(const p of pebbles){c.fillStyle=p.c;c.beginPath();c.ellipse(p.x,p.y,p.rx,p.ry,0,0,TAU);c.fill()}
-  if(dry>0.05){c.strokeStyle=`rgba(38,24,14,${dry*0.85})`;c.lineWidth=1.6;for(const pts of cracks){c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke()}}
+  if(male&&ct>0.5){c.strokeStyle=`rgba(18,18,18,${(ct-0.5)*1.6})`;c.lineWidth=Math.max(1,L*0.03);c.beginPath();c.moveTo(-L*0.6,-h*0.95*fl+wag);c.quadraticCurveTo(-L*0.55,wag,-L*0.6,h*0.95*fl+wag);c.stroke()} c.fillStyle=str(finC,fry?0.3:0.85); c.beginPath();c.moveTo(-L*0.02,-h*0.45);c.quadraticCurveTo(-L*0.16,-h*(male?1.45:0.95)*fl,-L*0.36,-h*0.3);c.closePath();c.fill(); c.beginPath();c.moveTo(0,h*0.45);c.quadraticCurveTo(-L*0.16,h*(male?1.4:0.9)*fl,-L*0.36,h*0.3);c.closePath();c.fill(); c.fillStyle=str(bodyC,fry?0.55:1); c.beginPath();c.moveTo(L*0.44,0);c.bezierCurveTo(L*0.4,-h*0.6,0,-h*0.58,-L*0.4,-h*0.2);c.lineTo(-L*0.4,h*0.2);c.bezierCurveTo(0,h*0.6,L*0.4,h*0.6,L*0.44,0);c.fill(); c.fillStyle=`rgba(255,250,235,${fry?0.12:0.2})`;c.beginPath();c.ellipse(L*0.05,h*0.22,L*0.28,h*0.17,0,0,TAU);c.fill();
+  if(male&&ct>0.15&&L>12){c.fillStyle=`rgba(205,52,40,${ct*0.75})`;for(let i=0;i<7;i++){c.beginPath();c.arc(L*(0.2-i*0.083),((i\%2)?-1:1)*h*0.13,Math.max(0.8,L*0.027),0,TAU);c.fill()}} const er=Math.max(1.1,L*(fry?0.075:0.048)); c.fillStyle='#efe9d6';c.beginPath();c.arc(L*0.3,-h*0.1,er,0,TAU);c.fill(); c.fillStyle='#15120e';c.beginPath();c.arc(L*0.31,-h*0.1,er*0.6,0,TAU);c.fill(); c.globalAlpha=1; } function drawDaphnia(c,x,y,s,ph){ c.strokeStyle='rgba(225,212,180,.8)';c.lineWidth=0.6*s; c.beginPath();c.moveTo(x-1*s,y-2.5*s);c.lineTo(x-4*s,y-4.5*s+Math.sin(ph)*1.2*s);c.moveTo(x-1*s,y-2.5*s);c.lineTo(x+2*s,y-5*s+Math.cos(ph)*1.2*s);c.stroke(); c.fillStyle='rgba(232,222,192,.78)';c.beginPath();c.ellipse(x,y,2.6*s,3.4*s,-0.3,0,TAU);c.fill(); c.fillStyle='rgba(110,70,30,.85)';c.beginPath();c.ellipse(x+0.3*s,y+0.4*s,0.8*s,1.8*s,-0.3,0,TAU);c.fill(); c.fillStyle='#1a1410';c.beginPath();c.arc(x-1.2*s,y-2.2*s,0.7*s,0,TAU);c.fill(); } function drawLarva(c,x,y,s,ph){ c.strokeStyle='rgba(48,40,30,.9)';c.lineWidth=1.6*s;c.lineCap='round'; c.beginPath();for(let i=0;i<=6;i++){const yy=y+i*1.6*s,xx=x+Math.sin(ph+i*0.9)*1.4*s*(i/6);i?c.lineTo(xx,yy):c.moveTo(xx,yy)}c.stroke(); c.fillStyle='rgba(48,40,30,.95)';c.beginPath();c.arc(x+Math.sin(ph+5.4)*1.4*s,y+10.5*s,1.6*s,0,TAU);c.fill(); } function draw(){ const c=ctx;c.setTransform(scale,0,0,scale,0,0); const yr=Math.floor(sim.day/YEAR),short=isShortYear(yr); const doy=sim.day\%YEAR,lvl=levelAt(doy,short),rain=rainAt(doy,short),dry=dryAt(doy,short),surf=MUD-MAXD*lvl,t=performance.now()/1000; // sky const clearTop=lerpA(rgb('#86b9d6'),rgb('#e4cf98'),dry),clearBot=lerpA(rgb('#cfe2e6'),rgb('#f3e5bd'),dry); const skyTop=lerpA(clearTop,rgb('#6d7c86'),rain*0.85),skyBot=lerpA(clearBot,rgb('#a3adb0'),rain*0.85); let g=c.createLinearGradient(0,0,0,MUD);g.addColorStop(0,str(skyTop));g.addColorStop(1,str(skyBot));c.fillStyle=g;c.fillRect(0,0,W,MUD); const sunA=(1-rain)*0.95; if(sunA>0.02){const sg=c.createRadialGradient(840,78,10,840,78,110);sg.addColorStop(0,`rgba(255,246,214,${sunA})`);sg.addColorStop(0.3,`rgba(255,236,190,${sunA*0.35})`);sg.addColorStop(1,'rgba(255,236,190,0)');c.fillStyle=sg;c.beginPath();c.arc(840,78,110,0,TAU);c.fill();c.fillStyle=`rgba(255,248,226,${sunA})`;c.beginPath();c.arc(840,78,28,0,TAU);c.fill()}
+  if(rain>0.05){c.fillStyle=`rgba(120,130,138,${rain*0.7})`;for(const [x,y,rx] of [[120,40,140],[380,30,170],[640,46,150],[900,34,160],[250,70,120],[760,80,130]]){c.beginPath();c.ellipse(x+Math.sin(t*0.1+x)*12,y,rx,34,0,0,TAU);c.fill()}} // far bank, only above the water c.save();c.beginPath();c.rect(0,0,W,surf);c.clip(); const grass=lerpA(rgb('#6f8f45'),rgb('#c9a865'),dry); c.fillStyle=str(lerpA(grass,rgb('#5b6f4a'),0.35)); c.beginPath();c.moveTo(0,310);for(let x=0;x<=W;x+=50)c.lineTo(x,305+Math.sin(x*0.013)*8);c.lineTo(W,MUD);c.lineTo(0,MUD);c.fill(); c.fillStyle=str(lerpA(grass,rgb('#33402b'),0.6),0.85); for(const [x,s] of [[190,1],[700,1.3],[560,0.7]]){c.fillRect(x-2*s,300-46*s,4*s,48*s);c.beginPath();c.ellipse(x,300-50*s,48*s,11*s,0,0,TAU);c.fill();c.beginPath();c.ellipse(x+10*s,300-60*s,30*s,8*s,0,0,TAU);c.fill()} c.restore(); // grass stems const stemC=str(lerpA(rgb('#5d8a38'),rgb('#c4a25c'),dry)); c.strokeStyle=stemC;c.lineCap='round'; for(const s of stems){const hh=s.h*(1-dry*0.25),sw=Math.sin(t*0.8+s.ph)*(lvl>0.2?5:2.5);c.lineWidth=s.w;c.beginPath();c.moveTo(s.x,MUD);c.quadraticCurveTo(s.x+sw*0.4,MUD-hh*0.5,s.x+sw,MUD-hh);c.stroke()} // water if(lvl>0.002){ g=c.createLinearGradient(0,surf,0,MUD);g.addColorStop(0,'rgba(108,138,96,.62)');g.addColorStop(1,'rgba(62,74,42,.85)');c.fillStyle=g;c.fillRect(0,surf,W,MUD-surf); c.fillStyle='rgba(255,255,230,.05)';for(let i=0;i<5;i++){c.beginPath();c.moveTo(120+i*190,surf);c.lineTo(160+i*190,surf);c.lineTo(90+i*190+Math.sin(t*0.5+i)*20,MUD);c.lineTo(40+i*190+Math.sin(t*0.5+i)*20,MUD);c.fill()} } // mud g=c.createLinearGradient(0,MUD,0,H);g.addColorStop(0,str(lerpA(rgb('#4b3322'),rgb('#a8875f'),dry)));g.addColorStop(0.25,str(lerpA(rgb('#3f2a1b'),rgb('#86684a'),dry)));g.addColorStop(1,str(lerpA(rgb('#2a1b11'),rgb('#5e4630'),dry))); c.fillStyle=g;c.fillRect(0,MUD,W,H-MUD); for(const p of pebbles){c.fillStyle=p.c;c.beginPath();c.ellipse(p.x,p.y,p.rx,p.ry,0,0,TAU);c.fill()} if(dry>0.05){c.strokeStyle=`rgba(38,24,14,${dry*0.85})`;c.lineWidth=1.6;for(const pts of cracks){c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke()}}
   c.fillStyle='rgba(255,240,210,.12)';c.fillRect(0,MUD,W,2);
   // eggs (batched by color)
   const groups=[['#efdca4',e=>!e.ready&&e.dev<0.3],['#d8b360',e=>!e.ready&&e.dev>=0.3],['#e2963a',e=>e.ready]];
@@ -456,232 +431,5 @@ function draw(){
   // particles
   for(const q of sim.parts){
     const k=q.a/q.life;
-    if(q.t==='puff'){c.fillStyle=`rgba(110,80,50,${0.45*(1-k)})`;for(let i=0;i<4;i++){c.beginPath();c.arc(q.x+(i-1.5)*6*(0.5+k),q.y-6*k-2,3+k*9,0,TAU);c.fill()}}
-    else if(q.t==='ripple'){c.strokeStyle=`rgba(235,245,240,${0.6*(1-k)})`;c.lineWidth=1;c.beginPath();c.ellipse(q.x,q.y,2+k*10,1+k*2.5,0,0,TAU);c.stroke()}
-    else if(q.t==='mosq'){const x=q.x+q.dx*k+Math.sin(q.a*20)*3,y=q.y-k*160;c.fillStyle=`rgba(30,26,22,${1-k})`;c.beginPath();c.arc(x,y,1.4,0,TAU);c.fill();c.fillStyle=`rgba(235,240,245,${0.6*(1-k)})`;c.beginPath();c.ellipse(x-2,y-1.5+Math.sin(q.a*60),2.4,1,-0.5,0,TAU);c.ellipse(x+2,y-1.5-Math.sin(q.a*60),2.4,1,0.5,0,TAU);c.fill()}
-  }
-  // surface
-  if(lvl>0.002){c.strokeStyle='rgba(235,245,235,.55)';c.lineWidth=1.5;c.beginPath();for(let x=0;x<=W;x+=20){const y=surf+Math.sin(x*0.03+t*1.6)*1.2;x?c.lineTo(x,y):c.moveTo(x,y)}c.stroke()}
-  // rain
-  if(sim.drops.length){c.strokeStyle='rgba(225,235,245,.5)';c.lineWidth=1;c.beginPath();for(const d of sim.drops){c.moveTo(d.x,d.y);c.lineTo(d.x-2,d.y-14)}c.stroke()}
-  // selection ring
-  if(selected&&selected.alive){
-    const s=selected,r=s.kind==='fish'?fishPx(s)*0.6+7:s.kind==='egg'?7:10;
-    c.lineWidth=2.4;c.strokeStyle='rgba(20,20,20,.6)';c.beginPath();c.arc(s.x,s.y,r+1,0,TAU);c.stroke();
-    c.lineWidth=1.6;c.strokeStyle='#fffbe8';c.setLineDash([4,3]);c.lineDashOffset=-t*8;c.beginPath();c.arc(s.x,s.y,r,0,TAU);c.stroke();c.setLineDash([]);
-  }
-}
-
-/* ---------- thumbnail ---------- */
-function drawThumb(){
-  const c=tctx,w=thumb.width,h=thumb.height,dpr=w/thumb.getBoundingClientRect().width||1;
-  c.setTransform(1,0,0,1,0,0);
-  const s=selected;
-  const g=c.createLinearGradient(0,0,0,h);
-  if(!s||s.kind!=='egg'){g.addColorStop(0,'#7f9a72');g.addColorStop(1,'#4b5a36')}else{g.addColorStop(0,'#5a3d27');g.addColorStop(1,'#33221a')}
-  c.fillStyle=g;c.fillRect(0,0,w,h);
-  c.setTransform(dpr,0,0,dpr,0,0);
-  const cw=w/dpr,ch=h/dpr,cx=cw/2,cy=ch/2;
-  if(!s){c.fillStyle='rgba(255,252,235,.85)';c.font='600 14px Figtree, system-ui, sans-serif';c.textAlign='center';c.fillText('Nothing picked yet',cx,cy+5);return}
-  if(s.kind==='fish'){
-    const L=Math.min(cw*0.75,40+fishPx(s)*2.2);
-    c.save();c.translate(cx,cy);c.scale(1,1);
-    if(!s.alive){c.scale(1,-1)}
-    drawFishBody(c,s,L,s.alive?1:0.55);c.restore();
-  }else if(s.kind==='egg'){
-    const r=Math.min(46,ch*0.4);
-    c.fillStyle=s.ready?'rgba(226,150,58,.9)':'rgba(239,220,164,.85)';c.beginPath();c.arc(cx,cy,r,0,TAU);c.fill();
-    c.strokeStyle='rgba(255,240,200,.7)';c.lineWidth=2;c.stroke();
-    c.fillStyle='rgba(250,205,110,.55)';c.beginPath();c.arc(cx+4,cy+4,r*0.55,0,TAU);c.fill();
-    if(s.dev<0.3){c.fillStyle='rgba(255,250,235,.9)';for(let i=0;i<9;i++){const a=i*0.7,rr=r*(0.25+0.45*((i*37)%10)/10);c.beginPath();c.arc(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr,2.4,0,TAU);c.fill()}}
-    else{
-      const prog=s.ready?1:clamp((s.dev-0.3)/0.7,0,1),span=1.6+prog*2.6,thick=2+prog*6;
-      c.strokeStyle='rgba(120,90,60,.95)';c.lineWidth=thick;c.lineCap='round';
-      c.beginPath();c.arc(cx,cy,r*0.68,-Math.PI/2,-Math.PI/2+span);c.stroke();
-      if(prog>0.35){const a=-Math.PI/2+span;c.fillStyle='#1d140c';c.beginPath();c.arc(cx+Math.cos(a)*r*0.68,cy+Math.sin(a)*r*0.68,2+prog*3,0,TAU);c.fill()}
-    }
-  }else if(s.kind==='daphnia'){drawDaphnia(c,cx,cy,9,performance.now()/120)}
-  else{drawLarva(c,cx,cy-46,6,performance.now()/150)}
-  if(!s.alive&&s.kind!=='fish'){c.fillStyle='rgba(20,20,20,.35)';c.fillRect(0,0,cw,ch)}
-}
-
-/* ---------- life-cycle ring ---------- */
-const ring=$('#ring'),NS='http://www.w3.org/2000/svg';
-const stages=[{k:'egg',lab:'Eggs in mud',a:-90,col:'var(--amber)'},{k:'fry',lab:'Fry',a:0,col:'var(--turq)'},{k:'juv',lab:'Juveniles',a:90,col:'var(--turq)'},{k:'adult',lab:'Adults',a:180,col:'var(--accent)'}];
-const el=(n,attrs,parent)=>{const e=document.createElementNS(NS,n);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e};
-(function buildRing(){
-  const defs=el('defs',{},ring),mk=el('marker',{id:'ah',viewBox:'0 0 10 10',refX:'6',refY:'5',markerWidth:'7',markerHeight:'7',orient:'auto-start-reverse'},defs);
-  el('path',{d:'M0,0 L10,5 L0,10 z',class:'arrowhead'},mk);
-  const R=96,C=140,pt=a=>[C+Math.cos(a*Math.PI/180)*R,C+Math.sin(a*Math.PI/180)*R];
-  for(let i=0;i<4;i++){const a1=stages[i].a+25,a2=stages[i].a+65;const [x1,y1]=pt(a1),[x2,y2]=pt(a2);el('path',{d:`M${x1},${y1} A${R},${R} 0 0 1 ${x2},${y2}`,class:'arc','marker-end':'url(#ah)'},ring)}
-  const sl=el('text',{x:'52',y:'52','text-anchor':'middle',class:'spawn-lab'},ring);sl.textContent='spawn';
-  const rl=el('text',{x:'228',y:'52','text-anchor':'middle',class:'spawn-lab'},ring);rl.textContent='rains';
-  stages.forEach(s=>{
-    const [x,y]=pt(s.a);
-    const g=el('g',{class:'node',tabindex:'0',role:'button','aria-label':`Show one of the ${s.lab.toLowerCase()}`},ring);
-    el('circle',{cx:x,cy:y,r:36},g);
-    s.num=el('text',{x,y:y+3,'text-anchor':'middle',class:'num'},g);s.num.textContent='0';
-    const lab=el('text',{x,y:y+19,'text-anchor':'middle',class:'lab'},g);lab.textContent=s.lab;
-    s.g=g;g.querySelector('circle').style.stroke='var(--line)';
-    const go=()=>pickStage(s.k);g.addEventListener('click',go);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}});
-  });
-  stages.big=el('text',{x:C,y:C-2,'text-anchor':'middle',class:'center-big'},ring);
-  stages.small=el('text',{x:C,y:C+16,'text-anchor':'middle',class:'center-small'},ring);
-})();
-const stageOf=f=>f.len<15?'fry':isAdult(f)?'adult':'juv';
-function pickStage(k){
-  const pool=k==='egg'?sim.eggs:sim.fish.filter(f=>stageOf(f)===k);
-  if(pool.length){selected=pool[Math.random()*pool.length|0];lastCard=''}
-}
-
-/* ---------- card ---------- */
-let lastCard='';
-const ageTxt=d=>{d=Math.max(0,Math.floor(d));return d===1?'1 day':`${fmt(d)} days`};
-function eggStage(e){
-  if(e.ready)return 'Ready to hatch (diapause III)';
-  if(e.dev<0.3)return 'Early embryo';
-  if(e.pause>0&&!e.direct)return 'Paused (diapause II)';
-  return 'Developing';
-}
-const fishCause={
-  dried:'The pool dried up. Every fish dies when the water is gone, but the eggs they buried survive in the mud.',
-  starved:'It starved. When there are too many fish, the water fleas run out.',
-  old:'It died of old age. Turquoise killifish age faster than almost any other vertebrate.',
-  predator:'A predator got it, maybe a heron or a dragonfly nymph. Small fish in shallow pools are easy targets.'
-};
-function cardFor(s){
-  const doy=sim.day%YEAR,lvl=levelAt(doy);
-  if(!s){
-    const none=!sim.fish.length;
-    return {title:'Pick a creature',stage:'Click anything in the tank',stats:[],text:none?'No fish are alive right now. Their eggs are resting in the mud below. Click an egg, or bring the rains to see them hatch.':'Click any fish, egg, water flea, or mosquito larva to learn about it. The card follows whatever you pick as it grows.'};
-  }
-  if(s.kind==='egg'){
-    const stats=[['Age',ageTxt((s.alive?sim.day:s.died)-s.laid)],['Generation',s.gen],['Laid by',s.mom?`Fish ${s.mom}`:'A fish from long ago']];
-    if(!s.alive){
-      if(s.cause==='hatched')return {title:`Egg ${s.id}`,stage:'Hatched',stats,text:'This egg hatched.'};
-      return {title:`Egg ${s.id}`,stage:'No longer alive',stats,text:s.cause==='crowded'?'The mud was crowded with eggs and this one didn’t make it. In a real pool, fungus, worms, and insects destroy many eggs.':'Not every egg survives the long wait. Some dry out completely or are eaten by worms and insect larvae in the mud.'};
-    }
-    let text;
-    if(s.ready){
-      text='A fully formed fish, curled up inside the shell. It waits in this last pause, called diapause III, until rain floods the pool. Then it hatches within hours.';
-      if(lvl<0.3)text+=' The pool is dry now, so it keeps waiting.';
-      else if(!s.wake&&!s.direct)text+=' It isn’t hatching this time. Some eggs always hold back in case the rains end too soon, a kind of insurance biologists call bet-hedging.';
-      if(s.slept>0)text+=` It has already slept through ${s.slept===1?'one rainy season':s.slept+' rainy seasons'}.`;
-    }else if(s.dev<0.3)text='Freshly laid and pressed into the mud by its mother. Inside, the first cells are spreading out over the yolk. Embryos can stop here and wait, a pause called diapause I.';
-    else if(s.pause>0&&!s.direct)text='Development has stopped. The embryo is a thin body lying on the yolk, using almost no energy. This pause, diapause II, can last for months and carries the egg through the dry season.';
-    else text='Development has restarted. Eyes, fins, and a beating heart form over the next few weeks.';
-    if(s.direct&&!s.ready)text='This egg is skipping the long pause. A few embryos do this, so they can hatch in the same rainy season if the water lasts. Spreading eggs across different timelines is a kind of insurance biologists call bet-hedging.';
-    stats.push(['Stage',eggStage(s)]);
-    return {title:`Egg ${s.id}`,stage:eggStage(s),stats,text};
-  }
-  if(s.kind==='fish'){
-    const age=(s.alive?sim.day:s.died)-s.born,stg=stageOf(s),male=s.sex==='m';
-    const stats=[['Age',ageTxt(age)],['Length',`${s.len.toFixed(0)} mm`],['Generation',s.gen]];
-    if(stg!=='fry')stats.push(['Sex',male?'Male':'Female']);
-    if(!male&&s.laid)stats.push(['Eggs laid',fmt(s.laid)]);
-    stats.push(['Prey caught',fmt(s.eaten)]);
-    if(s.alive)stats.push(['Belly',s.full>0.65?'Full':s.full>0.3?'Fed':'Hungry']);
-    if(!s.alive)return {title:`Fish ${s.id}`,stage:`Died at ${ageTxt(age)} old`,stats,text:fishCause[s.cause]||fishCause.predator};
-    let stage,text;
-    if(stg==='fry'){stage='Fry';text='It hatched when the rains came, only about 5 mm long. It eats the tiny water fleas that hatched at the same time. Killifish grow fast because the pool won’t last.'}
-    else if(stg==='juv'){stage=male?'Juvenile male':'Juvenile female';text=male?'Color is starting to show: blue on the body and color in the tail. In the wild, turquoise killifish can be ready to breed about two weeks after hatching, faster than any other known vertebrate.':'Females stay plain brown-gray. She is building up energy so she can lay eggs every day once she’s grown.'}
-    else if(male){stage='Adult male';text=`Bright blue body, red-dotted scales, and a ${s.morph} tail. He spreads his fins to show off to females and chases rival males away. Then he follows a female down to the mud to fertilize her eggs.`}
-    else{stage='Adult female';text='She lays eggs nearly every day, a few at a time, pushing them into the mud with a male beside her. A wild female can lay hundreds before the pool dries. The tank lays fewer so your computer can keep up.'}
-    if(age>55&&stg==='adult')text+=' At this age a killifish is already getting old. In aquariums some kinds live only a few months, which is why scientists study them to learn about aging.';
-    if(lvl<0.5&&doy>80)text+=' The pool is shrinking fast.';
-    return {title:`Fish ${s.id}`,stage,stats,text};
-  }
-  const age=(s.alive?sim.day:s.died)-s.born,stats=[['Age',ageTxt(age)]];
-  if(s.kind==='daphnia'){
-    let text='A tiny crustacean, about the size of a grain of sand. Water fleas hatch from tough resting eggs buried in the same mud as the killifish, and they are the main food for young fish. Females can make copies of themselves without a mate, so their numbers shoot up after the rains.';
-    if(!s.alive)text=s.cause==='eaten'?'A killifish ate it. Water fleas are the fuel that lets killifish grow so fast.':'The pool dried up. Before it did, water fleas made resting eggs that will hatch next rainy season.';
-    return {title:'Water flea',stage:s.alive?'Daphnia':'Gone',stats,text};
-  }
-  let text='It hangs just under the surface, breathing air through a snorkel-like tube at its tail end. After about a week it changes into a flying mosquito, unless a killifish catches it first.';
-  if(!s.alive)text=s.cause==='flew'?'It grew up and flew away as an adult mosquito.':s.cause==='eaten'?'A killifish ate it.':'The pool dried up before it could become a mosquito.';
-  return {title:'Mosquito larva',stage:s.alive?'Larva':'Gone',stats,text};
-}
-function renderCard(){
-  const d=cardFor(selected);
-  const html=JSON.stringify(d);
-  if(html===lastCard)return;lastCard=html;
-  $('#cardTitle').textContent=d.title;$('#cardStage').textContent=d.stage;
-  $('#cardStats').innerHTML=d.stats.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('');
-  $('#cardText').textContent=d.text;
-}
-
-/* ---------- history chart ---------- */
-function drawHist(){
-  const c=hctx,w=hist.width,h=hist.height,cs=getComputedStyle(document.documentElement);
-  c.clearRect(0,0,w,h);
-  const data=sim.hist,N=730,pad=4*(w/hist.getBoundingClientRect().width||1);
-  if(data.length<2)return;
-  const x=i=>i/(N-1)*w;
-  c.fillStyle=cs.getPropertyValue('--water').trim()||'#5f8fa8';c.globalAlpha=0.28;
-  c.beginPath();c.moveTo(x(0),h);data.forEach((d,i)=>c.lineTo(x(i),h-d.l*(h-pad)));c.lineTo(x(data.length-1),h);c.fill();c.globalAlpha=1;
-  const line=(key,max,col)=>{c.strokeStyle=col;c.lineWidth=2*(w/hist.getBoundingClientRect().width||1);c.beginPath();data.forEach((d,i)=>{const y=h-pad-d[key]/max*(h-pad*2);i?c.lineTo(x(i),y):c.moveTo(x(i),y)});c.stroke()};
-  line('e',EGGCAP,cs.getPropertyValue('--amber').trim());
-  line('f',FISHCAP,cs.getPropertyValue('--turq').trim());
-}
-
-/* ---------- UI ---------- */
-const speedBox=$('#speeds');
-speeds.forEach(s=>{const b=document.createElement('button');b.className='btn';b.textContent=s.l;b.setAttribute('aria-pressed',String(s.v===speed));b.addEventListener('click',()=>{speed=s.v;[...speedBox.children].forEach(x=>x.setAttribute('aria-pressed',String(x===b)));if(paused)togglePlay()});speedBox.appendChild(b)});
-const playBtn=$('#playBtn');
-function togglePlay(){paused=!paused;playBtn.textContent=paused?'Play':'Pause'}
-playBtn.addEventListener('click',togglePlay);
-document.addEventListener('keydown',e=>{if(e.code==='Space'&&e.target===document.body){e.preventDefault();togglePlay()}});
-$('#rainBtn').addEventListener('click',()=>{
-  const target=(Math.floor(sim.day/YEAR)+1)*YEAR-0.01,skip=target-sim.day;
-  if(skip<=0)return;
-  updateEggs(skip,sim.day%YEAR,0);sim.day=target;
-});
-$('#resetBtn').addEventListener('click',()=>{reset();lastCard=''});
-$('#pickFish').addEventListener('click',()=>{const a=sim.fish.filter(isAdult),pool=a.length?a:sim.fish;if(pool.length){selected=pool[Math.random()*pool.length|0]}else selected=null;lastCard=''});
-$('#pickEgg').addEventListener('click',()=>{if(sim.eggs.length)selected=sim.eggs[Math.random()*sim.eggs.length|0];lastCard=''});
-
-function toWorld(ev){const r=canvas.getBoundingClientRect();return [(ev.clientX-r.left)/r.width*W,(ev.clientY-r.top)/r.height*H]}
-function pick(wx,wy){
-  let best=null,bd=1e9;
-  for(const f of sim.fish){const d=Math.hypot(f.x-wx,f.y-wy);if(d<fishPx(f)*0.55+9&&d<bd){bd=d;best=f}}
-  if(best)return best;
-  for(const p of sim.prey){const d=Math.hypot(p.x-wx,p.y-wy);if(d<13&&d<bd){bd=d;best=p}}
-  if(best)return best;
-  for(const e of sim.eggs){const d=Math.hypot(e.x-wx,e.y-wy);if(d<10&&d<bd){bd=d;best=e}}
-  return best;
-}
-canvas.addEventListener('pointerdown',ev=>{const [x,y]=toWorld(ev);const p=pick(x,y);if(p){selected=p;lastCard=''}});
-let hoverT=0;
-canvas.addEventListener('pointermove',ev=>{const n=performance.now();if(n-hoverT<80)return;hoverT=n;const [x,y]=toWorld(ev);canvas.style.cursor=pick(x,y)?'pointer':'default'});
-
-let uiT=0;
-function uiTick(now){
-  if(now-uiT<220)return;uiT=now;
-  const doy=sim.day%YEAR,year=Math.floor(sim.day/YEAR)+1,lvl=levelAt(doy);
-  let tag;
-  if(doy<WET_END){tag=doy<6?`Year ${year}: the rains have come`:lvl<0.6?`Year ${year}: the pool is drying, day ${Math.floor(doy)+1}`:`Year ${year}: wet season, day ${Math.floor(doy)+1}`}
-  else tag=`Year ${year}: dry season, ${Math.floor(doy-WET_END)+1} days without water`;
-  $('#seasonTag').textContent=tag;
-  $('#rainBtn').disabled=doy<WET_END;
-  const counts={egg:sim.eggs.length,fry:0,juv:0,adult:0};for(const f of sim.fish)counts[stageOf(f)]++;
-  stages.forEach(s=>{s.num.textContent=fmt(counts[s.k]);s.g.classList.toggle('on',counts[s.k]>0);s.g.querySelector('circle').style.stroke=counts[s.k]>0?s.col:'var(--line)'});
-  let gen=0;for(const f of sim.fish)gen=Math.max(gen,f.gen);
-  if(gen){stages.big.textContent=`Generation ${gen}`;stages.small.textContent='swimming now'}
-  else{for(const e of sim.eggs)gen=Math.max(gen,e.gen);stages.big.textContent=gen?`Generation ${gen}`:'No eggs left';stages.small.textContent=gen?'waiting in the mud':'the pool is empty'}
-  $('#tally').textContent=`Eggs laid so far: ${fmt(sim.laid)}. Fish hatched: ${fmt(sim.hatched)}.`;
-  renderCard();drawHist();
-}
-
-let last=performance.now();
-function frame(now){
-  const rt=Math.min(0.05,(now-last)/1000);last=now;
-  if(!paused){const sd=speed*rt,n=Math.max(1,Math.ceil(sd/0.25));for(let i=0;i<n;i++)step(sd/n);move(rt)}
-  draw();drawThumb();uiTick(now);
-  requestAnimationFrame(frame);
-}
-reset();resize();
-requestAnimationFrame(frame);
-})();
-</script>
-</body>
-</html>
+    if(q.t==='puff'){c.fillStyle=`rgba(110,80,50,${0.45*(1-k)})`;for(let i=0;i<4;i++){c.beginPath();c.arc(q.x+(i-1.5)*6*(0.5+k),q.y-6*k-2,3+k*9,0,TAU);c.fill()}} else if(q.t==='ripple'){c.strokeStyle=`rgba(235,245,240,${0.6*(1-k)})`;c.lineWidth=1;c.beginPath();c.ellipse(q.x,q.y,2+k*10,1+k*2.5,0,0,TAU);c.stroke()}
+    else if(q.t==='mosq'){const x=q.x+q.dx*k+Math.sin(q.a*20)*3,y=q.y-k*160;c.fillStyle=`rgba(
