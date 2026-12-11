@@ -50,7 +50,7 @@ html{height:100%;overflow:hidden;scroll-padding-top:env(safe-area-inset-top,0px)
 body{height:100%;margin:0;overflow:hidden;background:#072c40;
   font-family:'Lexend',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:var(--panel-ink)}
 canvas{position:fixed;top:0;left:0;width:100%;height:100%;display:block;touch-action:none}
-canvas.tap{cursor:pointer} canvas.feed{cursor:copy} canvas.clean{cursor:none}
+canvas.tap{cursor:pointer} canvas.feed,canvas.wafer{cursor:copy} canvas.clean{cursor:none}
 
 .status{position:fixed;top:0;left:0;padding:calc(env(safe-area-inset-top,0px) + 14px) 0 0 14px;pointer-events:none}
 .card{pointer-events:auto;background:var(--panel);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
@@ -233,8 +233,8 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
     </details>
     <details>
       <summary><span class="num">4</span>Growth and lifespan</summary>
-      <p>New fish arrive young and grow into adults over about three hours, as long as they’re healthy and well fed. Size matters in a tank: fully grown angelfish will eat small fish like neon tetras, especially when they’re hungry.</p>
-      <p class="try"><b>Try it:</b> Click a fish to see its Stage. Keep your angelfish fed to protect your tetras.</p>
+      <p>New fish arrive young and grow into adults over about three hours, as long as they’re healthy and well fed. Size matters in a tank: adult angelfish, Amazon leaf fish, and Senegal bichirs will hunt small fish like tetras and guppies when hungry.</p>
+      <p class="try"><b>Try it:</b> Click a fish to see its Stage. Use the Wafer tool to feed bottom dwellers directly and keep predators full.</p>
     </details>
     <details>
       <summary><span class="num">5</span>Disease</summary>
@@ -255,12 +255,16 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
     <button type="button" data-sp="cory"><b>Cory catfish</b><span>Lives on the bottom, eats leftovers</span></button>
     <button type="button" data-sp="betta"><b>Betta</b><span>Flowing fins, follows you, picks on guppies</span></button>
     <button type="button" data-sp="rainbow"><b>Rainbowfish</b><span>Fast schooler, brightest when healthy</span></button>
+    <button type="button" data-sp="leaf"><b>Amazon leaf fish</b><span>Drifts like a dead leaf, ambushes small fish</span></button>
+    <button type="button" data-sp="bichir"><b>Senegal bichir</b><span>Bottom hunter, gulps air, loves sinking wafers</span></button>
   </div>
   <div class="bar" role="toolbar" aria-label="Aquarium tools">
     <button class="tool" data-tool="tap" aria-pressed="true" type="button" title="Tap the glass (1)">
       <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.2"/><path d="M7.5 7.5a6.4 6.4 0 0 0 0 9M16.5 7.5a6.4 6.4 0 0 1 0 9M4.6 4.6a10.5 10.5 0 0 0 0 14.8M19.4 4.6a10.5 10.5 0 0 1 0 14.8"/></svg>Tap</button>
     <button class="tool" data-tool="feed" aria-pressed="false" type="button" title="Feed (2)">
       <svg viewBox="0 0 24 24"><path d="M8 3h8l-1 5H9z"/><path d="M9 8h6v5a3 3 0 0 1-6 0z"/><path d="M10 18.5v.5M14 19.5v.5M12 21.5v.5"/></svg>Feed</button>
+    <button class="tool" data-tool="wafer" aria-pressed="false" type="button" title="Sinking wafer (W)">
+      <svg viewBox="0 0 24 24"><ellipse cx="12" cy="17.5" rx="6.5" ry="3"/><path d="M12 4v8M9 9.5l3 3 3-3"/></svg>Wafer</button>
     <button class="tool" data-tool="clean" aria-pressed="false" type="button" title="Clean (3)">
       <svg viewBox="0 0 24 24"><rect x="4" y="9" width="12" height="9" rx="2.5"/><path d="M18 5.5l1 1.8 1.8 1-1.8 1L18 11l-1-1.7-1.8-1 1.8-1z"/></svg>Clean</button>
     <button class="tool" id="addBtn" aria-expanded="false" aria-controls="picker" type="button" title="Add fish (4)">
@@ -315,7 +319,9 @@ const SPECIES = {
   angel: { name:'Angelfish', len:110, speed:64, depth:[0.2,0.65], curious:1, colors:['silver','gold','marble'] },
   cory:  { name:'Cory catfish', len:72, speed:58, depth:[0.96,1.05], bottom:true, curious:0, colors:['bronze','pepper'] },
   betta: { name:'Betta', len:72, speed:56, depth:[0.05,0.45], curious:0.7, colors:['#d4233f','#2b52d8','#7d33cc'] },
-  rainbow: { name:'Rainbowfish', len:67, speed:118, depth:[0.15,0.6], school:true, curious:0.2, colors:['boesemani'] }
+  rainbow: { name:'Rainbowfish', len:67, speed:118, depth:[0.15,0.6], school:true, curious:0.2, colors:['boesemani'] },
+  leaf: { name:'Amazon leaf fish', len:86, speed:38, depth:[0.28,0.72], curious:-0.2, colors:['brown','olive','tan'] },
+  bichir: { name:'Senegal bichir', len:122, speed:62, depth:[0.94,1.05], bottom:true, curious:0.3, colors:['grey','olive'] }
 };
 const HUNGER_SECS = 150;   // seconds of play for a full fish to become starving
 const MAX_FISH = 40;
@@ -483,12 +489,12 @@ function pickWander(f, s, rest){
   f.wt = rand(3,7);
 }
 function nearestFood(f, s){
-  let best=null, bd=Infinity; const range = (s.greedy?560:400)*S;
+  let best=null, bd=Infinity; const range = (s.greedy?560:s.bottom?520:400)*S;
   for(const p of food){
     if(p.gone) continue;
-    if(s.bottom){ if(p.state!=='settled' && p.y < sandY-70*S) continue; }
-    else if(p.state==='settled') continue;
-    const d = Math.hypot(p.x-f.x, p.y-f.y);
+    if(s.bottom){ if(p.state!=='settled' && p.y < sandY-90*S) continue; }
+    else if(p.state==='settled' || p.kind==='wafer') continue;
+    const d = Math.hypot(p.x-f.x, p.y-f.y) * (s.bottom && p.kind==='wafer' ? 0.65 : 1);
     if(d<range && d<bd){ bd=d; best=p; }
   }
   return best;
@@ -526,10 +532,12 @@ function updateFish(f, dt){
   // Remember where this fish spends its time (3x3 grid of the tank)
   const cell = clamp(Math.floor((f.y-surfaceY)/(sandY-surfaceY)*3),0,2)*3 + clamp(Math.floor(f.x/W*3),0,2);
   f.spots[cell] += dt;
-  // Betta extras: gulps air at the surface and picks on guppies
-  if(f.sp==='betta'){
-    f.gulpT = (f.gulpT ?? rand(8,20)) - dt;
+  // Labyrinth/lung breathers: bettas and Senegal bichirs gulp air at the surface
+  if(f.sp==='betta' || f.sp==='bichir'){
+    f.gulpT = (f.gulpT ?? rand(10,24)) - dt;
     if(f.gulpT<=0 && !f.gulping) f.gulping = true;
+  }
+  if(f.sp==='betta'){
     f.chaseCd = (f.chaseCd ?? rand(6,12)) - dt;
     if(f.chaseCd<=0 && !(f.chase>0) && light>0.45){
       let best=null, bd=170*S;
@@ -546,13 +554,24 @@ function updateFish(f, dt){
   const gasping = chem.temp>85.5 && !s.bottom;
   const top = surfaceY + ((hungry || f.gulping || gasping) ? L*0.25 : L*0.7);
   const bot = sandAt(f.x) - (s.bottom ? L*0.22 : L*0.8);
-  // Adult angelfish will eat small tetras when they're hungry
+  // Predators: adult angelfish eat tetras; leaf fish & bichirs ambush tetras and guppies
   if(f.sp==='angel' && !night && f.hunger>0.7 && f.growth>=1 && f.fear<0.3){
     const mx=f.x+(f.face>=0?1:-1)*L*0.4;
     for(const o of fish){ if(o.sp!=='tetra' || o.dead) continue;
       if(Math.hypot(o.x-mx,o.y-f.y)<L*0.45 && Math.random()<dt*0.15){ o.dead=true; o.deadT=99; o.eaten=true; f.hunger=Math.max(0,f.hunger-0.5); audio.nibble();
         if(selected===o) closeCard();
         showHint(`${f.name} the angelfish ate ${o.name} the neon tetra. Adult angelfish eat small fish, especially when they're hungry.`,7500); break; } }
+  }
+  let prey = null;
+  if((f.sp==='leaf' || f.sp==='bichir') && !night && f.hunger>(f.sp==='leaf'?0.45:0.55) && f.fear<0.3){
+    const hr = (f.sp==='leaf' ? 140 : 120)*S;
+    let bd = hr;
+    for(const o of fish){
+      if((o.sp!=='tetra' && o.sp!=='guppy') || o.dead) continue;
+      if(f.sp==='bichir' && o.y < sandY - 120*S) continue;
+      const d = Math.hypot(o.x-f.x, o.y-f.y);
+      if(d < bd){ bd=d; prey=o; }
+    }
   }
   let ax=0, ay=0, state='Exploring';
   const steer = (tx,ty,spd,arrive,w) => {
@@ -568,8 +587,16 @@ function updateFish(f, dt){
     const target = hungry ? nearestFood(f,s) : null;
     if(target){
       const d = steer(target.x, target.y, maxS*1.25, L*1.5, 3);
-      state = target.state==='settled' ? 'Eating leftovers' : 'Chasing food';
-      if(d < L*0.6){ target.gone = true; audio.nibble(); f.hunger = Math.max(0, f.hunger-0.18); f.pause = 0.25; }
+      state = target.kind==='wafer' ? 'Eating a sinking wafer' : target.state==='settled' ? 'Eating leftovers' : 'Chasing food';
+      if(d < L*0.6){ target.gone = true; audio.nibble(); f.hunger = Math.max(0, f.hunger-(target.kind==='wafer'?0.45:0.18)); f.pause = 0.25; }
+    } else if(prey){
+      const d = steer(prey.x, prey.y, maxS*(f.sp==='leaf'?2.8:1.9), 0, 4);
+      state = f.sp==='leaf' ? `Ambushing ${prey.name}` : `Hunting ${prey.name}`;
+      if(d < L*0.52){
+        prey.dead=true; prey.deadT=99; prey.eaten=true; f.hunger=Math.max(0,f.hunger-0.6); f.pause=0.6; audio.nibble();
+        if(selected===prey) closeCard();
+        showHint(`${f.name} the ${s.name.toLowerCase()} ambushed ${prey.name} the ${SPECIES[prey.sp].name.toLowerCase()}. Keep predators well fed!`,7500);
+      }
     } else if(f.scratch>0){
       f.scratch-=dt; steer(f.sx, sandAt(f.sx)-L*0.3, maxS*1.2, 0, 3); state='Scratching on the sand (itchy)';
     } else if(gasping){
@@ -594,7 +621,7 @@ function updateFish(f, dt){
       else {
         if(f.wt<=0 || Math.hypot(f.wx-f.x,f.wy-f.y)<25*S) pickWander(f,s,false);
         f.wt -= dt; steer(f.wx, f.wy, maxS*0.7, 80*S, 1.2);
-        state = s.bottom ? 'Cruising the sand' : 'Exploring';
+        state = f.sp==='leaf' ? 'Drifting like a leaf' : s.bottom ? 'Cruising the sand' : 'Exploring';
       }
       if(s.bottom){
         if(f.pause<=0 && Math.random()<dt*0.15) f.pause = rand(1,2.5);
@@ -635,7 +662,7 @@ function updateFish(f, dt){
   f.x = clamp(f.x + f.vx*dt, L*0.5, W-L*0.5);
   f.y = clamp(f.y + f.vy*dt, surfaceY+L*0.2, sandAt(f.x)-L*0.15);
   if(Math.abs(f.vx) > 4*S){ f.face += (Math.sign(f.vx)-f.face)*Math.min(1,dt*5); }
-  const tt = clamp(Math.atan2(f.vy, Math.abs(f.vx)+6*S), -0.5, 0.5);
+  const tt = f.sp==='leaf' && !prey && f.fear<0.3 ? 0.28 + Math.sin(f.tailT*0.25)*0.08 : clamp(Math.atan2(f.vy, Math.abs(f.vx)+6*S), -0.5, 0.5);
   f.tilt += (tt-f.tilt)*Math.min(1,dt*4);
   f.tailT += dt*(5 + Math.min(16, v/(S*5)));
   f.state = state;
@@ -870,7 +897,54 @@ function drawRainbow(L,f,m){
   shadeBody(o,L); pectoral(o,L,m,[230,230,235],0.4);
   eye(o.x0-o.len*0.12,-L*0.03,Math.max(1.5,L*0.04),'#c8b46a');
 }
-const RENDER = { tetra:drawTetra, guppy:drawGuppy, angel:drawAngel, cory:drawCory, betta:drawBetta, rainbow:drawRainbow };
+function drawLeaf(L,f,m){
+  const o=outline(L,{bl:0.78,ht:0.24,hb:0.22,peak:0.46,ped:0.22});
+  const pal = f.color==='olive' ? ['#4a522a','#747c44','#5a6032'] : f.color==='tan' ? ['#7a5c38','#b4905c','#8c6c42'] : ['#4e3422','#7d5638','#593c26'];
+  const fc = [180,175,155];
+  fin(edge(o,0.45,-1),[o.x0-o.len*0.58,-L*0.3],[o.x0-o.len*0.8,-L*0.26],[o.x0-o.len*0.86,-L*0.16],edge(o,0.88,-1),fc,0.35,L,4);
+  fin(edge(o,0.48,1),[o.x0-o.len*0.62,L*0.28],[o.x0-o.len*0.82,L*0.24],[o.x0-o.len*0.88,L*0.15],edge(o,0.9,1),fc,0.35,L,4);
+  tailFin(o,L,m,{base:0.05,len:0.18,spread:0.13,fork:0,col:fc,a:0.32,rays:6});
+  fillBody(o,L,pal);
+  ctx.save(); tracePath(o); ctx.clip();
+  // Mottled dead-leaf spots and a central leaf-vein midrib
+  const r=seeded(f.seed); ctx.fillStyle='rgba(30,20,10,0.34)';
+  for(let i=0;i<14;i++){ ctx.beginPath(); ctx.ellipse(o.x0-o.len*(0.15+r()*0.75),(r()-0.5)*L*0.36,L*(0.03+r()*0.06),L*(0.015+r()*0.035),r()*3,0,Math.PI*2); ctx.fill(); }
+  ctx.strokeStyle='rgba(25,18,10,0.45)'; ctx.lineWidth=Math.max(1,L*0.014);
+  ctx.beginPath(); ctx.moveTo(o.x0,0); ctx.lineTo(o.x0-o.len,0); ctx.stroke();
+  ctx.lineWidth=Math.max(0.7,L*0.008);
+  for(let i=1;i<=4;i++){ const x=o.x0-o.len*(0.2+i*0.15); ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x-L*0.09,-L*0.12); ctx.moveTo(x,0); ctx.lineTo(x-L*0.09,L*0.12); ctx.stroke(); }
+  ctx.restore();
+  shadeBody(o,L); pectoral(o,L,m,fc,0.3);
+  // Signature chin barbel (looks like a leaf stem)
+  ctx.strokeStyle=pal[0]; ctx.lineWidth=Math.max(1.2,L*0.016); ctx.lineCap='round';
+  ctx.beginPath(); ctx.moveTo(o.x0-L*0.02,L*0.03); ctx.quadraticCurveTo(o.x0+L*0.05,L*0.05,o.x0+L*0.08,L*0.1); ctx.stroke();
+  eye(o.x0-o.len*0.18,-L*0.02,Math.max(1.5,L*0.036),'#b89348');
+}
+function drawBichir(L,f,m){
+  const o=outline(L,{bl:0.86,ht:0.072,hb:0.068,peak:0.26,ped:0.58});
+  const olive=f.color==='olive';
+  const pal = olive ? ['#4e5a42','#889675','#c2cbb2'] : ['#5b6064','#989ea0','#d4d8d6'];
+  const fc = olive ? [136,150,117] : [152,158,160];
+  // Iconic row of dorsal finlets along the back
+  for(let i=0;i<8;i++){
+    const u=0.34+i*0.072, p0=edge(o,u,-1), p1=edge(o,u+0.045,-1);
+    fin(p0,[p0[0]-L*0.01,p0[1]-L*0.065],[p0[0]-L*0.05,p0[1]-L*0.06],[p1[0]-L*0.02,p1[1]-L*0.02],p1,fc,0.8,L,2);
+  }
+  fin(edge(o,0.72,1),[o.x0-o.len*0.8,L*0.12],[o.x0-o.len*0.92,L*0.1],[o.x0-o.len*0.94,L*0.06],edge(o,0.94,1),fc,0.65,L,3);
+  tailFin(o,L,m,{base:0.04,len:0.15,spread:0.085,fork:0,col:fc,a:0.82,rays:8});
+  fillBody(o,L,pal);
+  scales(o,L,'rgba(255,255,255,0.16)');
+  shadeBody(o,L);
+  // Fleshy lobed pectoral fin
+  const px=o.x0-o.len*0.2, py=L*0.03, fl=Math.sin(m.t*2.4+m.seed)*0.3;
+  ctx.save(); ctx.translate(px,py); ctx.rotate(0.55+fl);
+  ctx.beginPath(); ctx.ellipse(-L*0.05,0,L*0.065,L*0.026,0,0,Math.PI*2); ctx.fillStyle=rgba(fc,0.78); ctx.fill(); ctx.restore();
+  // Tiny nostril barbels
+  ctx.strokeStyle=pal[0]; ctx.lineWidth=Math.max(0.8,L*0.008);
+  ctx.beginPath(); ctx.moveTo(o.x0-L*0.015,-L*0.02); ctx.lineTo(o.x0+L*0.025,-L*0.04); ctx.stroke();
+  eye(o.x0-o.len*0.1,-L*0.022,Math.max(1.4,L*0.022),'#c8b878');
+}
+const RENDER = { tetra:drawTetra, guppy:drawGuppy, angel:drawAngel, cory:drawCory, betta:drawBetta, rainbow:drawRainbow, leaf:drawLeaf, bichir:drawBichir };
 
 function drawFish(f, t){
   const s=SPECIES[f.sp], L=s.len*S*f.size;
@@ -969,13 +1043,18 @@ function drawSurface(t){
 function dropFood(x){
   audio.feed();
   const cols=['#e8742f','#d9452f','#f2b33a','#c9662b'];
-  for(let i=0;i<7;i++) food.push({ x:clamp(x+rand(-22,22)*S,10,W-10), y:surfaceY+3, state:'float', t:0, ft:rand(0.8,2.6), ph:rand(0,6), rot:rand(0,3), r:rand(2,3.4)*S, c:pick(cols), gone:false });
+  for(let i=0;i<7;i++) food.push({ kind:'flake', x:clamp(x+rand(-22,22)*S,10,W-10), y:surfaceY+3, state:'float', t:0, ft:rand(0.8,2.6), ph:rand(0,6), rot:rand(0,3), r:rand(2,3.4)*S, c:pick(cols), gone:false });
+}
+function dropWafer(x){
+  audio.bubble();
+  const cols=['#3d5e2a','#4c6930','#594a2c'];
+  for(let i=0;i<2;i++) food.push({ kind:'wafer', x:clamp(x+rand(-14,14)*S,14,W-14), y:surfaceY+4, state:'sink', t:0, ft:0, ph:rand(0,6), rot:rand(0,3), r:4.5*S, c:pick(cols), gone:false });
 }
 function updateFood(dt, t){
   for(const p of food){
     if(p.gone) continue; p.t+=dt;
     if(p.state==='float'){ p.y=surfaceY+3+Math.sin(t*3+p.ph)*S; p.x+=Math.sin(t*0.5+p.ph)*5*S*dt; if(p.t>p.ft) p.state='sink'; }
-    else if(p.state==='sink'){ p.y+=16*S*dt; p.x+=Math.sin(p.t*2+p.ph)*10*S*dt; p.rot+=dt*1.5;
+    else if(p.state==='sink'){ const spd=p.kind==='wafer'?62:16; p.y+=spd*S*dt; p.x+=Math.sin(p.t*2+p.ph)*(p.kind==='wafer'?4:10)*S*dt; p.rot+=dt*(p.kind==='wafer'?0.6:1.5);
       const gy=sandAt(p.x)-1; if(p.y>=gy){ p.y=gy; p.state='settled'; } }
   }
   food = food.filter(p=>!p.gone);
@@ -1025,9 +1104,16 @@ function ichNotice(f){
 }
 function drawFood(list){
   for(const p of list){
-    ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot);
-    ctx.fillStyle = p.state==='settled' ? '#8a6a3c' : p.c;
-    ctx.fillRect(-p.r,-p.r*0.6,p.r*2,p.r*1.2); ctx.restore();
+    ctx.save(); ctx.translate(p.x,p.y);
+    if(p.kind==='wafer'){
+      ctx.fillStyle = p.c; ctx.strokeStyle = 'rgba(20,30,15,0.45)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.ellipse(0,0,p.r,p.r*0.58,0,0,Math.PI*2); ctx.fill(); ctx.stroke();
+    } else {
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.state==='settled' ? '#8a6a3c' : p.c;
+      ctx.fillRect(-p.r,-p.r*0.6,p.r*2,p.r*1.2);
+    }
+    ctx.restore();
   }
 }
 let bubbleAcc=0;
@@ -1110,6 +1196,8 @@ function addFish(sp){
   fish.push(f); ripples.push({x:f.x,y:surfaceY+4,t:0}); audio.splash();
   updateChem(0);
   if(stocking>1) showHint(`Added a ${SPECIES[sp].name.toLowerCase()}, but the tank is now overstocked (${Math.round(stocking*100)}%). Ammonia will build up.`,6500);
+  else if(sp==='leaf') showHint('Added an Amazon leaf fish. It drifts like a dead leaf and ambushes small fish when hungry.', 6000);
+  else if(sp==='bichir') showHint('Added a Senegal bichir. It cruises the sand, loves sinking wafers, and hunts small fish near the bottom.', 6000);
   else showHint(sp==='betta' ? 'Added a betta. Keep an eye on your guppies, bettas like to chase long fins.' : `Added a ${SPECIES[sp].name.toLowerCase()}. New fish are nervous for a little while.`, 5500);
   save();
 }
@@ -1120,7 +1208,8 @@ let hintTimer=0;
 function showHint(text, ms=4500){ hintEl.textContent=text; hintEl.classList.add('show'); clearTimeout(hintTimer); hintTimer=setTimeout(()=>hintEl.classList.remove('show'),ms); }
 const HINTS={
   tap:'Tap the glass to startle the fish. Click a fish to meet it.',
-  feed:'Click anywhere to drop a pinch of food. Leftovers sink and cloud the water.',
+  feed:'Click anywhere to drop a pinch of flakes for top and mid-water fish.',
+  wafer:'Click anywhere to drop sinking wafers straight to bottom dwellers like cories and bichirs.',
   clean:'Drag to wipe algae off the glass and siphon leftover food from the sand.'
 };
 const toolBtns=[...document.querySelectorAll('[data-tool]')];
@@ -1165,7 +1254,7 @@ resetBtn.addEventListener('click',()=>{
 window.addEventListener('keydown',e=>{
   if(e.metaKey||e.ctrlKey||e.altKey) return;
   if(e.target && e.target.tagName==='INPUT') return;
-  if(e.key==='1') setTool('tap'); else if(e.key==='2') setTool('feed'); else if(e.key==='3') setTool('clean');
+  if(e.key==='1') setTool('tap'); else if(e.key==='2') setTool('feed'); else if(e.key==='w'||e.key==='W') setTool('wafer'); else if(e.key==='3') setTool('clean');
   else if(e.key==='4') (picker.hidden?openPicker():closePicker());
   else if(e.key==='l'||e.key==='L') setLights(!lightsOn);
   else if(e.key==='p'||e.key==='P') cycleSpeed();
@@ -1188,6 +1277,7 @@ cv.addEventListener('pointerdown',e=>{
     if(hit) openCard(hit); else if(e.clientY>surfaceY) tapGlass(e.clientX,e.clientY);
   }
   else if(tool==='feed') dropFood(e.clientX);
+  else if(tool==='wafer') dropWafer(e.clientX);
   else if(tool==='clean') wipe(e.clientX,e.clientY);
 });
 cv.addEventListener('pointermove',e=>{ setPointer(e); if(pointer.down && tool==='clean') wipe(e.clientX,e.clientY); });
@@ -1358,7 +1448,7 @@ function save(){
         b:+f.bold.toFixed(2), a:+f.appetite.toFixed(2), q:+f.curious.toFixed(2), e:+f.energy.toFixed(2),
         hp:+f.health.toFixed(3), born:f.born, sp9:f.spots.map(v=>Math.round(v)) })),
       algae:Array.from(algae,a=>Math.round(a*100)),
-      settled:food.filter(p=>p.state==='settled').map(p=>+(p.x/W).toFixed(3)) }));
+      settled:food.filter(p=>p.state==='settled').map(p=>({ x:+(p.x/W).toFixed(3), k:p.kind==='wafer'?'w':'f' })) }));
   }catch(_){}
 }
 function restore(){
@@ -1387,7 +1477,7 @@ function restore(){
   if(!d.rb){ fish.push(makeFish('betta')); for(let i=0;i<4;i++) fish.push(makeFish('rainbow')); }  // one-time addition to older tanks
   algae = new Float32Array(AW*AH);
   if(Array.isArray(d.algae)) d.algae.forEach((v,i)=>{ if(i<algae.length) algae[i]=clamp(v/100 + hours*0.04*Math.random(),0,1); });
-  food = (d.settled||[]).map(fx=>{ const x=fx*W; return { x, y:sandAt(x)-1, state:'settled', t:0, ft:0, ph:0, rot:Math.random()*3, r:2.6*S, c:'#8a6a3c', gone:false }; });
+  food = (d.settled||[]).map(item=>{ const fx=typeof item==='number'?item:item.x, w=item&&item.k==='w', x=fx*W; return { kind:w?'wafer':'flake', x, y:sandAt(x)-1, state:'settled', t:0, ft:0, ph:0, rot:Math.random()*3, r:(w?4.5:2.6)*S, c:w?'#3d5e2a':'#8a6a3c', gone:false }; });
   lightsOn = d.lightsOn!==false; light = lightsOn?1:0; lightBtn.setAttribute('aria-pressed', String(lightsOn));
   const fed = 1 - fish.reduce((a,f)=>a+f.hunger,0)/fish.length;
   if(hours>0.05 && fish.some(f=>f.health<0.5)) setTimeout(()=>showHint('Welcome back. Some of your fish are sick. Feed them and keep the water clean.',7000),400);
