@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GitHub Pages, step by step</title>
+<meta name="claude:search" content="An interactive beginner's guide to putting a web page online with GitHub and GitHub Pages. Learners practice in a clickable, simplified mock of the site: make an account, create a repository, add index.html, commit it, turn on Pages and visit the live address. Also includes a Git practice terminal with lessons on init, add, commit, push and pull, a URL builder, a real-world checklist, troubleshooting fixes and a short quiz. Four colour schemes (light, dark, ocean and sunset) with a bright accent; a tutorial, walkthrough or web hosting lesson.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1a19);--ink:light-dark(#111,#f1f1ee);--soft:light-dark(#55554f,#b5b5ad);--con:light-dark(#d8d8d4,#2c2c2a);--con2:light-dark(#efefec,#232321);--line:light-dark(#111,#f1f1ee);--y:#ffe600;--ok:light-dark(#0b7a3b,#5fd28f);--bad:light-dark(#b3261e,#ff8a80);--card:light-dark(#fff,#20201f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-scheme=light]{color-scheme:light;--bg:#fff;--ink:#111;--soft:#55554f;--con:#d8d8d4;--con2:#efefec;--line:#111;--y:#ffe600;--card:#fff;--ok:#0b7a3b;--bad:#b3261e}
+:root[data-scheme=dark]{color-scheme:dark;--bg:#1a1a19;--ink:#f1f1ee;--soft:#b5b5ad;--con:#2c2c2a;--con2:#232321;--line:#f1f1ee;--y:#ffe600;--card:#20201f;--ok:#5fd28f;--bad:#ff8a80}
+:root[data-scheme=ocean]{color-scheme:light;--bg:#f3f9ff;--ink:#0a2540;--soft:#3d5a78;--con:#cde3f8;--con2:#e3f0fc;--line:#0a2540;--y:#5fd3ff;--card:#fff;--ok:#0b6b4f;--bad:#b3261e}
+:root[data-scheme=sunset]{color-scheme:light;--bg:#fff8f2;--ink:#2a1208;--soft:#7a4a33;--con:#ffd8c2;--con2:#ffeadd;--line:#2a1208;--y:#ff9f5e;--card:#fff;--ok:#0b7a3b;--bad:#a8201a}
+.schemes{display:flex;gap:6px;align-items:center}
+.schemes button{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0;display:grid;place-items:center}
+.schemes button[aria-pressed=true]{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--line)}
+.schemes button i{width:18px;height:18px;border-radius:50%;border:2px solid #111}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.05;margin:0 0 .4em;font-weight:800}
+h2{font-size:clamp(28px,4vw,42px)}h3{font-size:20px;line-height:1.2}
+p{max-width:68ch}
+code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.92em}code{overflow-wrap:anywhere;background:var(--con2);padding:1px 5px;border-radius:4px}
+pre,.scroll{overflow-x:auto}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+button,select,input,textarea{font:inherit;color:inherit}
+.btn{min-height:44px;padding:10px 18px;border:2px solid var(--line);background:var(--bg);border-radius:8px;font-weight:700;cursor:pointer}
+a.btn{color:var(--ink)}a.btn.pri{color:#111}
+.btn.pri{background:var(--y);color:#111;border-color:var(--line)}
+.btn:hover{transform:translateY(-1px)}
+:focus-visible{outline:3px solid var(--y);outline-offset:2px;box-shadow:0 0 0 5px #111}
+.lede{font-size:clamp(17px,2vw,20px);color:var(--soft)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header nav{align-items:center;display:flex;gap:6px 18px;flex-wrap:wrap;font-weight:600;padding:14px max(5vw,16px);border-bottom:2px solid var(--line)}
+header nav a{color:inherit;text-decoration:none;padding:6px 0}header nav a:hover{text-decoration:underline;text-decoration-color:var(--y);text-decoration-thickness:4px}
+header nav b{margin-right:auto}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:clamp(20px,4vw,56px);align-items:center}
+.hero h1{font-size:clamp(36px,5.5vw,52px)}
+.hero svg{width:100%;height:auto;display:block}
+@media(max-width:820px){.hero{grid-template-columns:1fr}}
+.dot{animation:travel 5s ease-in-out infinite}
+@keyframes travel{0%{transform:translate(0,0)}40%{transform:translate(300px,0)}50%{transform:translate(300px,0)}90%{transform:translate(600px,0)}100%{transform:translate(600px,0)}}
+.hero .big3{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+</style>
+<header>
+<nav class="scroll" aria-label="Sections"><b>GitHub Pages, step by step</b><a href="#idea">The idea</a><a href="#words">Words</a><a href="#practice">Practice</a><a href="#address">Your address</a><a href="#real">Do it for real</a><a href="#update">Updating</a><a href="#git">Git</a><a href="#fix">Fixes</a><a href="#quiz">Quiz</a><span class="schemes" role="group" aria-label="Colour scheme"><button data-s="light" title="Light" aria-label="Light colours" style="background:#fff"><i style="background:#ffe600"></i></button><button data-s="dark" title="Dark" aria-label="Dark mode" style="background:#1a1a19"><i style="background:#ffe600"></i></button><button data-s="ocean" title="Ocean" aria-label="Ocean colours" style="background:#cde3f8"><i style="background:#5fd3ff"></i></button><button data-s="sunset" title="Sunset" aria-label="Sunset colours" style="background:#ffd8c2"><i style="background:#ff9f5e"></i></button></span></nav>
+<section class="band" id="idea"><div class="wrap hero">
+<div>
+<h1>Put your web page online, free, in six clicks</h1>
+<p class="lede">GitHub stores your files in an online folder. GitHub Pages turns that folder into a real website with an address anyone can visit. You don't need to install anything or know any commands.</p>
+<div class="big3"><a class="btn pri" href="#practice" style="text-decoration:none;display:inline-flex;align-items:center">Practice it safely first</a><a class="btn" href="#real" style="text-decoration:none;display:inline-flex;align-items:center">Skip to the real steps</a></div>
+</div>
+<svg viewBox="0 0 900 330" role="img" aria-label="Your file travels from your computer, into a GitHub repository, and out to a public web address">
+<defs><linearGradient id="scr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2b29"/><stop offset="1" stop-color="#111"/></linearGradient></defs>
+<!-- laptop -->
+<ellipse cx="150" cy="262" rx="125" ry="10" fill="var(--con)"/>
+<rect x="50" y="90" width="200" height="135" rx="10" fill="url(#scr)" stroke="var(--line)" stroke-width="3"/>
+<rect x="64" y="104" width="172" height="107" rx="3" fill="#fff"/>
+<rect x="76" y="116" width="70" height="8" rx="2" fill="#111"/><rect x="76" y="132" width="140" height="6" rx="2" fill="#d8d8d4"/><rect x="76" y="144" width="120" height="6" rx="2" fill="#d8d8d4"/><rect x="76" y="156" width="130" height="6" rx="2" fill="#d8d8d4"/><rect x="76" y="176" width="54" height="22" rx="3" fill="var(--y)" stroke="#111" stroke-width="2"/>
+<path d="M30 228h240l-16 26H46z" fill="var(--con)" stroke="var(--line)" stroke-width="3" stroke-linejoin="round"/>
+<text x="150" y="300" text-anchor="middle" font-weight="800" font-size="22" fill="var(--ink)">Your computer</text>
+<text x="150" y="322" text-anchor="middle" font-size="16" fill="var(--soft)">index.html</text>
+<!-- folder -->
+<path d="M360 110h55l16 18h109v130H360z" fill="var(--con)" stroke="var(--line)" stroke-width="3" stroke-linejoin="round"/>
+<path d="M360 140h180v118H360z" fill="var(--bg)" stroke="var(--line)" stroke-width="3"/>
+<g font-family="JetBrains Mono,monospace" font-size="14" fill="var(--ink)"><text x="376" y="170">README.md</text><text x="376" y="196" font-weight="600">index.html</text><text x="376" y="222">style.css</text><text x="376" y="248">cat.png</text></g>
+<text x="450" y="300" text-anchor="middle" font-weight="800" font-size="22" fill="var(--ink)">Repository</text>
+<text x="450" y="322" text-anchor="middle" font-size="16" fill="var(--soft)">your online folder</text>
+<!-- globe browser -->
+<rect x="640" y="96" width="230" height="162" rx="10" fill="var(--bg)" stroke="var(--line)" stroke-width="3"/>
+<path d="M640 106a10 10 0 0 1 10-10h210a10 10 0 0 1 10 10v22H640z" fill="var(--con)"/>
+<line x1="640" y1="128" x2="870" y2="128" stroke="var(--line)" stroke-width="3"/>
+<circle cx="656" cy="112" r="4" fill="var(--line)"/><circle cx="670" cy="112" r="4" fill="var(--line)"/>
+<rect x="684" y="104" width="174" height="16" rx="8" fill="var(--bg)"/>
+<text x="692" y="116" font-size="11" font-family="JetBrains Mono,monospace" fill="var(--ink)">you.github.io/site</text>
+<circle cx="755" cy="192" r="46" fill="var(--y)" stroke="#111" stroke-width="3"/>
+<ellipse cx="755" cy="192" rx="20" ry="46" fill="none" stroke="#111" stroke-width="3"/>
+<path d="M709 192h92M716 168h78M716 216h78" stroke="#111" stroke-width="3" fill="none"/>
+<text x="755" y="300" text-anchor="middle" font-weight="800" font-size="22" fill="var(--ink)">The web</text>
+<text x="755" y="322" text-anchor="middle" font-size="16" fill="var(--soft)">anyone can visit</text>
+<!-- arrows -->
+<g stroke="var(--line)" stroke-width="3" fill="none" stroke-dasharray="7 7"><path d="M272 170h74"/><path d="M552 170h74"/></g>
+<path d="M346 162l12 8-12 8zM626 162l12 8-12 8z" fill="var(--line)"/>
+<text x="310" y="150" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ink)">upload</text>
+<text x="590" y="150" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ink)">Pages</text>
+<rect class="dot" x="140" y="160" width="20" height="20" rx="3" fill="var(--y)" stroke="#111" stroke-width="2.5"/>
+</svg>
+</div></section>
+</header>
+
+<style>
+#words{background:var(--con)}
+.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px;background:var(--line);border:2px solid var(--line);margin-top:20px}
+.terms div{background:var(--bg);padding:18px 20px}
+.terms dt{font-weight:800;font-size:22px;line-height:1.1}
+.terms dd{margin:6px 0 0;color:var(--soft)}
+.terms .like{display:block;margin-top:8px;color:var(--ink);font-weight:600}
+</style>
+<section class="band" id="words"><div class="wrap">
+<h2>Six words do all the work</h2>
+<p>You'll see these on every screen. Each one has an everyday match.</p>
+<dl class="terms">
+<div><dt>Repository</dt><dd>A project folder that lives on GitHub. People say "repo" for short.<span class="like">Like a binder for one project.</span></dd></div>
+<div><dt>Commit</dt><dd>Saving a change, with a short note about what changed. GitHub keeps every commit, so you can always go back.<span class="like">Like pressing Save, plus a sticky note.</span></dd></div>
+<div><dt>index.html</dt><dd>The file a website opens first. It must be named exactly this, all lowercase, in the top of your repo.<span class="like">Like the cover page of the binder.</span></dd></div>
+<div><dt>Branch</dt><dd>A version of your files. You'll only use the main one, called <code>main</code>.<span class="like">Like the final copy, not the draft.</span></dd></div>
+<div><dt>GitHub Pages</dt><dd>A free setting that publishes a repo as a website.<span class="like">Like pinning the binder's pages to a public board.</span></dd></div>
+<div><dt>Public</dt><dd>Anyone can see the repo and its files. Free accounts need a public repo to use Pages.<span class="like">Never put passwords or private info in it.</span></dd></div>
+</dl>
+</div></section>
+
+<style>
+#practice .sim{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr) minmax(0,280px);gap:20px;margin-top:22px;align-items:start}
+@media(max-width:1100px){#practice .sim{grid-template-columns:minmax(0,220px) minmax(0,1fr)}#coach{grid-column:1/-1}}
+@media(max-width:720px){#practice .sim{grid-template-columns:1fr}}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.steps li{display:flex;gap:10px;align-items:center;padding:10px 12px;border:2px solid var(--con);border-radius:8px;font-weight:600;color:var(--soft)}
+.steps li span{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;border:2px solid currentColor;font-size:14px}
+.steps li.now{border-color:var(--line);color:var(--ink);background:var(--y);color:#111}
+.steps li.done{color:var(--ink)}.steps li.done span{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+@media(max-width:720px){.steps{grid-template-columns:repeat(6,minmax(0,1fr))}.steps li{justify-content:center;padding:8px 4px}.steps li b{display:none}}
+.win{border:3px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card);box-shadow:8px 8px 0 var(--con)}
+.bar{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--con);border-bottom:2px solid var(--line)}
+.bar i{width:11px;height:11px;border-radius:50%;background:var(--line);flex:none}
+.addr{flex:1;background:var(--bg);border-radius:999px;padding:4px 14px;font:13px "JetBrains Mono",monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag{font-size:13px;color:var(--soft);margin:8px 0 0}
+#screen{min-height:380px;font-size:15px}
+.gh-top{display:flex;align-items:center;gap:10px;padding:10px 14px;background:light-dark(#24292f,#0d1117);color:#fff;position:relative}
+.gh-top .logo{font-weight:800;margin-right:auto}
+.gh-top button{background:transparent;border:1.5px solid #8b949e;color:#fff;border-radius:6px;min-height:36px;padding:4px 10px;cursor:pointer}
+.av{width:30px;height:30px;border-radius:50%;background:var(--y);color:#111;display:grid;place-items:center;font-weight:800;font-size:13px}
+.menu{position:absolute;right:52px;top:48px;background:var(--card);color:var(--ink);border:1.5px solid var(--soft);border-radius:8px;padding:6px;display:grid;min-width:200px;z-index:2;box-shadow:0 8px 20px #0003}
+.menu button{background:none;border:0;text-align:left;padding:10px 12px;border-radius:6px;cursor:pointer;min-height:40px}
+.menu button:hover{background:var(--con2)}
+.pad{padding:18px}
+.gbtn{min-height:38px;padding:6px 14px;border:1.5px solid var(--soft);background:var(--con2);border-radius:6px;cursor:pointer;font-weight:600}
+.gbtn.go{background:#1f883d;color:#fff;border-color:#1a7f37}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;position:relative}
+.fld{display:grid;gap:4px;margin:12px 0}
+.fld label{font-weight:700;font-size:14px}
+.fld input,.fld select,.fld textarea{font-size:16px;padding:8px 10px;border:1.5px solid var(--soft);border-radius:6px;background:var(--bg);width:100%}
+.fld textarea{font-family:"JetBrains Mono",monospace;font-size:13px;min-height:150px}
+.tabs{display:flex;gap:4px;border-bottom:1.5px solid var(--con);padding:0 14px;overflow-x:auto}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 10px;cursor:pointer;min-height:44px;white-space:nowrap}
+.tabs button.on{border-color:#fd8c73;font-weight:700}
+.files{border:1.5px solid var(--con);border-radius:8px;margin-top:12px}
+.files div{padding:10px 14px;border-top:1.5px solid var(--con);font-family:"JetBrains Mono",monospace;font-size:14px}
+.files div:first-child{border-top:0;background:var(--con2);font-family:inherit;font-size:13px}
+.repohead{padding:14px 14px 4px;font-size:18px}
+.set{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:16px}
+@media(max-width:520px){.set{grid-template-columns:1fr}}
+.side{display:grid;gap:2px;align-content:start}
+.side button{background:none;border:0;text-align:left;padding:8px 10px;border-radius:6px;cursor:pointer;min-height:40px}
+.side button:hover{background:var(--con2)}
+.side small{padding:10px 10px 2px;color:var(--soft);font-size:13px}
+.radio{display:flex;gap:10px;align-items:flex-start;padding:10px;border:1.5px solid var(--con);border-radius:8px;margin-top:8px;cursor:pointer}
+.radio input{width:20px;height:20px;margin-top:2px;flex:none}
+.live{background:light-dark(#dafbe1,#12351f);border:1.5px solid #1f883d;border-radius:8px;padding:12px 14px}
+.prog{height:12px;border:2px solid var(--line);border-radius:999px;overflow:hidden;margin:14px 0}
+.prog div{height:100%;width:0;background:var(--y);transition:width .25s linear}
+#site{width:100%;height:380px;border:0;display:block;background:#fff}
+#fb{min-height:52px;margin-top:12px;padding:12px 14px;border-radius:8px;font-weight:600}
+#fb.bad{background:light-dark(#fde7e5,#3a1714);color:var(--bad)}
+#fb.ok{background:light-dark(#e3f6ea,#12351f);color:var(--ok)}
+#coach{border:2px solid var(--line);border-radius:12px;padding:18px;background:var(--y);color:#111}
+#coach h3{margin-bottom:6px}
+#coach .why{border-top:2px solid #111;margin-top:12px;padding-top:10px;font-size:15px}
+#coach .btn{background:#fff;color:#111;border-color:#111;margin-top:12px;width:100%}
+#hint{display:none;margin-top:10px;font-weight:700}
+.flash{animation:flash 1.2s ease 2}
+@keyframes flash{50%{box-shadow:0 0 0 4px var(--y),0 0 0 7px #111}}
+</style>
+<section class="band" id="practice"><div class="wrap">
+<h2>Practice on a pretend GitHub</h2>
+<p>This is a simplified practice copy, so nothing you do here goes online. Click through it once and the real site will feel familiar. Buttons have the same names as on github.com.</p>
+<div class="sim">
+<ol class="steps" id="steps"></ol>
+<div>
+<div class="win"><div class="bar"><i></i><i></i><i></i><div class="addr" id="addr">github.com/signup</div></div><div id="screen"></div></div>
+<p class="tag">Practice version — not the real github.com.</p>
+<div id="fb" role="status" aria-live="polite"></div>
+</div>
+<aside id="coach" aria-live="polite"></aside>
+</div>
+</div></section>
+
+<style>
+#address{background:var(--ink);color:var(--bg)}
+#address .lede{color:var(--con)}
+.url{font:clamp(18px,3.4vw,34px)/1.3 "JetBrains Mono",monospace;margin:22px 0;padding:20px;border:2px solid var(--bg);border-radius:10px;overflow-wrap:anywhere}
+.url span{padding:0 2px;border-radius:4px}
+.url .u{background:var(--y);color:#111}.url .r{background:var(--bg);color:var(--ink)}
+.parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px}
+.parts .fld label{color:var(--bg)}
+.parts .fld input{background:var(--bg);color:var(--ink);border-color:var(--bg)}
+.key{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px 24px;margin-top:10px}
+.key p{margin:0}.key b{padding:0 6px;border-radius:4px}
+</style>
+<section class="band" id="address"><div class="wrap">
+<h2>Your web address is built from two names</h2>
+<p class="lede">Type your GitHub username and your repository name. The address updates as you type.</p>
+<div class="parts">
+<div class="fld"><label for="aUser">GitHub username</label><input id="aUser" value="jlee" autocomplete="off" spellcheck="false"></div>
+<div class="fld"><label for="aRepo">Repository name</label><input id="aRepo" value="portfolio" autocomplete="off" spellcheck="false"></div>
+</div>
+<div class="url" id="aUrl"></div>
+<div class="key">
+<p><b class="mono" style="background:var(--y);color:#111">username</b> Always lowercase in the address, even if you typed capitals.</p>
+<p><b class="mono" style="background:var(--bg);color:var(--ink)">repo name</b> Use lowercase and dashes, like <span class="mono">my-first-site</span>. Spaces turn into dashes.</p>
+<p><b>Shortcut:</b> name a repo <span class="mono">username.github.io</span> and it becomes your main address with nothing after the slash.</p>
+</div>
+</div></section>
+
+<style>
+.check{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:0;border-top:2px solid var(--line)}
+.check li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;padding:16px 0;border-bottom:2px solid var(--con)}
+.check input{width:28px;height:28px;margin:4px 0 0;accent-color:#111;cursor:pointer}
+.check h3{margin:0 0 4px}
+.check p{margin:0;color:var(--soft)}
+.check li.got h3{text-decoration:line-through;text-decoration-color:var(--y);text-decoration-thickness:5px}
+.meter{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.meter .track{flex:1 1 240px;height:16px;border:2px solid var(--line);border-radius:999px;overflow:hidden}
+.meter .track div{height:100%;background:var(--y);width:0;transition:width .3s}
+.meter strong{font-size:28px}
+kbd{font:600 .85em "JetBrains Mono",monospace;border:1.5px solid var(--soft);border-bottom-width:3px;border-radius:5px;padding:1px 6px;background:var(--con2);color:var(--ink)}
+</style>
+<section class="band" id="real"><div class="wrap">
+<h2>Now do it on the real github.com</h2>
+<p>Open <a href="https://github.com" style="color:inherit;font-weight:700">github.com</a> in a new tab and tick each step as you finish it. Your ticks are kept in this browser.</p>
+<div class="meter"><div class="track"><div id="mBar"></div></div><strong id="mNum">0 of 7</strong></div>
+<ol class="check" id="check"></ol>
+</div></section>
+
+<style>
+#update{background:var(--con)}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:0;margin-top:20px;border:2px solid var(--line);background:var(--bg)}
+.flow div{padding:18px;border-right:2px solid var(--line)}
+.flow div:last-child{border-right:0}
+.flow strong{display:block;font-size:44px;line-height:1;color:var(--ink);-webkit-text-stroke:0}
+.flow strong::after{content:"";display:block;width:36px;height:8px;background:var(--y);margin:8px 0 10px;border:1.5px solid #111}
+@media(max-width:860px){.flow div{border-right:0;border-bottom:2px solid var(--line)}.flow div:last-child{border-bottom:0}}
+</style>
+<section class="band" id="update"><div class="wrap">
+<h2>Changing your site later takes four moves</h2>
+<p>Every time you commit, GitHub rebuilds your site by itself.</p>
+<div class="flow">
+<div><strong>1</strong><h3>Open the file</h3>In your repo, click <b>index.html</b>.</div>
+<div><strong>2</strong><h3>Click the pencil</h3>The pencil icon means <b>Edit this file</b>. Make your change.</div>
+<div><strong>3</strong><h3>Commit changes</h3>Click the green <b>Commit changes…</b> button, write a short note, confirm.</div>
+<div><strong>4</strong><h3>Wait, then refresh</h3>Give it about a minute, then reload your site's page.</div>
+</div>
+<p style="margin-top:18px">Replacing a file made on your computer? Use <b>Add file → Upload files</b> and drop in the new version with the <i>same name</i>. GitHub swaps it in when you commit.</p>
+</div></section>
+
+<style>
+#git .vs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px;margin:22px 0 8px}
+#git .vs div{border:2px solid var(--line);border-radius:12px;padding:18px 20px;background:var(--card)}
+#git .vs div:first-child{background:var(--y);color:#111;border-color:#111}
+#git .vs h3{font-size:26px}
+#git .vs p{margin:0}
+.inst{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px;background:var(--line);border:2px solid var(--line);margin-top:16px}
+.inst div{background:var(--bg);padding:16px 18px}
+.inst h3{margin-bottom:6px}.inst p{margin:6px 0 0}
+.gsim{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:20px;margin-top:22px;align-items:start}
+@media(max-width:900px){.gsim{grid-template-columns:1fr}}
+.lessons{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:640px;overflow-y:auto;padding-right:4px}
+@media(max-width:900px){.lessons{max-height:none}}
+.lessons li{border:2px solid var(--con);border-radius:8px;padding:10px 12px;color:var(--soft)}
+.lessons li b{display:flex;gap:8px;align-items:center;color:inherit}
+.lessons li b span{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid currentColor;display:grid;place-items:center;font-size:13px}
+.lessons li.done{color:var(--ink)}.lessons li.done b span{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lessons li.now{border-color:var(--line);background:var(--y);color:#111}
+.lessons li .more{display:none;margin-top:8px;font-size:15px}
+.lessons li.now .more{display:block}
+.chip{display:block;width:100%;text-align:left;margin-top:8px;min-height:44px;padding:8px 10px;border:2px solid #111;border-radius:6px;background:#111;color:#f1f1ee;font:13px/1.4 "JetBrains Mono",monospace;cursor:pointer;overflow-wrap:anywhere}
+.chip:hover{background:#2b2b29}
+.chip.act{background:#fff;color:#111;font-family:"Hanken Grotesk",sans-serif;font-weight:700;font-size:15px}
+.term{background:#111;color:#e8e8e3;border:3px solid var(--line);border-radius:12px;overflow:hidden;font:14px/1.5 "JetBrains Mono",ui-monospace,monospace}
+.term .tb{display:flex;align-items:center;gap:8px;padding:8px 12px;background:#2b2b29;color:#bbb;font-size:13px}
+.term .tb i{width:11px;height:11px;border-radius:50%;background:#666;flex:none}
+.term .tb span{margin-right:auto}
+.term .tb button{background:none;border:1.5px solid #777;color:#ddd;border-radius:6px;min-height:34px;padding:2px 10px;cursor:pointer;font:inherit}
+#gOut{height:300px;overflow-y:auto;padding:12px 14px;white-space:pre-wrap;overflow-wrap:anywhere}
+#gOut .c{color:#fff}#gOut .c::before{content:"~/my-first-site $ ";color:var(--y)}
+#gOut .g{color:#7ee787}#gOut .r{color:#ff7b72}#gOut .n{color:#9ec1ff;font-family:"Hanken Grotesk",sans-serif;font-size:15px}#gOut .y{color:#e3b341}
+.term form{display:flex;gap:8px;align-items:center;padding:8px 14px 12px;border-top:1px solid #333}
+.term form label{color:var(--y);flex:none}
+#gIn{flex:1;background:transparent;border:0;color:#fff;font:16px "JetBrains Mono",monospace;min-height:40px;outline:none}
+.term form:focus-within{box-shadow:inset 0 0 0 2px var(--y)}
+.gbtns{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.zones{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border:2px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+@media(max-width:620px){.zones{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.zone{padding:12px;border-right:2px solid var(--line);min-height:170px}
+.zone:last-child{border-right:0}
+@media(max-width:620px){.zone:nth-child(2){border-right:0}.zone:nth-child(-n+2){border-bottom:2px solid var(--line)}}
+.zone h4{margin:0;font-size:15px;line-height:1.2}
+.zone small{display:block;color:var(--soft);font-size:13px;margin-bottom:8px}
+.zone .arrow{font:600 12px "JetBrains Mono",monospace;background:var(--con2);border-radius:4px;padding:2px 6px;display:table;margin-bottom:8px}
+.fchip{display:block;font:13px "JetBrains Mono",monospace;border:2px solid var(--line);border-radius:6px;padding:4px 8px;margin-top:6px;background:var(--bg);overflow-wrap:anywhere}
+.fchip.untracked,.fchip.modified{border-color:var(--bad);color:var(--bad)}
+.fchip.staged{background:var(--y);color:#111;border-color:#111}
+.fchip em{font-style:normal;font-family:"Hanken Grotesk",sans-serif;font-size:12px;display:block;opacity:.85}
+.cmt{display:flex;gap:6px;align-items:flex-start;font-size:13px;margin-top:6px}
+.cmt::before{content:"";flex:none;width:12px;height:12px;border-radius:50%;background:var(--ink);margin-top:3px}
+.cmt code{background:none;padding:0}
+.zone .empty{color:var(--soft);font-size:13px;font-style:italic}
+.pop{animation:pop .5s ease}
+@keyframes pop{0%{transform:scale(.8);opacity:.2}100%{transform:none;opacity:1}}
+.sheet{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:0 28px;margin-top:16px}
+.sheet div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:12px 0;border-bottom:2px solid var(--con)}
+.sheet code{font-size:14px;background:none;padding:0;font-weight:600}
+.sheet p{grid-column:1/-1;margin:0;color:var(--soft);font-size:15px}
+.sheet button{min-height:44px;padding:4px 12px;border:2px solid var(--line);border-radius:6px;background:var(--bg);cursor:pointer;font-weight:700}
+</style>
+<section class="band" id="git"><div class="wrap">
+<h2>Level up: Git, the tool programmers use</h2>
+<p class="lede">Everything above works in a web browser. Git is the next step: a program on your own computer that saves your work's history and sends it to GitHub with a few typed commands.</p>
+<div class="vs">
+<div><h3>Git</h3><p>A free program on your computer. It takes snapshots of your project (commits) and remembers every one. Works offline.</p></div>
+<div><h3>GitHub</h3><p>A website that stores Git projects online, so you can share them, back them up, work with others and publish with Pages.</p></div>
+</div>
+<p><b>Do you need Git?</b> Not for a simple site — the website buttons are enough. Git is worth learning once a project has many files or you want to work the way programmers do.</p>
+
+<h3 style="margin-top:28px">Get Git on your computer</h3>
+<div class="inst">
+<div><h3>Windows</h3><p>Download <b>Git for Windows</b> from <a href="https://git-scm.com" style="color:inherit">git-scm.com</a> and install with the default choices. Then open the <b>Git Bash</b> app to type commands.</p></div>
+<div><h3>Mac</h3><p>Open the <b>Terminal</b> app and type <code>git --version</code>. If Git isn't there yet, your Mac offers to install it. Click Install.</p></div>
+<div><h3>Chromebook</h3><p>Turn on the <b>Linux development environment</b> in Settings. In the Terminal app, type <code>sudo apt install git</code>.</p></div>
+</div>
+<p style="margin-top:14px"><b>Signing in:</b> the first time you push, GitHub asks you to sign in. On Windows a browser window opens for you. On Mac and Chromebook, GitHub no longer takes your normal password here: use a <b>personal access token</b> (GitHub → Settings → Developer settings) when it asks for one.</p>
+
+<h3 style="margin-top:28px">Practice in a pretend terminal</h3>
+<p>Type each command and press Enter, or tap the black box to fill it in. Watch the four boxes underneath: they show where your files are. Nothing here touches a real computer.</p>
+<div class="gsim">
+<ol class="lessons" id="lessons"></ol>
+<div>
+<div class="term"><div class="tb"><i></i><i></i><i></i><span>Terminal — my-first-site (practice)</span><button type="button" id="gReset">Reset</button></div>
+<div id="gOut" aria-live="polite"></div>
+<form id="gForm" autocomplete="off"><label for="gIn">$</label><input id="gIn" spellcheck="false" autocapitalize="off" placeholder="type a command, or help"></form>
+</div>
+<div class="gbtns"><button class="btn" id="gEdit" type="button">Edit index.html in your code editor</button><button class="btn" id="gWeb" type="button">Someone edits it on github.com</button></div>
+<div class="zones" id="zones"></div>
+</div>
+</div>
+
+<h3 style="margin-top:32px">Cheat sheet</h3>
+<div class="sheet" id="sheet"></div>
+</div></section>
+
+<style>
+#fix{background:var(--con2)}
+.fixes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px;margin-top:20px}
+.fix{border-top:6px solid var(--line);padding-top:12px}
+.fix h3{font-size:21px}
+.fix ul{margin:0;padding-left:20px}.fix li{margin:4px 0}
+.fix .sym{font-family:"JetBrains Mono",monospace;font-size:14px;background:var(--con2);padding:8px 10px;border-radius:6px;margin-bottom:10px;display:block}
+</style>
+<section class="band" id="fix"><div class="wrap">
+<h2>When something goes wrong, it's usually one of five things</h2>
+<div class="fixes">
+<div class="fix"><h3>"404 — There isn't a GitHub Pages site here"</h3><span class="sym">The address shows an error page</span><ul><li>Check the name is exactly <code>index.html</code>, not <code>Index.html</code> or <code>index.html.txt</code>.</li><li>It must sit at the top of the repo, not inside another folder.</li><li>A brand-new site can take a few minutes. Look at the <b>Actions</b> tab: a green check means it finished.</li></ul></div>
+<div class="fix"><h3>My changes don't show up</h3><span class="sym">The old version keeps appearing</span><ul><li>Wait a minute and check <b>Actions</b> for the green check.</li><li>Do a hard refresh: <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd> on Windows or Chromebook, <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd> on Mac.</li><li>Make sure you actually clicked the final <b>Commit changes</b>.</li></ul></div>
+<div class="fix"><h3>Pictures or styles are missing</h3><span class="sym">Page loads, but looks plain or has broken images</span><ul><li>Upload the image and CSS files too, not just the HTML.</li><li>Names must match exactly, capitals included: <code>Cat.PNG</code> is not <code>cat.png</code>.</li><li>Use short paths like <code>images/cat.png</code>, never <code>C:\Users\…</code> from your computer.</li></ul></div>
+<div class="fix"><h3>I can't find the Pages setting, or can't pick a branch</h3><span class="sym">Pages is greyed out or says to upgrade</span><ul><li>On a free account the repo must be <b>Public</b>. Change it in Settings → General, at the very bottom.</li><li>The repo needs at least one file. Ticking <b>Add a README</b> when you create it takes care of that.</li><li>Pages lives under <b>Settings</b> of the repo, not your account settings.</li></ul></div>
+<div class="fix"><h3>I'm worried about what people can see</h3><span class="sym">Public means public</span><ul><li>Everyone can view the files in a public repo, not just the finished page.</li><li>Leave out passwords, home addresses, phone numbers and student information.</li><li>Deleting a file and committing removes it from the site.</li></ul></div>
+</div>
+</div></section>
+
+<style>
+#quiz{background:var(--y);color:#111}
+#quiz h2,#quiz h3{color:#111}
+.qs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px;margin-top:20px}
+.q{background:#fff;border:2px solid #111;border-radius:12px;padding:18px}
+.q h3{margin-bottom:10px}
+.q button{display:block;width:100%;text-align:left;margin-top:8px;min-height:44px;padding:10px 14px;border:2px solid #111;border-radius:8px;background:#fff;color:#111;cursor:pointer;font-family:inherit}
+.q button.r{background:#d7f5e1;border-color:#0b7a3b}.q button.w{background:#fde2df;border-color:#b3261e}
+.q p{margin:10px 0 0;font-weight:600;min-height:1.5em;color:#111}
+#score{font-size:22px;font-weight:800;margin-top:18px}
+footer{padding:24px max(5vw,16px);border-top:2px solid var(--line);color:var(--soft);font-size:14px}
+</style>
+<section class="band" id="quiz"><div class="wrap">
+<h2>Quick check</h2>
+<p>Six questions. Pick an answer to see if you've got it.</p>
+<div class="qs" id="qs"></div>
+<div id="score"></div>
+</div></section>
+<footer>Screens in the practice area are simplified; GitHub sometimes moves buttons around, but the names stay close to these.</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const urlFor=(u,r)=>{u=(u||'username').toLowerCase();r=(r||'repo-name').trim().replace(/\s+/g,'-');return r.toLowerCase()===u+'.github.io'?{u,r:'',full:`https://${u}.github.io/`}:{u,r,full:`https://${u}.github.io/${r}/`}};
+
+/* ---------- practice simulator ---------- */
+const SAMPLE=`<!DOCTYPE html>
+<html>
+<head>
+  <title>My First Site</title>
+</head>
+<body style="font-family:sans-serif;text-align:center;padding:40px">
+  <h1>Hello, world!</h1>
+  <p>This is my very first web page.</p>
+  <p>I put it online with GitHub Pages.</p>
+</body>
+</html>`;
+const S={step:0,sub:0,user:'',repo:'my-first-site',vis:'public',readme:true,menu:false,code:SAMPLE,msg:'Create index.html'};
+const STEPS=['Make an account','Create a repository','Add index.html','Commit the file','Turn on Pages','Visit your site'];
+const COACH=[
+ ['Pick a username','Type a username and click Sign up.','Your username becomes the first part of your web address, so keep it short and school-appropriate.','Look for the green Sign up button under the box.'],
+ ['Start a new repository','Click the + button at the top right, then choose New repository.','A repository is the online folder that will hold your website files.','The + is next to your round profile picture.'],
+ ['Fill in the repository form','Name it, choose Public, tick Add a README, then click Create repository.','Public lets GitHub Pages publish it for free. The README gives the repo its first file.','Public is the first choice in the list. The green button is at the bottom.'],
+ ['Add your web page','Click Add file, then Create new file.','On the real site you can also choose Upload files to drag in files from your computer.','Add file is the grey button above the list of files.'],
+ ['Name the file','Type index.html in the name box. The code is already written for you. Then click Commit changes…','index.html is the file every website opens first. All lowercase, no spaces.','The name box is above the code. The green button is at the top right of the editor.'],
+ ['Save it with a note','Keep the note, leave Commit directly to the main branch selected, and click Commit changes.','A commit is a save point. The note tells future-you what changed.','The green button is at the bottom of the box.'],
+ ['Open Settings','Click the Settings tab in your repository.','Pages is a setting of this one repository, not of your whole account.','Settings is the last tab, with the gear in real life.'],
+ ['Find Pages','In the left menu, click Pages.','It sits under the Code and automation heading.','Scan down the left list for the word Pages.'],
+ ['Choose what to publish','Set Source to Deploy from a branch, Branch to main, folder to / (root), then Save.','This tells GitHub: publish whatever is in the main branch, starting at the top folder.','Three drop-downs, then the Save button.'],
+ ['Wait while it builds','GitHub is building your site. This takes about a minute in real life.','You can watch progress in the Actions tab on the real site.','Just wait for the bar to fill.'],
+ ['Visit your site','Click Visit site to see your page live.','This address works on any phone or computer. Share it!','The button is in the green box.'],
+ ['You did it!','That is the whole process. Edit the code and try again, or move on to the real thing.','Every later change is just: edit, commit, wait, refresh.','']
+];
+let ck=0, timer=null;
+const coachIndex=()=>{const{step:s,sub:b}=S;return s===0?0:s===1?(b?2:1):s===2?(b?4:3):s===3?5:s===4?6+b:s===5?(b===0?9:b===1?10:11):0};
+const top=()=>`<div class="gh-top"><span class="logo">Practice GitHub</span><button data-a="nope" data-m="Search is handy later. For now, follow the coach.">Search</button>${S.user?`<button data-a="plus" aria-label="Create new" id="plusBtn">+ ▾</button><span class="av">${esc(S.user.slice(0,2).toUpperCase())}</span>`:''}${S.menu?`<div class="menu"><button data-a="newrepo">New repository</button><button data-a="nope" data-m="Importing copies a repo from another site. Not what we need.">Import repository</button><button data-a="nope" data-m="A gist is for sharing one snippet of code. Choose New repository.">New gist</button></div>`:''}</div>`;
+const repoHead=(tab)=>`<div class="repohead">${esc(S.user)} / <b>${esc(S.repo)}</b> <span style="font-size:12px;border:1px solid var(--soft);border-radius:99px;padding:1px 8px">${S.vis==='public'?'Public':'Private'}</span></div><div class="tabs">${['Code','Issues','Pull requests','Actions','Settings'].map(t=>`<button class="${t===tab?'on':''}" data-a="${t==='Settings'?'settings':t==='Code'&&tab==='Code'?'none':'nope'}" data-m="${t==='Actions'?'Actions shows build progress. Useful later, but not this step.':'Not this one — check the coach box.'}">${t}</button>`).join('')}</div>`;
+function screen(){
+ const {step:s,sub:b}=S;let h='',addr='github.com';
+ if(s===0){addr='github.com/signup';h=top()+`<div class="pad"><h3>Create your free account</h3><div class="fld"><label for="sUser">Username</label><input id="sUser" value="${esc(S.user)}" placeholder="for example: jlee" autocomplete="off" spellcheck="false"></div><p style="margin:0;font-size:14px;color:var(--soft)">Letters, numbers and dashes only. On the real site you'll also add an email and password, then confirm your email.</p><div class="row" style="margin-top:14px"><button class="gbtn go" data-a="signup">Sign up</button><button class="gbtn" data-a="nope" data-m="You don't have an account yet, so there's nothing to sign in to.">Sign in</button></div></div>`}
+ else if(s===1&&b===0){h=top()+`<div class="pad"><h3>Welcome, ${esc(S.user)}!</h3><p>You don't have any repositories yet.</p><button class="gbtn" data-a="nope" data-m="Explore shows other people's projects. Use the + at the top right.">Explore projects</button></div>`}
+ else if(s===1){addr='github.com/new';h=top()+`<div class="pad"><h3>Create a new repository</h3><div class="fld"><label for="sRepo">Repository name</label><input id="sRepo" value="${esc(S.repo)}" autocomplete="off" spellcheck="false"></div><div class="fld"><label for="sDesc">Description (optional)</label><input id="sDesc" placeholder="My first website"></div><label class="radio"><input type="radio" name="vis" value="public" ${S.vis==='public'?'checked':''}><span><b>Public</b><br>Anyone on the internet can see this repository.</span></label><label class="radio"><input type="radio" name="vis" value="private" ${S.vis==='private'?'checked':''}><span><b>Private</b><br>Only you choose who can see it.</span></label><label class="radio"><input type="checkbox" id="sReadme" ${S.readme?'checked':''}><span><b>Add a README</b><br>A file that describes your project.</span></label><div class="row" style="margin-top:14px"><button class="gbtn go" data-a="create">Create repository</button></div></div>`}
+ else if(s===2&&b===0){addr=`github.com/${S.user}/${S.repo}`;h=top()+repoHead('Code')+`<div class="pad"><div class="row"><button class="gbtn" data-a="nope" data-m="Go to file searches files you already have. We need to add one.">Go to file</button><button class="gbtn" data-a="addmenu">Add file ▾</button><button class="gbtn go" data-a="nope" data-m="The Code button is for downloading. Use Add file.">Code ▾</button>${S.menu2?`<div class="menu" style="left:90px;right:auto;top:44px"><button data-a="newfile">+ Create new file</button><button data-a="nope" data-m="Upload files works great on the real site! For practice, choose Create new file so you can see the code.">↑ Upload files</button></div>`:''}</div><div class="files"><div>${esc(S.user)} · Initial commit</div>${S.readme?'<div>README.md</div>':''}</div></div>`}
+ else if(s===2){addr=`github.com/${S.user}/${S.repo}/new/main`;h=top()+`<div class="pad"><div class="row" style="justify-content:space-between"><span class="mono">${esc(S.repo)} /</span><button class="gbtn go" data-a="commitopen">Commit changes…</button></div><div class="fld"><label for="sFile">Name your file…</label><input id="sFile" placeholder="Name your file..." autocomplete="off" spellcheck="false"></div><div class="fld"><label for="sCode">Code (you can change the words!)</label><textarea id="sCode" spellcheck="false">${esc(S.code)}</textarea></div></div>`}
+ else if(s===3){addr=`github.com/${S.user}/${S.repo}/new/main`;h=top()+`<div class="pad" style="background:var(--con2)"><div style="background:var(--card);border:1.5px solid var(--soft);border-radius:10px;padding:16px;max-width:460px;margin:20px auto"><h3>Commit changes</h3><div class="fld"><label for="sMsg">Commit message</label><input id="sMsg" value="${esc(S.msg)}"></div><label class="radio"><input type="radio" name="br" value="main" checked><span>Commit directly to the <b>main</b> branch</span></label><label class="radio"><input type="radio" name="br" value="new"><span>Create a new branch for this commit</span></label><div class="row" style="margin-top:14px;justify-content:flex-end"><button class="gbtn" data-a="cancelc">Cancel</button><button class="gbtn go" data-a="commit">Commit changes</button></div></div></div>`}
+ else if(s===4&&b===0){addr=`github.com/${S.user}/${S.repo}`;h=top()+repoHead('Code')+`<div class="pad"><div class="files"><div>${esc(S.user)} · ${esc(S.msg)}</div>${S.readme?'<div>README.md</div>':''}<div><b>index.html</b></div></div></div>`}
+ else if(s===4){addr=`github.com/${S.user}/${S.repo}/settings${b===2?'/pages':''}`;const side=`<nav class="side"><button data-a="nope" data-m="General has the repo name and visibility. Pages is further down.">General</button><small>Access</small><button data-a="nope" data-m="Collaborators lets classmates edit. Not needed now.">Collaborators</button><small>Code and automation</small><button data-a="nope" data-m="Close! Branches is for rules about branches. Look just below for Pages.">Branches</button><button data-a="nope" data-m="Actions settings aren't needed. Find Pages.">Actions</button><button data-a="pages" ${b===2?'style="background:var(--con2);font-weight:700"':''}>Pages</button><small>Security</small><button data-a="nope" data-m="Not here. Look for Pages under Code and automation.">Secrets</button></nav>`;
+  const main=b===1?`<div><h3>General</h3><p>Repository name: <span class="mono">${esc(S.repo)}</span></p><p style="color:var(--soft)">Pick a section from the menu on the left.</p></div>`:`<div><h3>GitHub Pages</h3><p style="margin-top:0"><b>Build and deployment</b></p><div class="fld"><label for="sSrc">Source</label><select id="sSrc"><option value="">— choose —</option><option value="branch">Deploy from a branch</option><option value="actions">GitHub Actions</option></select></div><div class="row"><div class="fld" style="flex:1 1 120px"><label for="sBr">Branch</label><select id="sBr"><option value="none">None</option><option value="main">main</option></select></div><div class="fld" style="flex:1 1 120px"><label for="sDir">Folder</label><select id="sDir"><option value="root">/ (root)</option><option value="docs">/docs</option></select></div></div><button class="gbtn" data-a="save">Save</button></div>`;
+  h=top()+repoHead('Settings')+`<div class="pad set">${side}${main}</div>`}
+ else if(s===5&&b===0){addr=`github.com/${S.user}/${S.repo}/actions`;h=top()+repoHead('Actions')+`<div class="pad"><h3>pages build and deployment</h3><p class="mono" id="bStat">● Building…</p><div class="prog"><div id="bBar"></div></div><p style="color:var(--soft)">On the real site this usually takes 30 seconds to 2 minutes.</p></div>`}
+ else if(s===5&&b===1){const U=urlFor(S.user,S.repo);addr=`github.com/${S.user}/${S.repo}/settings/pages`;h=top()+repoHead('Settings')+`<div class="pad"><div class="live"><b>Your site is live at</b><br><span class="mono" style="overflow-wrap:anywhere">${esc(U.full)}</span><br><span style="font-size:14px">Last deployed by ${esc(S.user)} just now</span><div class="row" style="margin-top:10px"><button class="gbtn go" data-a="visit">Visit site ↗</button></div></div></div>`}
+ else{addr=urlFor(S.user,S.repo).full.replace('https://','');h=`<iframe id="site" title="Your published page" sandbox></iframe><div class="pad row" style="border-top:2px solid var(--line)"><button class="gbtn" data-a="edit">Edit the code and publish again</button><button class="gbtn" data-a="restart">Start over</button></div>`}
+ $('#screen').innerHTML=h;$('#addr').textContent=addr;
+ if(s===5&&b===2)$('#site').srcdoc=S.code;
+ if(s===4&&b===2){$('#sSrc').value=S.src||'';$('#sBr').value=S.br||'none'}
+ if(s===2&&b===1)$('#sFile').focus({preventScroll:true});
+ const at=s===5?(b<2?4:6):s;
+ $('#steps').innerHTML=STEPS.map((t,i)=>`<li class="${i<at?'done':i===at?'now':''}"><span>${i<at?'✓':i+1}</span><b>${t}</b></li>`).join('');
+ const c=COACH[coachIndex()];
+ $('#coach').innerHTML=`<h3>${c[0]}</h3><div>${c[1]}</div><div class="why"><b>Why:</b> ${c[2]}</div>${c[3]?`<button class="btn" id="hintBtn">Show me where</button><div id="hint">${c[3]}</div>`:''}`;
+ if(s===5&&b===0)build();
+}
+function fb(t,ok){const f=$('#fb');f.textContent=t;f.className=t?(ok?'ok':'bad'):''}
+function go(step,sub=0,msg='',ok=true){S.step=step;S.sub=sub;S.menu=false;S.menu2=false;screen();fb(msg,ok)}
+function build(){let p=0;clearInterval(timer);timer=setInterval(()=>{p+=7;const bar=$('#bBar');if(!bar){clearInterval(timer);return}bar.style.width=Math.min(p,100)+'%';if(p>=100){clearInterval(timer);$('#bStat').textContent='✓ Deployed';setTimeout(()=>{if(S.step===5&&S.sub===0)go(5,1,'Built! Your site has an address now.')},500)}},200)}
+const A={
+ nope:(el)=>fb(el.dataset.m||'Not quite. Check the coach box for what to click.',false),
+ none:()=>{},
+ signup:()=>{const v=$('#sUser').value.trim();if(!/^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,38})$/.test(v)||/--|-$/.test(v)){fb('Usernames can use letters, numbers and single dashes, and can\'t start or end with a dash.',false);return}S.user=v;go(1,0,`Account made. Welcome, ${v}!`)},
+ plus:()=>{S.menu=!S.menu;screen()},
+ newrepo:()=>go(1,1,'Good. Now fill in the form.'),
+ create:()=>{const r=$('#sRepo').value.trim().replace(/\s+/g,'-');S.vis=document.querySelector('input[name=vis]:checked').value;S.readme=$('#sReadme').checked;S.repo=r||S.repo;
+  if(!r){fb('Give your repository a name, like my-first-site.',false);return}
+  if(!/^[A-Za-z0-9._-]+$/.test(r)){fb('Use letters, numbers, dashes, dots or underscores only.',false);return}
+  if(S.vis==='private'){fb('On a free account, GitHub Pages only works with Public repositories. Choose Public.',false);return}
+  go(2,0,S.readme?'Repository created with a README.':'Repository created. (Tip: ticking Add a README is a good habit.)')},
+ addmenu:()=>{S.menu2=!S.menu2;screen()},
+ newfile:()=>go(2,1,'Now name the file.'),
+ commitopen:()=>{const n=$('#sFile').value.trim();S.code=$('#sCode').value;
+  if(!n){fb('Type a file name first: index.html',false);return}
+  if(n!=='index.html'){fb(n.toLowerCase()==='index.html'?'Almost! Use all lowercase letters: index.html':`"${n}" won't open as your homepage. Name it index.html`,false);return}
+  go(3,0)},
+ cancelc:()=>go(2,1,'No problem. Your file is still waiting.',true),
+ commit:()=>{S.msg=$('#sMsg').value.trim()||'Create index.html';if(document.querySelector('input[name=br]:checked').value!=='main'){fb('For a simple site, commit straight to main. That\'s the branch Pages will publish.',false);return}if(S.live){go(5,0,'Committed! Pages is already on, so GitHub rebuilds your site by itself.');return}go(4,0,'Committed! index.html is saved in your repo.')},
+ settings:()=>{if(S.step===4&&S.sub===0)go(4,1,'You\'re in Settings.');},
+ pages:()=>go(4,2,'Found it.'),
+ save:()=>{S.src=$('#sSrc').value;S.br=$('#sBr').value;const d=$('#sDir').value;
+  if(S.src!=='branch'){fb(S.src==='actions'?'GitHub Actions is for advanced builds. Choose Deploy from a branch.':'Pick a Source first: Deploy from a branch.',false);return}
+  if(S.br!=='main'){fb('Branch says None. Change it to main.',false);return}
+  if(d!=='root'){fb('Your index.html is in the top folder, so choose / (root).',false);return}
+  S.live=true;go(5,0,'Saved. GitHub is building your site…')},
+ visit:()=>{go(5,2,'This is your page, live on the web.')},
+ edit:()=>go(2,1,'Change some words in the code, keep the name index.html, and commit again.'),
+ restart:()=>{Object.assign(S,{step:0,sub:0,user:'',repo:'my-first-site',vis:'public',readme:true,code:SAMPLE,msg:'Create index.html',src:'',br:'none',live:false});go(0,0,'')}
+};
+$('#screen').addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const f=A[el.dataset.a];if(f)f(el)});
+$('#screen').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='sUser')A.signup();if(e.key==='Enter'&&e.target.id==='sRepo')A.create()});
+$('#coach').addEventListener('click',e=>{if(e.target.id!=='hintBtn')return;$('#hint').style.display='block';
+ const sel={0:'[data-a=signup]',1:'#plusBtn',2:'[data-a=create]',3:'[data-a=addmenu]',4:'[data-a=commitopen]',5:'[data-a=commit]',6:'[data-a=settings]',7:'[data-a=pages]',8:'[data-a=save]',10:'[data-a=visit]'}[coachIndex()];
+ const t=sel&&$('#screen '+sel);if(t){t.classList.remove('flash');void t.offsetWidth;t.classList.add('flash')}});
+screen();
+
+/* ---------- colour schemes ---------- */
+const root=document.documentElement;
+function setScheme(s){root.dataset.scheme=s;document.querySelectorAll('.schemes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===s));try{localStorage.setItem('ghp-scheme',s)}catch(e){}}
+let saved=null;try{saved=localStorage.getItem('ghp-scheme')}catch(e){}
+setScheme(saved||(root.dataset.theme==='dark'||(!root.dataset.theme&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'));
+document.querySelector('.schemes').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)setScheme(b.dataset.s)});
+
+/* ---------- git practice terminal ---------- */
+const ghUser=()=>(S.user||'jlee').toLowerCase();
+const remoteUrl=()=>`https://github.com/${ghUser()}/my-first-site.git`;
+const G0=()=>({name:'',email:'',init:false,files:{'index.html':{st:'untracked',ever:false},'style.css':{st:'untracked',ever:false}},commits:[],remote:'',up:false,remoteCommits:[],webPending:false,flags:{},hist:[],hi:0});
+let G=G0();
+const hex=()=>Math.random().toString(16).slice(2,9).padEnd(7,'0');
+const LES=[
+ {t:'Check that Git is ready',cmd:['git --version'],why:'If you see a version number, Git is installed.',ok:g=>g.flags.version},
+ {t:'Tell Git your name',cmd:['git config --global user.name "Jordan Lee"'],why:'Every commit is signed with your name. Use your own, in quotes. You only do this once per computer.',ok:g=>!!g.name},
+ {t:'Tell Git your email',cmd:['git config --global user.email "jlee@example.com"'],why:'Use the same email as your GitHub account so your commits link to you.',ok:g=>!!g.email},
+ {t:'Start tracking this folder',cmd:['git init'],why:'This turns an ordinary folder into a Git repository by adding a hidden .git folder.',ok:g=>g.init},
+ {t:'Ask Git what it sees',cmd:['git status'],why:'Your most useful command. Red means "changed but not ready yet". Run it whenever you\'re unsure.',ok:g=>g.flags.status},
+ {t:'Stage your files',cmd:['git add .'],why:'The dot means "everything in this folder". Staging is choosing what goes into the next snapshot. No message means it worked.',ok:g=>g.commits.length>0||Object.values(g.files).some(f=>f.st==='staged')},
+ {t:'Commit: save a snapshot',cmd:['git commit -m "First version of my site"'],why:'-m adds the note, in quotes. Write what you changed, like a label on a box.',ok:g=>g.commits.length>0},
+ {t:'Look at your history',cmd:['git log --oneline'],why:'Each line is one commit with its short ID. Press q to leave a long log on a real computer.',ok:g=>g.flags.log},
+ {t:'Connect to your GitHub repo',cmd:[()=>`git remote add origin ${remoteUrl()}`],why:'"origin" is the nickname for your repo on GitHub. Copy the real address from the green Code button on github.com.',ok:g=>!!g.remote},
+ {t:'Push: upload your commits',cmd:['git push -u origin main'],why:'-u remembers where to push, so next time just type git push. A real computer asks you to sign in the first time.',ok:g=>g.up&&g.remoteCommits.length>0},
+ {t:'The everyday loop',act:'edit',cmd:['git add .','git commit -m "Update my homepage"','git push'],why:'Change, add, commit, push. This is 90% of using Git. Your Pages site updates a minute later.',ok:g=>g.remoteCommits.length>1&&g.remoteCommits.length===g.commits.length},
+ {t:'Pull changes made on the website',act:'web',cmd:['git pull'],why:'If anything changed on github.com, pull brings it down. Pull before you start work each day.',ok:g=>g.flags.pulled}
+];
+const cmdText=c=>typeof c==='function'?c():c;
+const out=$('#gOut');
+function say(text,cls=''){for(const ln of String(text).split('\n')){const d=document.createElement('div');d.className=cls;d.textContent=ln||' ';out.appendChild(d)}out.scrollTop=out.scrollHeight}
+const note=t=>say('› '+t,'n');
+function tok(s){const a=[];s.replace(/"([^"]*)"|'([^']*)'|(\S+)/g,(m,x,y,z)=>{a.push(x??y??z)});return a}
+const needRepo=()=>{if(!G.init){say('fatal: not a git repository (or any of the parent directories): .git','r');note('Run git init first.');return false}return true};
+const fileList=st=>Object.entries(G.files).filter(([,f])=>f.st===st).map(([n])=>n);
+function run(raw){
+ const line=raw.trim();if(!line)return;say(line,'c');G.hist.push(line);G.hi=G.hist.length;
+ const a=tok(line);
+ if(a[0]==='clear'){out.textContent='';return}
+ if(a[0]==='help'){say('Commands this practice terminal knows:\n  git --version      git config      git init\n  git status         git add         git commit -m "..."\n  git log            git remote      git push\n  git pull           git branch      git clone\n  ls                 clear           help','y');return}
+ if(a[0]==='ls'){say(Object.keys(G.files).join('   '));return}
+ if(a[0]==='cd'){note('This practice stays inside my-first-site. On a real computer, cd moves between folders.');return}
+ if(a[0]!=='git'){say(`${a[0]}: command not found`,'r');note('Git commands start with the word git. Type help to see the list.');return}
+ const c=a[1];
+ if(!c||c==='help'){say('usage: git <command>\nTry: git status');return}
+ if(c==='--version'||c==='version'){say('git version 2.47.1');G.flags.version=true;return}
+ if(c==='config'){
+  if(a.includes('--list')||a.includes('-l')){say(`user.name=${G.name}\nuser.email=${G.email}`);return}
+  const key=a.find(x=>x==='user.name'||x==='user.email'),val=a[a.indexOf(key)+1];
+  if(!key){say('error: key does not contain a section','r');note('Try git config --global user.name "Your Name"');return}
+  if(!a.includes('--global'))note('Tip: add --global so this applies to every project on the computer.');
+  if(val===undefined){say(G[key==='user.name'?'name':'email']||'');return}
+  if(key==='user.email'&&!val.includes('@')){say('That doesn\'t look like an email address.','r');return}
+  G[key==='user.name'?'name':'email']=val;if(a.length>a.indexOf(key)+2)note('Put names with spaces inside "quotes".');return}
+ if(c==='init'){say(G.init?'Reinitialized existing Git repository in /home/you/my-first-site/.git/':'Initialized empty Git repository in /home/you/my-first-site/.git/');G.init=true;return}
+ if(c==='clone'){note('git clone copies a repo from GitHub onto your computer, already connected. Use it when the repo was made on the website first. Here we started with git init instead.');return}
+ if(!needRepo())return;
+ if(c==='status'){G.flags.status=true;
+  const st=fileList('staged'),mod=fileList('modified'),un=fileList('untracked');
+  say('On branch main');
+  if(!G.commits.length)say('\nNo commits yet');
+  else if(G.up){const ahead=G.commits.length-G.remoteCommits.filter(x=>G.commits.includes(x)).length;say(ahead?`Your branch is ahead of 'origin/main' by ${ahead} commit${ahead>1?'s':''}.\n  (use "git push" to publish your local commits)`:"Your branch is up to date with 'origin/main'.")}
+  if(st.length){say('\nChanges to be committed:');st.forEach(n=>say(`        ${G.files[n].ever?'modified':'new file'}:   ${n}`,'g'))}
+  if(mod.length){say('\nChanges not staged for commit:\n  (use "git add <file>..." to update what will be committed)');mod.forEach(n=>say(`        modified:   ${n}`,'r'))}
+  if(un.length){say('\nUntracked files:\n  (use "git add <file>..." to include in what will be committed)');un.forEach(n=>say(`        ${n}`,'r'))}
+  if(!st.length&&!mod.length&&!un.length)say('\nnothing to commit, working tree clean');
+  return}
+ if(c==='add'){const t=a.slice(2);if(!t.length){say('Nothing specified, nothing added.','r');note('Try git add . to add everything.');return}
+  let n=0;for(const x of t){if(x==='.'||x==='-A'||x==='--all'){for(const f of Object.values(G.files))if(f.st!=='clean'){f.st='staged';n++}}else if(G.files[x]){if(G.files[x].st!=='clean'){G.files[x].st='staged';n++}}else{say(`fatal: pathspec '${x}' did not match any files`,'r');note('Check the spelling, or use ls to see file names.');return}}
+  note(n?'Staged. Git prints nothing when it works — check the yellow chips below.':'Nothing new to stage. Everything is already committed.');return}
+ if(c==='commit'){const mi=a.indexOf('-m');
+  if(mi<0){say('This practice terminal needs a message: git commit -m "what you changed"','r');note('Without -m, a real computer opens a text editor, which can be confusing.');return}
+  const msg=a[mi+1];if(!msg){say("error: switch `m' requires a value",'r');return}
+  if(a.length>mi+2)note('Tip: wrap your message in "quotes" when it has spaces.');
+  if(!G.name||!G.email){say('Author identity unknown\n\n*** Please tell me who you are.\n\nRun\n\n  git config --global user.email "you@example.com"\n  git config --global user.name "Your Name"','r');return}
+  const st=fileList('staged');
+  if(!st.length){const un=fileList('untracked').length+fileList('modified').length;say(un?'nothing added to commit but untracked files present (use "git add" to track)':'nothing to commit, working tree clean','r');if(un)note('Stage first with git add .');return}
+  const id=hex(),root=!G.commits.length;G.commits.push({id,msg});st.forEach(n=>{G.files[n].st='clean';G.files[n].ever=true});
+  say(`[main${root?' (root-commit)':''} ${id}] ${msg}\n ${st.length} file${st.length>1?'s':''} changed, ${st.length*9} insertions(+)`);return}
+ if(c==='log'){G.flags.log=true;if(!G.commits.length){say("fatal: your current branch 'main' does not have any commits yet",'r');return}
+  const rem=new Set(G.remoteCommits.map(x=>x.id));const one=a.includes('--oneline');
+  [...G.commits].reverse().forEach((x,i)=>{const dec=[i===0?'HEAD -> main':'',rem.has(x.id)&&G.up&&x.id===G.remoteCommits.at(-1).id?'origin/main':''].filter(Boolean).join(', ');
+   if(one)say(`${x.id} ${dec?`(${dec}) `:''}${x.msg}`,'y');else{say(`commit ${(x.id.repeat(6)).slice(0,40)}${dec?` (${dec})`:''}`,'y');say(`Author: ${G.name} <${G.email}>\n\n    ${x.msg}\n`)}});return}
+ if(c==='branch'){if(a[2]==='-M'||a[2]==='-m'){note('Your branch is now called main. (It already was.)');return}say('* main','g');return}
+ if(c==='remote'){if(a[2]==='add'){if(G.remote){say('error: remote origin already exists.','r');return}const name=a[3],url=a[4];if(!name||!url){say('usage: git remote add <name> <url>','r');return}if(!/^https:\/\/github\.com\/[^/]+\/[^/]+$/.test(url)){say('That doesn\'t look like a GitHub address. It should look like:\n'+remoteUrl(),'r');return}G.remote=url;if(name!=='origin')note('Most people name it origin. That\'s what the lessons use.');return}
+  if(a[2]==='-v'){say(G.remote?`origin  ${G.remote} (fetch)\norigin  ${G.remote} (push)`:'');return}say(G.remote?'origin':'');return}
+ if(c==='push'){
+  if(!G.remote){say(a.length>2?"fatal: 'origin' does not appear to be a git repository\nfatal: Could not read from remote repository.":'fatal: No configured push destination.','r');note('Connect first with git remote add origin <address>.');return}
+  if(!G.commits.length){say('error: src refspec main does not match any','r');note('You need at least one commit to push.');return}
+  const setUp=a.includes('-u')||a.includes('--set-upstream');
+  if(!G.up&&!setUp){say('fatal: The current branch main has no upstream branch.\nTo push the current branch and set the remote as upstream, use\n\n    git push --set-upstream origin main','r');note('Short version: git push -u origin main');return}
+  if(G.webPending){say(`To ${G.remote}\n ! [rejected]        main -> main (fetch first)\nerror: failed to push some refs\nhint: Updates were rejected because the remote contains work that you do not\nhint: have locally. Use 'git pull' before pushing again.`,'r');note('GitHub has a change you don\'t. Run git pull, then push again.');return}
+  const prev=G.remoteCommits.at(-1),last=G.commits.at(-1);
+  if(prev&&prev.id===last.id){say('Everything up-to-date');return}
+  G.remoteCommits=G.commits.slice();
+  say(`Enumerating objects: 5, done.\nWriting objects: 100% (3/3), done.\nTo ${G.remote}\n   ${prev?prev.id+'..'+last.id:' * [new branch]     '} main -> main`);
+  if(setUp&&!G.up)say("branch 'main' set up to track 'origin/main'.",'g');G.up=true;
+  note(`Uploaded! On github.com your files are at github.com/${ghUser()}/my-first-site`);return}
+ if(c==='pull'){if(!G.remote||!G.up){say('There is no tracking information for the current branch.','r');note('Push once with git push -u origin main first.');return}
+  if(!G.webPending){say('Already up to date.');return}
+  const w=G.webPending,ahead=G.commits.length>G.remoteCommits.length,base=G.remoteCommits.at(-1);G.webPending=false;G.remoteCommits=G.remoteCommits.concat([w]);G.files['README.md']={st:'clean',ever:true};G.flags.pulled=true;
+  if(ahead){G.commits.push(w,{id:hex(),msg:"Merge branch 'main' of github.com"});say(`From ${G.remote}\nMerge made by the 'ort' strategy.\n README.md | 3 +++\n 1 file changed, 3 insertions(+)`);note('Git combined your commit with the one from GitHub. Now run git push to send yours up.');return}
+  G.commits.push(w);say(`From ${G.remote}\nUpdating ${base.id}..${w.id}\nFast-forward\n README.md | 3 +++\n 1 file changed, 3 insertions(+)`);note('README.md came down from GitHub into your folder.');return}
+ say(`git: '${c}' is not a git command in this practice terminal. Type help.`,'r');
+}
+function zone(t,sub,arrow,body){return `<div class="zone"><h4>${t}</h4><small>${sub}</small>${arrow?`<span class="arrow">${arrow}</span>`:''}${body}</div>`}
+const lbl={untracked:'new — not tracked',modified:'changed',staged:'staged',clean:'saved'};
+function drawG(){
+ const fs=Object.entries(G.files);
+ const folder=fs.map(([n,f])=>`<span class="fchip ${f.st}">${esc(n)}<em>${lbl[f.st]}</em></span>`).join('');
+ const stg=fs.filter(([,f])=>f.st==='staged').map(([n])=>`<span class="fchip staged pop">${esc(n)}</span>`).join('')||'<span class="empty">empty</span>';
+ const cm=xs=>xs.length?[...xs].reverse().slice(0,4).map(x=>`<div class="cmt"><span><code>${esc(x.id)}</code> ${esc(x.msg)}</span></div>`).join('')+(xs.length>4?`<div class="empty">+${xs.length-4} older</div>`:''):'<span class="empty">no commits yet</span>';
+ const remote=G.remote?cm(G.remoteCommits.concat(G.webPending?[G.webPending]:[])):'<span class="empty">not connected</span>';
+ $('#zones').innerHTML=zone('Your folder','working files','',G.init?folder:folder+'<p class="empty" style="margin:8px 0 0">Git isn\'t watching yet</p>')+zone('Staging area','ready to commit','git add →',stg)+zone('Local history','.git on your computer','git commit →',cm(G.commits))+zone('GitHub','origin','git push → / ← git pull',remote);
+ const cur=LES.findIndex(l=>!l.ok(G));
+ $('#lessons').innerHTML=LES.map((l,i)=>{const d=l.ok(G)&&(cur<0||i<cur),now=i===cur;
+  const act=l.act==='edit'?'<button class="chip act" data-x="edit">1. Edit index.html</button>':l.act==='web'?'<button class="chip act" data-x="web">1. Someone edits on github.com</button>':'';
+  return `<li class="${d?'done':now?'now':''}"><b><span>${d?'✓':i+1}</span>${l.t}</b><div class="more">${esc(l.why)}${act}${l.cmd.map(x=>`<button class="chip" data-c="${esc(cmdText(x))}">${esc(cmdText(x))}</button>`).join('')}</div></li>`}).join('')+(cur<0?'<li class="now"><b><span>★</span>All lessons done!</b><div class="more" style="display:block">You know the core of Git. Keep practicing here, or try it on a real computer.</div></li>':'');
+ $('#gWeb').disabled=!G.up||!!G.webPending;
+}
+function exec(cmd){run(cmd);drawG()}
+$('#gForm').addEventListener('submit',e=>{e.preventDefault();const v=$('#gIn').value;$('#gIn').value='';exec(v)});
+$('#gIn').addEventListener('keydown',e=>{if(e.key==='ArrowUp'&&G.hi>0){G.hi--;$('#gIn').value=G.hist[G.hi];e.preventDefault()}if(e.key==='ArrowDown'){G.hi=Math.min(G.hist.length,G.hi+1);$('#gIn').value=G.hist[G.hi]||'';e.preventDefault()}});
+const doEdit=()=>{const f=G.files['index.html'];f.st=f.ever?'modified':'untracked';note('You changed some words in index.html and saved it in your editor.');drawG()};
+const doWeb=()=>{if(!G.up){note('Push to GitHub first, then try this.');return}if(G.webPending)return;G.webPending={id:hex(),msg:'Update README.md (edited on github.com)'};note('A change was committed on github.com. Your computer doesn\'t have it yet.');drawG()};
+$('#gEdit').addEventListener('click',doEdit);$('#gWeb').addEventListener('click',doWeb);
+$('#lessons').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.x==='edit')return doEdit();if(b.dataset.x==='web')return doWeb();$('#gIn').value=b.dataset.c;$('#gIn').focus()});
+$('#gReset').addEventListener('click',()=>{G=G0();out.textContent='';note('Fresh start. Type git --version to begin.');drawG()});
+note('This is a practice terminal. Type git --version and press Enter to begin.');drawG();
+const SH=[['git --version','Check Git is installed.'],['git config --global user.name "Your Name"','Set your name once per computer.'],['git init','Start tracking the current folder.'],['git clone <address>','Copy a GitHub repo onto your computer.'],['git status','See what has changed. Use it often.'],['git add .','Stage every change for the next commit.'],['git commit -m "message"','Save a snapshot with a note.'],['git log --oneline','List your commits, newest first.'],['git remote add origin <address>','Connect your folder to a GitHub repo.'],['git push','Upload your commits to GitHub.'],['git pull','Download changes from GitHub.']];
+$('#sheet').innerHTML=SH.map(([c,d])=>`<div><code>${esc(c)}</code><button type="button" data-copy="${esc(c)}">Copy</button><p>${esc(d)}</p></div>`).join('');
+$('#sheet').addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b)return;try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='Copied'}catch(err){b.textContent='Select & copy'}setTimeout(()=>b.textContent='Copy',1500)});
+
+/* ---------- address builder ---------- */
+function addr(){const U=urlFor($('#aUser').value.trim(),$('#aRepo').value.trim());$('#aUrl').innerHTML=`https://<span class="u">${esc(U.u)}</span>.github.io/${U.r?`<span class="r">${esc(U.r)}</span>/`:''}`}
+$('#aUser').addEventListener('input',addr);$('#aRepo').addEventListener('input',addr);addr();
+
+/* ---------- real checklist ---------- */
+const CK=[
+ ['Make a free account','Go to github.com, click Sign up, choose a username, and confirm your email address.'],
+ ['Create a new repository','Click + at the top right, then New repository. Type a name, choose Public, tick Add a README, and click Create repository.'],
+ ['Add your files','Click Add file → Upload files and drag in index.html plus any images or CSS. Or choose Create new file and paste your code.'],
+ ['Commit','Click the green Commit changes button. Your files are now saved on GitHub.'],
+ ['Turn on Pages','Click Settings (in the repo), then Pages on the left. Under Build and deployment set Source to Deploy from a branch, Branch to main, folder / (root), and click Save.'],
+ ['Wait, then visit','After a minute, refresh the Pages screen. A box says Your site is live at… Click Visit site.'],
+ ['Share the address','Copy the address from your browser and send it. It works on any device.']
+];
+let done=[];try{done=JSON.parse(localStorage.getItem('ghp-check')||'[]')}catch(e){}
+function drawCk(){$('#check').innerHTML=CK.map((c,i)=>`<li class="${done[i]?'got':''}"><input type="checkbox" id="ck${i}" ${done[i]?'checked':''} aria-label="Done: ${c[0]}"><label for="ck${i}" style="cursor:pointer"><h3>${i+1}. ${c[0]}</h3><p>${c[1]}</p></label></li>`).join('');const n=done.filter(Boolean).length;$('#mBar').style.width=(n/CK.length*100)+'%';$('#mNum').textContent=n===CK.length?'Your site is online!':`${n} of ${CK.length}`}
+$('#check').addEventListener('change',e=>{const i=+e.target.id.slice(2);done[i]=e.target.checked;try{localStorage.setItem('ghp-check',JSON.stringify(done))}catch(err){}drawCk()});
+drawCk();
+
+/* ---------- quiz ---------- */
+const QZ=[
+ ['What must your homepage file be called?',['home.html','index.html','Index.HTML','website.html'],1,'Yes — exactly index.html, all lowercase.','Websites open index.html first, spelled all lowercase.'],
+ ['Where do you switch on GitHub Pages?',['Your profile picture menu','The Code tab','The repo\'s Settings → Pages','The Issues tab'],2,'Right — Settings in the repo, then Pages.','It\'s in the repository\'s Settings, under Pages.'],
+ ['You edited your page but the site looks the same. What first?',['Delete the repository','Make the repo private','Wait a minute, then hard refresh','Rename index.html'],2,'Exactly. It takes a moment to rebuild.','Give it a minute, check Actions, then hard refresh.'],
+ ['What does git add do?',['Uploads files to GitHub','Puts changes in the staging area, ready to commit','Deletes old versions','Creates a new repository'],1,'Yes. add gets changes ready; commit saves them.','add only stages. commit saves, push uploads.'],
+ ['Which command sends your commits up to GitHub?',['git push','git pull','git status','git init'],0,'Right. Push sends up, pull brings down.','push sends commits up to GitHub; pull brings them down.'],
+ ['Username jlee, repository portfolio. What\'s the site address?',['https://github.com/jlee/portfolio','https://jlee.github.io/portfolio/','https://portfolio.github.io/jlee/','https://jlee.com/portfolio'],1,'Correct. username.github.io / repo name.','github.com/jlee/portfolio shows the code. The site is jlee.github.io/portfolio/.']
+];
+const got={};
+$('#qs').innerHTML=QZ.map((q,i)=>`<div class="q" id="q${i}"><h3>${i+1}. ${esc(q[0])}</h3>${q[1].map((o,j)=>`<button data-q="${i}" data-o="${j}">${esc(o)}</button>`).join('')}<p aria-live="polite"></p></div>`).join('');
+$('#qs').addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(!b)return;const i=+b.dataset.q,j=+b.dataset.o,q=QZ[i],box=$('#q'+i);
+ box.querySelectorAll('button').forEach(x=>x.classList.remove('r','w'));const ok=j===q[2];b.classList.add(ok?'r':'w');box.querySelector('p').textContent=ok?q[3]:q[4];if(ok)got[i]=true;
+ const n=Object.keys(got).length;$('#score').textContent=n===QZ.length?'All six right. You\'re ready to publish for real.':`${n} of ${QZ.length} answered correctly`});
+}
+</script>
+</body>
+</html>
