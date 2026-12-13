@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inside a computer</title>
+<meta name="claude:search" content="An interactive lab for students that explains what is inside a desktop computer, a laptop and a smartphone. Pick a device, open it up (swing off the glass side panel, unscrew the laptop's bottom, lift off the phone's back glass), then click the CPU, RAM, storage, battery, power supply, fans and other parts to learn what each does, with realistic sounds. A heat lab shows thermal throttling and overheat shutdowns, with a thermal camera view. Includes a find-the-part quiz, a device comparison, a memory speed comparison and a pipeline stepper. Like a virtual teardown or computer anatomy explorer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#dff1f7);--soft:light-dark(#3c5a66,#9cc0cc);--card:light-dark(#ffffff,#0c3242);--line:light-dark(#b7d8e3,#1d4a5c);--acc:#ff2e7e;--bus:#7fd3ff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.05;margin:0 0 .4em}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+.btn{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.btn:hover{background:var(--ink);color:var(--bg)}.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+header{padding:28px 0 12px}
+header h1{font-size:clamp(32px,5vw,52px)}
+header p{margin:0;max-width:66ch;color:var(--soft)}
+.pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0 6px;max-width:640px}
+.pick button{display:flex;align-items:center;gap:10px;min-height:60px;padding:8px 14px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:700 17px "Space Grotesk",sans-serif;cursor:pointer}
+.pick button[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
+.pick svg{width:34px;height:34px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+@media(max-width:520px){.pick button{flex-direction:column;gap:2px;font-size:14px;padding:8px 4px}}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 14px}
+.lab{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.lab{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr)}}
+.stage{position:relative;aspect-ratio:760/560;border-radius:22px;overflow:hidden;background:radial-gradient(circle at 50% 40%,#22323c,#070d11);perspective:1500px;box-shadow:0 30px 60px -25px #06222ecc}
+.scene{position:absolute;inset:0;transform:rotateX(var(--rx,2deg)) rotateY(var(--ry,0deg)) scale(.965);transition:transform .3s ease-out;transform-style:preserve-3d}
+.dsvg{position:absolute;inset:0;width:100%;height:100%;display:none;border-radius:18px}
+[data-side=a][data-dev=desktop] #svg-desktop,[data-side=a][data-dev=laptop] #svg-laptop,[data-side=a][data-dev=phone] #svg-phone,[data-side=b][data-dev=desktop] #svg-desktop-b,[data-side=b][data-dev=laptop] #svg-laptop-b,[data-side=b][data-dev=phone] #svg-phone-b{display:block}
+[data-side=b] .shell{display:none!important}
+.scene{touch-action:pan-y}.zoomed .scene{touch-action:none}.zoomed .dsvg{cursor:grab}
+.zc{position:absolute;right:12px;bottom:12px;z-index:5;display:flex;gap:6px;align-items:center;background:#06222ecc;padding:6px;border-radius:12px;backdrop-filter:blur(4px)}
+.zc button{min-width:44px;min-height:40px;border-radius:8px;border:0;background:#dff1f7;color:#06222e;font:700 18px "Space Grotesk",sans-serif;cursor:pointer}
+.zc span{color:#dff1f7;font:600 13px Inter,sans-serif;min-width:3.4em;text-align:center}
+.stage:not(.open)[data-side=a] .zc{display:none}
+.scr{fill:#05080a;transition:fill .6s}.on .scr{fill:url(#gScreen)}
+.ui{opacity:0;transition:opacity .6s}.on .ui{opacity:1}
+.glow{fill:#2a3238}.on .glow{fill:#5cff9d}.ring{stroke:#2a3238}.on .ring{stroke:#5cff9d}
+.shell{position:absolute;inset:0;border:0;padding:0;cursor:pointer;background:none;border-radius:18px;overflow:hidden;display:none;transition:transform 1s cubic-bezier(.6,.1,.3,1),opacity 1s}
+[data-dev=desktop] .s-desktop,[data-dev=laptop] .s-laptop,[data-dev=phone] .s-phone{display:block}
+.open .shell{opacity:0;pointer-events:none}
+.s-desktop{transform-origin:left center}.open .s-desktop{transform:rotateY(-80deg) translateX(-12%)}
+.pnl{position:absolute;inset:0;padding:8% 7% 9% 18%;background:linear-gradient(135deg,#ffffff30,transparent 35%,#00000040),repeating-linear-gradient(90deg,#3d4e59 0 2px,#384852 2px 4px);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;box-shadow:inset 0 0 0 3px #5d707b}
+.glass{position:absolute;inset:8% 7% 9% 18%;background:linear-gradient(118deg,#ffffff2a,transparent 30%,transparent 55%,#ffffff14 62%,transparent 70%),rgba(4,12,16,.5);box-shadow:inset 0 0 40px #000d,inset 0 0 0 4px #0b1115}
+.screw{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#f1f5f7,#7d8c95);box-shadow:0 2px 3px #0008;transition:transform .5s}
+.vent{position:absolute;left:4%;top:20%;width:8%;height:60%;background:repeating-linear-gradient(#11191f 0 5px,transparent 5px 11px);border-radius:4px;opacity:.8}
+.mat{position:absolute;inset:0;background:#0e3a4a;background-image:linear-gradient(#ffffff12 1px,transparent 1px),linear-gradient(90deg,#ffffff12 1px,transparent 1px);background-size:4% 5.4%}
+.lbot{position:absolute;left:3.95%;top:7.14%;width:92.1%;height:85.7%;border-radius:4%/6%;background:linear-gradient(160deg,#dfe5e8,#a9b4ba 55%,#8b979e);box-shadow:0 14px 30px #000a,inset 0 0 0 2px #ffffff60;transform-origin:top center;transition:transform 1s cubic-bezier(.6,.1,.3,1)}
+.lbot .foot{position:absolute;left:10%;width:80%;height:2.6%;border-radius:9px;background:#2c3338}
+.lbot .lv{position:absolute;left:28%;top:4%;width:44%;height:5%;background:repeating-linear-gradient(90deg,#3a4349 0 4px,transparent 4px 9px);border-radius:4px}
+.open .lbot{transform:translateY(-6%) rotateX(60deg)}
+.open .lbot .screw{transform:translateY(-12px) rotate(540deg)}
+.pback{position:absolute;left:26.3%;top:3.57%;width:32.9%;height:92.86%;border-radius:16%/7.7%;background:linear-gradient(150deg,#55646f,#1d262c 45%,#10161a);box-shadow:0 14px 30px #000a,inset 0 0 0 5px #9aa6ad,inset 0 0 0 7px #2a343b;transition:transform 1s cubic-bezier(.6,.1,.3,1)}
+.bump{position:absolute;left:7%;top:3.5%;width:42%;height:22%;border-radius:22%/18%;background:linear-gradient(150deg,#3a4851,#151c21);box-shadow:inset 0 0 0 2px #ffffff30,0 4px 8px #0008}
+.lens{position:absolute;left:14%;width:58%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 40% 35%,#5a8cc9 0 8%,#0a0f14 22%,#1b252c 60%,#a9b4ba 64%,#2a343b 70%)}
+.flashd{position:absolute;right:10%;top:12%;width:14%;aspect-ratio:1;border-radius:50%;background:radial-gradient(#fff8d6,#c2b97a)}
+.open .pback{transform:translateX(116%) rotate(3deg)}
+.tag{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--acc);color:#fff;font:700 clamp(15px,2.4vw,22px) "Space Grotesk",sans-serif;padding:14px 22px;border-radius:999px;box-shadow:0 10px 30px #ff2e7e66;animation:pulse 1.8s ease-in-out infinite;white-space:nowrap}
+.s-desktop .tag{left:57%}
+@keyframes pulse{50%{transform:translate(-50%,-50%) scale(1.06)}}
+.part{cursor:pointer}
+.hit{fill:transparent;stroke:transparent;stroke-width:4;pointer-events:all}
+.part:hover .hit{stroke:#ffffffaa}.part.sel .hit{stroke:var(--acc);stroke-width:5}
+.lbl{display:none;font:700 15px "Space Grotesk",sans-serif;fill:#fff;paint-order:stroke;stroke:#06222e;stroke-width:4px;pointer-events:none}
+.labels .lbl{display:block}
+.bus{fill:none;stroke:var(--bus);stroke-width:5;stroke-linecap:round;opacity:.7}
+.bus.hot{stroke:var(--acc);opacity:1;stroke-width:7}
+.bushit{fill:none;stroke:transparent;stroke-width:18;pointer-events:stroke}
+.part.sel .bus{stroke:var(--acc);opacity:1}
+.on .blades{animation:spin var(--spd,.22s) linear infinite;opacity:.85}
+.on .cf{animation-duration:var(--cspd,.45s)}
+.c-fans .cf{animation:none!important;opacity:1}
+@keyframes spin{to{transform:rotate(360deg)}}
+.rgb{fill:#2a3238}.on .rgb{animation:rgb 5s linear infinite}
+@keyframes rgb{0%,100%{fill:#ff2e7e}33%{fill:#7fd3ff}66%{fill:#a98bff}}
+.cell{fill:#2b3a44;transition:fill .2s}.cell.full{fill:#ff2e7e}
+.hddled{fill:#1c2a22}.on .hddled{fill:#2c6}.seek .hddled{animation:blink .09s steps(2) infinite}
+@keyframes blink{50%{fill:#062}}
+.c-cooler .cooler{display:none}
+.tgrp{display:none;pointer-events:none}.thermal .tgrp{display:block}
+.tl{font:700 18px "Space Grotesk",sans-serif;fill:#fff;paint-order:stroke;stroke:#000;stroke-width:4px}
+.dot{fill:#fff;filter:drop-shadow(0 0 6px #ff2e7e)}
+.shake{animation:shake .08s linear 5}
+@keyframes shake{25%{transform:translate(3px,0)}75%{transform:translate(-3px,0)}}
+.flash::after{content:"";position:absolute;inset:0;background:#fff;z-index:6;animation:fl .5s ease-out forwards;pointer-events:none}
+@keyframes fl{to{opacity:0}}
+.ovl{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .5s;z-index:4}
+.die{background:#0a1a22}
+.zoom .die,.halted .halt{opacity:1;pointer-events:auto}
+.ovl .back{position:absolute;right:12px;top:12px;z-index:2;background:#fff;color:#06222e;border-color:#fff}
+.ovl svg{position:absolute;inset:0;width:100%;height:100%}
+.dpart{cursor:pointer}.dpart:hover rect,.dpart.sel rect{stroke:var(--acc);stroke-width:4}
+.halt{background:#05080b;color:#ff5b5b;display:grid;place-content:center;text-align:center;padding:24px;font-family:"Space Grotesk",sans-serif}
+.halt h3{font-size:clamp(22px,3.4vw,36px);color:#ff5b5b}
+.halt p{color:#c6d5dc;margin:6px auto 16px;max-width:46ch}
+.halt .btn{color:#fff;border-color:#fff;justify-self:center}
+.halt .btn:disabled{opacity:.4;cursor:wait}
+.read{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto;gap:6px 16px;align-items:center;margin-top:10px;background:#0b1820;color:#dff1f7;border-radius:16px;padding:12px 16px}
+.read span{display:block;font-size:13px;color:#9cc0cc}
+.read b{font:700 22px "Space Grotesk",sans-serif}
+#rT{font-size:30px}
+.tb{position:relative;height:14px;border-radius:7px;background:linear-gradient(90deg,#3aa0ff,#38d39f 40%,#ffc53d 70%,#ff2e2e)}
+.tb i{position:absolute;top:-4px;bottom:-4px;width:2px;background:#fff}
+.tb em{position:absolute;top:-5px;width:6px;height:24px;margin-left:-3px;border-radius:3px;background:#fff;box-shadow:0 0 0 2px #0b1820;transition:left .1s}
+.spark{grid-column:1/-1;height:40px;width:100%}
+.read small{grid-column:1/-1;font-size:13px;color:#9cc0cc}
+@media(max-width:600px){.read{grid-template-columns:repeat(3,minmax(0,1fr))}.read .tbw{grid-column:1/-1;grid-row:2}}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0}
+.chips button{font:600 14px Inter,sans-serif;min-height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+.info{background:var(--card);border-radius:20px;padding:22px;border:1px solid var(--line);align-self:start}
+.info h2{font-size:clamp(26px,3vw,34px)}
+.kicker{margin:0 0 6px;color:var(--acc);font-weight:600;font-size:14px}
+.an{font-size:17px}
+.msg{background:var(--bg);border-left:4px solid var(--acc);padding:10px 12px;border-radius:6px}
+.info ul,.info ol{padding-left:20px}.info li{margin:4px 0}
+.info .btn{margin:6px 6px 0 0}
+.steps li{color:var(--soft)}.steps .now{color:var(--ink);font-weight:600}.steps .done{text-decoration:line-through}
+.score{font:700 40px "Space Grotesk",sans-serif;color:var(--acc)}
+.hs{margin-top:14px;padding:14px;border-radius:12px;background:var(--bg)}
+.hs h3{font-size:22px}.hs p{margin:0}
+.cmp{padding:48px 0 8px}
+.cmp h2{font-size:clamp(28px,4vw,42px)}
+.cmp p{max-width:66ch}
+table{width:100%;border-collapse:collapse;margin-top:16px;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{font-family:"Space Grotesk",sans-serif;font-size:17px}
+td:first-child{font-weight:600}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600}.stack td:first-child{padding-inline-start:0;font-size:16px}.stack td:first-child::before{content:none}}
+.band{margin-top:48px;padding:44px 0;background:var(--ink);color:var(--bg)}
+.band h2{font-size:clamp(28px,4vw,42px)}
+.band p{max-width:66ch;opacity:.9}
+.rows{display:grid;gap:10px;margin-top:22px}
+.row{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) minmax(0,8em);gap:12px;align-items:center}
+.row b{font-family:"Space Grotesk",sans-serif}
+.track{height:26px;border-radius:6px;background:#ffffff14}
+.fill{height:100%;border-radius:6px;background:var(--bus)}
+.row:nth-last-child(-n+2) .fill{background:var(--acc)}
+.row span{font-size:15px}
+.note{font-size:13px;opacity:.7;margin-top:14px}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.row .track{grid-column:1/-1;grid-row:2}}
+.pipe{padding:44px 0 60px}
+.pipe h2{font-size:clamp(28px,4vw,42px)}
+.stg{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.stg div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:15px}
+.stg b{font-family:"Space Grotesk",sans-serif;margin-right:6px}
+.grid{display:grid;grid-template-columns:minmax(0,7em) repeat(9,minmax(0,1fr));gap:4px;margin-top:14px;font-size:14px}
+.grid div{min-height:38px;display:flex;align-items:center;justify-content:center;border-radius:6px;background:var(--card);font-weight:600}
+.grid .h{background:none;color:var(--soft);font-weight:400}
+.grid .nm{justify-content:flex-start;padding-left:8px;background:none}
+.s0{background:#2f6fa3!important;color:#fff}.s1{background:#7a4fb0!important;color:#fff}.s2{background:#c2335f!important;color:#fff}.s3{background:#1f7a4d!important;color:#fff}.s4{background:#c9a84a!important;color:#06222e}
+.big{font:700 clamp(22px,3vw,30px) "Space Grotesk",sans-serif;color:var(--acc);margin:16px 0 0}
+.dpart:focus{outline:none}.dpart:focus-visible rect{stroke:var(--acc);stroke-width:4}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+<header>
+<h1>OPEN THE COMPUTER</h1>
+<p>Pick a device and open it up. Click any part to find out what it does, power it on and listen, follow your data as an app runs, and see what happens when the chip overheats.</p>
+</header>
+<div class="pick" role="group" aria-label="Choose a device">
+<button data-d="desktop" aria-pressed="true"><svg viewBox="0 0 32 32"><rect x="9" y="3" width="14" height="26" rx="2"/><circle cx="16" cy="9" r="2"/><path d="M12 16h8M12 19h8"/></svg>Desktop</button>
+<button data-d="laptop" aria-pressed="false"><svg viewBox="0 0 32 32"><rect x="6" y="7" width="20" height="14" rx="1.5"/><path d="M3 24h26l-2 3H5z"/></svg>Laptop</button>
+<button data-d="phone" aria-pressed="false"><svg viewBox="0 0 32 32"><rect x="10" y="3" width="12" height="26" rx="3"/><path d="M14 26h4"/></svg>Phone</button>
+</div>
+<div class="bar" role="toolbar" aria-label="Lab controls">
+<button class="btn" id="bOpen">Open it up</button>
+<button class="btn" id="bFlip">Flip it over</button>
+<button class="btn" id="bPow">Power on</button>
+<button class="btn pri" id="bRun">Run an app</button>
+<button class="btn" id="bHeat">Heat lab</button>
+<button class="btn" id="bQuiz">Find-the-part quiz</button>
+<button class="btn" id="bLbl" aria-pressed="false">Show labels</button>
+<button class="btn" id="bSnd" aria-pressed="true">Sound on</button>
+</div>
+<div class="lab">
+<div>
+<div class="stage" id="stage" data-dev="desktop" data-side="a">
+<div class="scene" id="scene">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<linearGradient id="gMetal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1f5f7"/><stop offset=".45" stop-color="#a7b3ba"/><stop offset=".55" stop-color="#d7dee2"/><stop offset="1" stop-color="#76848c"/></linearGradient>
+<linearGradient id="gAlu" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e3e8eb"/><stop offset=".6" stop-color="#aab5bb"/><stop offset="1" stop-color="#8a969d"/></linearGradient>
+<linearGradient id="gDark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b5961"/><stop offset=".15" stop-color="#2c363d"/><stop offset="1" stop-color="#12181c"/></linearGradient>
+<radialGradient id="gPcb" cx=".4" cy=".3" r=".85"><stop offset="0" stop-color="#2aa067"/><stop offset="1" stop-color="#0d452a"/></radialGradient>
+<linearGradient id="gCopper" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#7a3c18"/><stop offset=".5" stop-color="#f2a877"/><stop offset="1" stop-color="#7a3c18"/></linearGradient>
+<linearGradient id="gGold" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f6d675"/><stop offset="1" stop-color="#a8822c"/></linearGradient>
+<linearGradient id="gBat" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#2f4b66"/><stop offset="1" stop-color="#132131"/></linearGradient>
+<linearGradient id="gGlass" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#55646f"/><stop offset=".45" stop-color="#1d262c"/><stop offset="1" stop-color="#10161a"/></linearGradient>
+<radialGradient id="gCap" cx=".35" cy=".35" r=".75"><stop offset="0" stop-color="#f2f4f5"/><stop offset=".55" stop-color="#8d979d"/><stop offset="1" stop-color="#2f363b"/></radialGradient>
+<radialGradient id="gLens" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#5a8cc9"/><stop offset=".25" stop-color="#0a0f14"/><stop offset=".85" stop-color="#1b252c"/><stop offset="1" stop-color="#a9b4ba"/></radialGradient>
+<radialGradient id="gHeat"><stop offset="0" stop-color="#ff3b1f" stop-opacity=".95"/><stop offset=".45" stop-color="#ff7a1a" stop-opacity=".55"/><stop offset="1" stop-color="#ff7a1a" stop-opacity="0"/></radialGradient>
+<radialGradient id="gBlade" cx=".3" cy=".3" r=".9"><stop offset="0" stop-color="#76858f"/><stop offset="1" stop-color="#242d33"/></radialGradient>
+<pattern id="fins" width="6" height="10" patternUnits="userSpaceOnUse"><rect width="6" height="10" fill="#7f8b92"/><rect width="2.6" height="10" fill="#e9eef1"/></pattern>
+<pattern id="holes" width="22" height="22" patternUnits="userSpaceOnUse"><rect width="22" height="22" fill="#1d272f"/><circle cx="11" cy="11" r="2.6" fill="#0b1014"/></pattern>
+<pattern id="grille" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="2.7" fill="#05080a"/></pattern>
+<linearGradient id="gScreen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1d2b64"/><stop offset=".55" stop-color="#7a3fb0"/><stop offset="1" stop-color="#ff2e7e"/></linearGradient>
+<pattern id="keys" width="30" height="22" patternUnits="userSpaceOnUse"><rect width="30" height="22" fill="#12171b"/><rect x="2" y="2" width="26" height="18" rx="3" fill="#2c353b"/></pattern>
+<pattern id="mgrid" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#0e3a4a"/><path d="M40 0H0V40" fill="none" stroke="#ffffff12"/></pattern>
+<filter id="lift" x="-20%" y="-20%" width="150%" height="160%"><feDropShadow dx="5" dy="9" stdDeviation="5" flood-color="#000" flood-opacity=".6"/></filter>
+<filter id="liftS" x="-20%" y="-20%" width="150%" height="160%"><feDropShadow dx="2" dy="4" stdDeviation="2.5" flood-color="#000" flood-opacity=".55"/></filter>
+<filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="22"/></filter>
+<g id="fanF"><rect x="-52" y="-52" width="104" height="104" rx="12" fill="url(#gDark)"/><circle r="47" fill="#05080a"/><circle r="47" fill="none" stroke="#5b6a74" stroke-width="2"/><g fill="#0a0e11" stroke="#6c7b85"><circle cx="-42" cy="-42" r="4"/><circle cx="42" cy="-42" r="4"/><circle cx="-42" cy="42" r="4"/><circle cx="42" cy="42" r="4"/></g></g>
+<g id="fanB"><g fill="url(#gBlade)" stroke="#11171b" stroke-width=".8"><path d="M0-12C20-16 34-32 14-45 6-33 3-22 0-12Z"/><path transform="rotate(51.4)" d="M0-12C20-16 34-32 14-45 6-33 3-22 0-12Z"/><path transform="rotate(102.9)" d="M0-12C20-16 34-32 14-45 6-33 3-22 0-12Z"/><path transform="rotate(154.3)" d="M0-12C20-16 34-32 14-45 6-33 3-22 0-12Z"/><path transform="rotate(205.7)" d="M0-12C20-16 34-32 14-45 6-33 3-22 0-12Z"/><path transform="rotate(257.1)" d="M0-12C20-16 34-32 14-45 6-33 3-22 0-12Z"/><path transform="rotate(308.6)" d="M0-12C20-16 34-32 14-45 6-33 3-22 0-12Z"/></g><circle r="14" fill="#1d262c" stroke="#7d8c96" stroke-width="2"/><circle r="7" fill="#ff2e7e"/><rect x="-2" y="-12" width="4" height="6" fill="#fff" opacity=".6"/></g>
+</defs>
+</svg>
+
+<!-- ================= DESKTOP ================= -->
+<svg class="dsvg" id="svg-desktop" viewBox="0 0 760 560" role="img" aria-label="Inside of a desktop computer">
+<rect width="760" height="560" fill="url(#holes)"/>
+<path d="M0 0H760L742 18H18Z" fill="#3a4a55"/><path d="M0 0L18 18V542L0 560Z" fill="#26323a"/><path d="M760 0V560L742 542V18Z" fill="#33434e"/><path d="M0 560L18 542H742L760 560Z" fill="#11181d"/>
+<g class="part" data-id="mobo" filter="url(#lift)">
+<rect x="150" y="30" width="420" height="390" rx="8" fill="url(#gPcb)"/>
+<path d="M160 60H250M520 50V280M540 60V300H560M200 400H420M180 380H300V410M480 400H560M260 270H220V285M400 250H420V290M196 200H262" stroke="#46c584" stroke-width="1.6" fill="none" opacity=".55"/>
+<g fill="#d9b85a" stroke="#7a6324"><circle cx="165" cy="45" r="6"/><circle cx="555" cy="45" r="6"/><circle cx="165" cy="405" r="6"/><circle cx="555" cy="405" r="6"/></g>
+<rect x="196" y="64" width="58" height="112" rx="5" fill="url(#fins)" filter="url(#liftS)"/>
+<g fill="url(#gCap)" filter="url(#liftS)"><circle cx="206" cy="196" r="7"/><circle cx="224" cy="196" r="7"/><circle cx="242" cy="196" r="7"/><circle cx="216" cy="214" r="7"/><circle cx="234" cy="214" r="7"/><circle cx="530" cy="250" r="7"/><circle cx="548" cy="250" r="7"/></g>
+<rect x="538" y="130" width="24" height="96" rx="3" fill="#15191c" filter="url(#liftS)"/><path d="M544 136V220M550 136V220M556 136V220" stroke="#353d43" stroke-width="3" stroke-dasharray="4 3"/>
+<rect x="168" y="278" width="230" height="9" rx="2" fill="#0d1114"/>
+<g fill="#13191d"><rect x="508" y="296" width="16" height="11" rx="2"/><rect x="508" y="312" width="16" height="11" rx="2"/><rect x="508" y="328" width="16" height="11" rx="2"/></g>
+<text x="240" y="412" font-family="Inter,sans-serif" font-size="10" fill="#bfe8d2" opacity=".7">MODEL B-760 · REV 1.0</text>
+<rect class="hit" x="150" y="30" width="420" height="390" rx="8"/>
+<text class="lbl" x="420" y="410">Motherboard</text>
+</g>
+<g class="part" data-id="bus">
+<path class="bus" id="b-ram" d="M388 125H408"/><path class="bus" id="b-gpu" d="M300 190V288"/><path class="bus" id="b-chip" d="M372 190L445 298"/><path class="bus" id="b-ssd" d="M430 330H395V242H380"/><path class="bus" id="b-io" d="M184 50H508V315H490"/><path class="bus" d="M524 345H612"/><path class="bus" id="b-disp" d="M160 345H30"/>
+<path class="bushit" d="M388 125H408M300 190V288M372 190L445 298M430 330H395V242H380M184 50H508V315H490M524 345H612M160 345H30"/>
+<text class="lbl" x="390" y="44">System bus</text>
+</g>
+<g class="part" data-id="io" filter="url(#liftS)">
+<rect x="150" y="38" width="36" height="164" rx="4" fill="url(#gMetal)"/>
+<rect x="156" y="50" width="24" height="12" rx="1" fill="#1f2a31"/><rect x="156" y="70" width="24" height="12" rx="1" fill="#1f2a31"/><rect x="156" y="90" width="24" height="12" rx="1" fill="#1f5fa8"/><rect x="156" y="110" width="24" height="12" rx="1" fill="#1f5fa8"/><rect x="156" y="132" width="24" height="17" rx="1" fill="#1f2a31"/><circle cx="162" cy="170" r="5" fill="#59c26b"/><circle cx="175" cy="170" r="5" fill="#e27aa6"/><circle cx="168" cy="186" r="5" fill="#6cb4e6"/>
+<rect class="hit" x="146" y="34" width="44" height="172" rx="5"/>
+<text class="lbl" x="192" y="222">Ports (I/O)</text>
+</g>
+<g class="part" data-id="cpu" filter="url(#lift)">
+<rect x="262" y="62" width="126" height="126" rx="6" fill="#1b1f22"/><rect x="270" y="70" width="110" height="110" rx="4" fill="#2b8a4f"/><rect x="280" y="80" width="90" height="90" rx="7" fill="url(#gMetal)"/>
+<text x="325" y="122" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-weight="700" font-size="17" fill="#5b6870">CPU</text>
+<text x="325" y="140" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" fill="#6b787f">8 CORES · 4.5 GHz</text>
+<rect class="hit" x="258" y="58" width="134" height="134" rx="8"/>
+<text class="lbl" x="262" y="54">CPU</text>
+</g>
+<g class="part cooler" data-id="cooler" filter="url(#lift)">
+<rect x="258" y="58" width="134" height="134" rx="8" fill="url(#fins)"/>
+<path d="M270 186C246 186 246 64 270 64M380 186C404 186 404 64 380 64" fill="none" stroke="url(#gCopper)" stroke-width="7" stroke-linecap="round"/>
+<g transform="translate(325 125) scale(1.1)"><use href="#fanF"/><use href="#fanB" class="blades cf"/></g>
+<rect class="hit" x="254" y="54" width="142" height="142" rx="9"/>
+<text class="lbl" x="262" y="214">CPU cooler</text>
+</g>
+<circle class="heat" cx="325" cy="125" r="95" fill="url(#gHeat)" opacity="0" pointer-events="none" style="mix-blend-mode:screen"/>
+<g class="part" data-id="ram" filter="url(#liftS)">
+<g fill="#0c0f11"><rect x="406" y="48" width="17" height="194" rx="2"/><rect x="424" y="48" width="17" height="194" rx="2"/><rect x="442" y="48" width="17" height="194" rx="2"/><rect x="460" y="48" width="17" height="194" rx="2"/></g>
+<g fill="url(#gDark)" stroke="#5a6871" stroke-width="1"><rect x="408" y="56" width="13" height="178" rx="2"/><rect x="426" y="56" width="13" height="178" rx="2"/><rect x="444" y="56" width="13" height="178" rx="2"/><rect x="462" y="56" width="13" height="178" rx="2"/></g>
+<g class="rgb"><rect x="408" y="56" width="13" height="8" rx="2"/><rect x="426" y="56" width="13" height="8" rx="2"/><rect x="444" y="56" width="13" height="8" rx="2"/><rect x="462" y="56" width="13" height="8" rx="2"/></g>
+<g fill="#e8edf0"><rect x="406" y="44" width="17" height="6" rx="2"/><rect x="424" y="44" width="17" height="6" rx="2"/><rect x="442" y="44" width="17" height="6" rx="2"/><rect x="460" y="44" width="17" height="6" rx="2"/></g>
+<g class="cells" data-c="desktop"></g>
+<rect class="hit" x="402" y="40" width="80" height="206" rx="4"/>
+<text class="lbl" x="410" y="262">RAM</text>
+</g>
+<g class="part" data-id="ssd" filter="url(#liftS)">
+<rect x="230" y="230" width="150" height="24" rx="3" fill="#0f1a14"/><rect x="230" y="232" width="8" height="20" fill="url(#gGold)"/>
+<rect x="244" y="234" width="34" height="16" rx="1" fill="#15191c"/><rect x="284" y="234" width="34" height="16" rx="1" fill="#15191c"/>
+<rect x="324" y="233" width="46" height="18" rx="2" fill="#e6ebee"/><text x="347" y="245" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" font-weight="600" fill="#06222e">1 TB NVMe</text>
+<rect class="hit" x="226" y="226" width="158" height="32" rx="4"/>
+<text class="lbl" x="232" y="222">SSD</text>
+</g>
+<g class="part" data-id="chipset" filter="url(#liftS)">
+<rect x="430" y="300" width="64" height="64" rx="7" fill="url(#gMetal)"/><rect x="438" y="308" width="48" height="48" rx="4" fill="url(#fins)"/>
+<rect class="hit" x="426" y="296" width="72" height="72" rx="8"/>
+<text class="lbl" x="420" y="386">I/O controller</text>
+</g>
+<g class="part" data-id="gpu" filter="url(#lift)">
+<rect x="180" y="362" width="180" height="10" rx="1" fill="url(#gGold)"/>
+<rect x="160" y="286" width="252" height="80" rx="10" fill="url(#gDark)" stroke="#5a6771" stroke-width="1.5"/>
+<path d="M160 300L196 286H240L200 366H170ZM378 286H412V320Z" fill="#3a4651"/>
+<rect class="rgb" x="170" y="289" width="232" height="4" rx="2"/>
+<g transform="translate(232 328) scale(.64)"><use href="#fanF"/><use href="#fanB" class="blades"/></g>
+<g transform="translate(332 328) scale(.64)"><use href="#fanF"/><use href="#fanB" class="blades"/></g>
+<rect x="148" y="300" width="12" height="60" rx="2" fill="url(#gMetal)"/>
+<rect class="hit" x="146" y="282" width="270" height="94" rx="10"/>
+<text class="lbl" x="200" y="398">GPU (graphics card)</text>
+</g>
+<g class="part" data-id="bios" filter="url(#liftS)">
+<circle cx="512" cy="392" r="15" fill="url(#gMetal)" stroke="#6b787f"/><text x="512" y="397" text-anchor="middle" font-family="Inter,sans-serif" font-size="13" font-weight="700" fill="#5b6870">+</text>
+<rect x="455" y="379" width="26" height="26" rx="2" fill="#15191c"/><circle cx="460" cy="384" r="2" fill="#fff"/>
+<rect class="hit" x="450" y="374" width="82" height="38" rx="5"/>
+<text class="lbl" x="440" y="440">BIOS chip + battery</text>
+</g>
+<g class="part" data-id="fans" filter="url(#lift)">
+<g transform="translate(80 120)"><use href="#fanF"/><use href="#fanB" class="blades cf"/></g>
+<g transform="translate(680 100)"><use href="#fanF"/><use href="#fanB" class="blades cf"/></g>
+<g transform="translate(680 215)"><use href="#fanF"/><use href="#fanB" class="blades cf"/></g>
+<rect class="hit" x="28" y="68" width="104" height="104" rx="12"/><rect class="hit" x="628" y="48" width="104" height="219" rx="12"/>
+<text class="lbl" x="34" y="194">Exhaust fan</text><text class="lbl" x="632" y="288">Intake fans</text>
+</g>
+<g class="part" data-id="hdd" filter="url(#lift)">
+<rect x="612" y="310" width="134" height="112" rx="6" fill="url(#gDark)" stroke="#55646e"/>
+<g fill="url(#gMetal)"><rect x="622" y="320" width="114" height="42" rx="4"/><rect x="622" y="370" width="114" height="42" rx="4"/></g>
+<g fill="#f4f6f7"><rect x="664" y="326" width="56" height="30" rx="2"/><rect x="664" y="376" width="56" height="30" rx="2"/></g>
+<g font-family="Inter,sans-serif" font-size="8" font-weight="600" fill="#06222e"><text x="668" y="338">4 TB HDD</text><text x="668" y="350">7200 RPM</text><text x="668" y="388">4 TB HDD</text><text x="668" y="400">7200 RPM</text></g>
+<circle class="hddled" cx="636" cy="341" r="5"/><circle class="hddled" cx="636" cy="391" r="5"/>
+<rect class="hit" x="608" y="306" width="142" height="120" rx="7"/>
+<text class="lbl" x="612" y="300">Drive bay</text>
+</g>
+<g class="part" data-id="psu" filter="url(#lift)">
+<path d="M330 452C330 430 560 440 552 228" fill="none" stroke="#0b0d0f" stroke-width="10" stroke-linecap="round"/>
+<path d="M300 452C300 400 380 330 398 300" fill="none" stroke="#0b0d0f" stroke-width="6" stroke-linecap="round"/>
+<rect x="20" y="450" width="330" height="92" rx="8" fill="url(#gDark)" stroke="#4b5963" stroke-width="2"/>
+<g transform="translate(112 496) scale(.78)"><use href="#fanB" class="blades"/></g>
+<circle cx="112" cy="496" r="40" fill="url(#grille)" stroke="#6b7a84" stroke-width="3"/>
+<rect x="196" y="466" width="138" height="60" rx="4" fill="#e8edf0"/>
+<text x="206" y="490" font-family="Space Grotesk,sans-serif" font-weight="700" font-size="15" fill="#06222e">POWER SUPPLY</text>
+<text x="206" y="510" font-family="Inter,sans-serif" font-size="11" fill="#3c5a66">650 W · 80+ GOLD</text>
+<rect class="hit" x="16" y="446" width="338" height="100" rx="9"/>
+<text class="lbl" x="24" y="440">Power supply (PSU)</text>
+</g>
+<g class="tgrp"><rect width="760" height="560" fill="#00063a" opacity=".78"/><g class="tblobs" filter="url(#blur)"></g><g class="tlbls"></g></g>
+<circle class="dot" r="8" style="display:none"/>
+</svg>
+
+<!-- ================= LAPTOP ================= -->
+<svg class="dsvg" id="svg-laptop" viewBox="0 0 760 560" role="img" aria-label="Inside of a laptop, seen from below">
+<rect width="760" height="560" fill="url(#mgrid)"/>
+<rect x="30" y="40" width="700" height="480" rx="28" fill="url(#gAlu)" filter="url(#lift)"/>
+<rect x="42" y="52" width="676" height="456" rx="20" fill="#262e34"/>
+<rect x="120" y="42" width="520" height="12" rx="4" fill="#15191c"/>
+<g class="part" data-id="mobo" filter="url(#lift)">
+<rect x="170" y="70" width="420" height="200" rx="8" fill="url(#gPcb)"/>
+<path d="M180 160H320M430 120H580M250 100V200M480 200V265M200 265H560" stroke="#46c584" stroke-width="1.5" fill="none" opacity=".5"/>
+<rect x="360" y="72" width="40" height="12" rx="2" fill="url(#gGold)"/>
+<g fill="#15191c"><rect x="440" y="90" width="30" height="30" rx="2"/><rect x="480" y="95" width="22" height="22" rx="2"/><rect x="250" y="140" width="40" height="28" rx="2"/></g>
+<g fill="url(#gCap)"><circle cx="300" cy="100" r="6"/><circle cx="300" cy="190" r="6"/><circle cx="520" cy="150" r="6"/></g>
+<rect class="hit" x="170" y="70" width="420" height="200" rx="8"/>
+<text class="lbl" x="440" y="290">Logic board</text>
+</g>
+<g class="part" data-id="bus">
+<path class="bus" id="lb-tp" d="M380 300V202"/><path class="bus" id="lb-ssd" d="M430 233H400V202"/><path class="bus" id="lb-ram" d="M330 185H322V216H315"/><path class="bus" id="lb-wifi" d="M235 108H318"/><path class="bus" id="lb-disp" d="M380 98V56"/><path class="bus" id="lb-io" d="M58 175H170"/><path class="bus" d="M180 296V270"/>
+<path class="bushit" d="M380 300V202M430 233H400V202M330 185H322V216H315M235 108H318M380 98V56M58 175H170M180 296V270"/>
+<text class="lbl" x="250" y="300">System bus</text>
+</g>
+<g class="part" data-id="io" filter="url(#liftS)">
+<rect x="34" y="110" width="16" height="130" rx="4" fill="#cfd7db"/>
+<g fill="#15191c"><rect x="37" y="120" width="10" height="26" rx="5"/><rect x="37" y="154" width="10" height="26" rx="5"/><circle cx="42" cy="210" r="5"/></g>
+<rect class="hit" x="28" y="104" width="28" height="142" rx="5"/>
+<text class="lbl" x="58" y="102">Ports</text>
+</g>
+<g class="part" data-id="speakers" filter="url(#liftS)">
+<rect x="66" y="80" width="84" height="190" rx="10" fill="#1b2227"/><rect x="74" y="88" width="68" height="174" rx="7" fill="url(#grille)"/>
+<rect x="600" y="222" width="108" height="50" rx="10" fill="#1b2227"/><rect x="606" y="228" width="96" height="38" rx="7" fill="url(#grille)"/>
+<rect class="hit" x="62" y="76" width="92" height="198" rx="11"/><rect class="hit" x="596" y="218" width="116" height="58" rx="11"/>
+<text class="lbl" x="66" y="70">Speakers</text>
+</g>
+<g class="part" data-id="wifi" filter="url(#liftS)">
+<path d="M205 85V54M220 85V54" stroke="#111" stroke-width="2.5"/>
+<rect x="190" y="85" width="45" height="45" rx="3" fill="#0f1a14"/><rect x="196" y="91" width="33" height="33" rx="2" fill="url(#gMetal)"/>
+<rect class="hit" x="186" y="81" width="53" height="53" rx="4"/>
+<text class="lbl" x="180" y="150">Wi-Fi card</text>
+</g>
+<g class="part" data-id="cpu" filter="url(#lift)">
+<rect x="330" y="110" width="80" height="80" rx="4" fill="#2b8a4f"/><rect x="342" y="122" width="56" height="56" rx="3" fill="#15191c"/>
+<text x="370" y="155" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-weight="700" font-size="13" fill="#9aa6ad">CPU+GPU</text>
+<rect class="hit" x="326" y="106" width="88" height="88" rx="5"/>
+<text class="lbl" x="330" y="104">CPU</text>
+</g>
+<g class="part cooler" data-id="cooler" filter="url(#lift)">
+<path d="M370 150C470 150 520 72 600 70" fill="none" stroke="url(#gCopper)" stroke-width="14" stroke-linecap="round"/>
+<rect x="318" y="98" width="104" height="104" rx="8" fill="url(#gCopper)"/>
+<rect x="598" y="56" width="98" height="26" rx="3" fill="url(#fins)"/>
+<circle cx="645" cy="145" r="60" fill="url(#gDark)" stroke="#5b6a74" stroke-width="2"/>
+<g transform="translate(645 145) scale(1.02)"><use href="#fanB" class="blades cf"/></g>
+<rect class="hit" x="314" y="52" width="400" height="156" rx="10"/>
+<text class="lbl" x="440" y="60">Heat pipe + blower fan</text>
+</g>
+<circle class="heat" cx="370" cy="150" r="80" fill="url(#gHeat)" opacity="0" pointer-events="none" style="mix-blend-mode:screen"/>
+<g class="part" data-id="ram" filter="url(#liftS)">
+<g fill="#0e3d2a" stroke="#c9a84a"><rect x="185" y="203" width="130" height="27" rx="2"/><rect x="185" y="236" width="130" height="27" rx="2"/></g>
+<g class="cells" data-c="laptop"></g>
+<rect class="hit" x="181" y="199" width="138" height="68" rx="4"/>
+<text class="lbl" x="190" y="196">RAM</text>
+</g>
+<g class="part" data-id="ssd" filter="url(#liftS)">
+<rect x="430" y="222" width="120" height="22" rx="3" fill="#0f1a14"/><rect x="542" y="224" width="8" height="18" fill="url(#gGold)"/>
+<rect x="440" y="226" width="30" height="14" fill="#15191c"/><rect x="476" y="225" width="54" height="16" rx="2" fill="#e6ebee"/><text x="503" y="236" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" font-weight="600" fill="#06222e">512 GB</text>
+<rect class="hit" x="426" y="218" width="128" height="30" rx="4"/>
+<text class="lbl" x="470" y="214">SSD</text>
+</g>
+<g class="part" data-id="battery" filter="url(#lift)">
+<g fill="url(#gBat)" stroke="#4a6680"><rect x="60" y="295" width="75" height="200" rx="6"/><rect x="140" y="295" width="75" height="200" rx="6"/><rect x="220" y="295" width="75" height="200" rx="6"/><rect x="460" y="295" width="75" height="200" rx="6"/><rect x="540" y="295" width="75" height="200" rx="6"/><rect x="620" y="295" width="75" height="200" rx="6"/></g>
+<rect x="90" y="370" width="170" height="50" rx="4" fill="#e8edf0"/><text x="102" y="392" font-family="Space Grotesk,sans-serif" font-weight="700" font-size="14" fill="#06222e">LI-ION BATTERY</text><text x="102" y="410" font-family="Inter,sans-serif" font-size="11" fill="#3c5a66">11.4 V · 70 Wh</text>
+<rect class="hit" x="56" y="291" width="243" height="208" rx="7"/><rect class="hit" x="456" y="291" width="243" height="208" rx="7"/>
+<text class="lbl" x="490" y="520">Battery</text>
+</g>
+<g class="part" data-id="trackpad" filter="url(#liftS)">
+<rect x="315" y="300" width="130" height="195" rx="10" fill="url(#gDark)" stroke="#5b6a74"/><rect x="330" y="315" width="100" height="40" rx="3" fill="#0f1a14"/><path d="M380 300V280" stroke="#d9b85a" stroke-width="10"/>
+<rect class="hit" x="311" y="296" width="138" height="203" rx="11"/>
+<text class="lbl" x="322" y="515">Trackpad</text>
+</g>
+<g class="tgrp"><rect width="760" height="560" fill="#00063a" opacity=".78"/><g class="tblobs" filter="url(#blur)"></g><g class="tlbls"></g></g>
+<circle class="dot" r="8" style="display:none"/>
+</svg>
+
+<!-- ================= PHONE ================= -->
+<svg class="dsvg" id="svg-phone" viewBox="0 0 760 560" role="img" aria-label="Inside of a smartphone with the back glass removed">
+<rect width="760" height="560" fill="url(#mgrid)"/>
+<g class="part" data-id="coil" filter="url(#lift)">
+<rect x="490" y="20" width="250" height="520" rx="40" fill="url(#gGlass)"/>
+<rect x="645" y="40" width="80" height="100" rx="16" fill="#0b1013"/>
+<g fill="none" stroke="url(#gCopper)" stroke-width="5"><circle cx="615" cy="300" r="70"/><circle cx="615" cy="300" r="60"/><circle cx="615" cy="300" r="50"/><circle cx="615" cy="300" r="40"/><circle cx="615" cy="300" r="30"/></g>
+<circle cx="615" cy="300" r="82" fill="none" stroke="#2b3238" stroke-width="10"/>
+<rect class="hit" x="486" y="16" width="258" height="528" rx="42"/>
+<text class="lbl" x="530" y="410">Wireless charging coil</text>
+</g>
+<g class="part" data-id="antenna">
+<rect x="200" y="20" width="250" height="520" rx="40" fill="url(#gMetal)" filter="url(#lift)"/>
+<g fill="#1a1f23"><rect x="200" y="140" width="8" height="5"/><rect x="200" y="260" width="8" height="5"/><rect x="442" y="300" width="8" height="5"/><rect x="442" y="420" width="8" height="5"/><rect x="250" y="20" width="5" height="8"/><rect x="395" y="532" width="5" height="8"/></g>
+<rect class="hit" x="196" y="140" width="16" height="125"/><rect class="hit" x="438" y="300" width="16" height="125"/>
+<text class="lbl" x="120" y="205">Antennas</text>
+</g>
+<rect x="208" y="28" width="234" height="504" rx="34" fill="#1a2228"/>
+<g class="part" data-id="mobo" filter="url(#lift)">
+<rect x="310" y="40" width="122" height="235" rx="6" fill="url(#gPcb)"/>
+<rect x="400" y="52" width="24" height="14" rx="2" fill="url(#gGold)"/>
+<rect x="340" y="255" width="40" height="12" rx="2" fill="url(#gGold)"/>
+<g fill="#15191c"><rect x="400" y="160" width="22" height="22" rx="2"/><rect x="318" y="225" width="28" height="18" rx="2"/><rect x="398" y="225" width="26" height="26" rx="2"/></g>
+<g fill="url(#gCap)"><circle cx="320" cy="60" r="4"/><circle cx="320" cy="160" r="4"/><circle cx="410" cy="200" r="4"/></g>
+<rect class="hit" x="306" y="36" width="130" height="243" rx="7"/>
+<text class="lbl" x="440" y="290">Logic board</text>
+</g>
+<g class="part" data-id="bus">
+<path class="bus" id="pb-touch" d="M412 66V100H392"/><path class="bus" id="pb-store" d="M361 170V147"/><path class="bus" id="pb-ram" d="M392 125H378"/><path class="bus" id="pb-cam" d="M305 95H330"/><path class="bus" d="M360 255V210"/>
+<path class="bushit" d="M412 66V100H392M361 170V147M305 95H330M360 255V210"/>
+<text class="lbl" x="436" y="110">Bus</text>
+</g>
+<g class="part" data-id="cpu" filter="url(#liftS)">
+<rect x="330" y="85" width="62" height="62" rx="4" fill="#2b3238" stroke="#59666f"/>
+<text x="361" y="98" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-weight="700" font-size="9" fill="#9aa6ad">SoC</text>
+<rect class="hit" x="326" y="81" width="70" height="70" rx="5"/>
+<text class="lbl" x="322" y="78">SoC chip</text>
+</g>
+<g class="part" data-id="ram">
+<rect x="344" y="101" width="34" height="34" rx="2" fill="#15191c"/>
+<g class="cells" data-c="phone"></g>
+<rect class="hit" x="342" y="99" width="38" height="38" rx="3"/>
+<text class="lbl" x="250" y="168">RAM (on top)</text>
+</g>
+<circle class="heat" cx="361" cy="116" r="75" fill="url(#gHeat)" opacity="0" pointer-events="none" style="mix-blend-mode:screen"/>
+<g class="part" data-id="storage" filter="url(#liftS)">
+<rect x="335" y="170" width="52" height="40" rx="2" fill="#15191c"/><text x="361" y="194" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" font-weight="600" fill="#9aa6ad">FLASH</text>
+<rect class="hit" x="331" y="166" width="60" height="48" rx="3"/>
+<text class="lbl" x="318" y="226">Storage</text>
+</g>
+<g class="part" data-id="cameras" filter="url(#lift)">
+<rect x="217" y="40" width="88" height="112" rx="14" fill="url(#gDark)" stroke="#5b6a74"/>
+<circle cx="250" cy="72" r="20" fill="url(#gLens)"/><circle cx="250" cy="120" r="20" fill="url(#gLens)"/><circle cx="288" cy="70" r="6" fill="#d8cf96"/>
+<rect class="hit" x="213" y="36" width="96" height="120" rx="15"/>
+<text class="lbl" x="214" y="170">Cameras</text>
+</g>
+<g class="part" data-id="battery" filter="url(#lift)">
+<rect x="217" y="285" width="216" height="195" rx="10" fill="url(#gBat)" stroke="#4a6680"/>
+<rect x="245" y="350" width="160" height="56" rx="4" fill="#e8edf0"/><text x="258" y="374" font-family="Space Grotesk,sans-serif" font-weight="700" font-size="14" fill="#06222e">LI-ION BATTERY</text><text x="258" y="392" font-family="Inter,sans-serif" font-size="11" fill="#3c5a66">3.87 V · 13 Wh</text>
+<rect class="hit" x="213" y="281" width="224" height="203" rx="11"/>
+<text class="lbl" x="250" y="320">Battery</text>
+</g>
+<g class="part" data-id="taptic" filter="url(#liftS)">
+<rect x="222" y="490" width="80" height="30" rx="6" fill="url(#gMetal)"/>
+<rect class="hit" x="218" y="486" width="88" height="38" rx="7"/>
+<text class="lbl" x="150" y="550">Vibration motor</text>
+</g>
+<g class="part" data-id="speaker" filter="url(#liftS)">
+<rect x="350" y="490" width="80" height="30" rx="6" fill="#1b2227"/><rect x="356" y="495" width="68" height="20" rx="4" fill="url(#grille)"/>
+<rect class="hit" x="346" y="486" width="88" height="38" rx="7"/>
+<text class="lbl" x="400" y="550">Speaker</text>
+</g>
+<g class="part" data-id="port">
+<rect x="305" y="527" width="40" height="11" rx="5.5" fill="#0b0d0f" stroke="#6b787f"/>
+<rect class="hit" x="300" y="520" width="50" height="24" rx="6"/>
+<text class="lbl" x="290" y="515">Port</text>
+</g>
+<g class="tgrp"><rect width="760" height="560" fill="#00063a" opacity=".78"/><g class="tblobs" filter="url(#blur)"></g><g class="tlbls"></g></g>
+<circle class="dot" r="6" style="display:none"/>
+</svg>
+
+
+<!-- ================= DESKTOP: FRONT + BACK ================= -->
+<svg class="dsvg" id="svg-desktop-b" viewBox="0 0 760 560" role="img" aria-label="Front and back of a desktop tower">
+<rect width="760" height="560" fill="url(#mgrid)"/>
+<g font-family="Space Grotesk,sans-serif" font-weight="700" font-size="16" fill="#9cc0cc" text-anchor="middle"><text x="200" y="552">FRONT</text><text x="560" y="552">BACK</text></g>
+<rect x="70" y="20" width="260" height="510" rx="16" fill="url(#gDark)" stroke="#5b6a74" stroke-width="2" filter="url(#lift)"/>
+<g class="part" data-id="fans">
+<g opacity=".55"><g transform="translate(200 250) scale(.95)"><use href="#fanF"/><use href="#fanB" class="blades cf"/></g><g transform="translate(200 400) scale(.95)"><use href="#fanF"/><use href="#fanB" class="blades cf"/></g></g>
+<rect x="90" y="130" width="220" height="380" rx="10" fill="url(#grille)" stroke="#3d4b55" stroke-width="2"/>
+<rect class="hit" x="86" y="126" width="228" height="388" rx="11"/>
+<text class="lbl" x="150" y="330">Intake fans</text>
+</g>
+<g class="part" data-id="button" filter="url(#liftS)">
+<circle cx="200" cy="62" r="19" fill="url(#gMetal)"/><circle cx="200" cy="62" r="13" fill="none" class="ring" stroke-width="3"/>
+<path d="M200 54V62M194 57A9 9 0 1 0 206 57" fill="none" stroke="#3c4c56" stroke-width="2.5" stroke-linecap="round"/>
+<rect class="hit" x="176" y="38" width="48" height="48" rx="24"/>
+<text class="lbl" x="214" y="50">Power button</text>
+</g>
+<g class="part" data-id="frontio" filter="url(#liftS)">
+<rect x="120" y="94" width="160" height="22" rx="6" fill="#141a1e"/>
+<g fill="#1f5fa8"><rect x="132" y="100" width="26" height="10" rx="1"/><rect x="166" y="100" width="26" height="10" rx="1"/></g><rect x="202" y="99" width="22" height="12" rx="4" fill="#0b0d0f" stroke="#6b787f"/><circle cx="256" cy="105" r="5" fill="#0b0d0f" stroke="#6b787f"/>
+<rect class="hit" x="116" y="90" width="168" height="30" rx="7"/>
+<text class="lbl" x="122" y="88">Front ports</text>
+</g>
+<rect x="430" y="20" width="260" height="510" rx="16" fill="url(#gDark)" stroke="#5b6a74" stroke-width="2" filter="url(#lift)"/>
+<g class="part" data-id="io" filter="url(#liftS)">
+<rect x="448" y="40" width="44" height="200" rx="4" fill="url(#gMetal)"/>
+<g fill="#1f2a31"><rect x="456" y="52" width="28" height="13" rx="1"/><rect x="456" y="72" width="28" height="13" rx="1"/></g><g fill="#1f5fa8"><rect x="456" y="92" width="28" height="13" rx="1"/><rect x="456" y="112" width="28" height="13" rx="1"/></g><rect x="456" y="134" width="28" height="22" rx="1" fill="#1f2a31"/>
+<circle cx="463" cy="178" r="6" fill="#59c26b"/><circle cx="478" cy="178" r="6" fill="#e27aa6"/><circle cx="470" cy="198" r="6" fill="#6cb4e6"/>
+<rect class="hit" x="444" y="36" width="52" height="208" rx="5"/>
+<text class="lbl" x="440" y="258">Back ports</text>
+</g>
+<g class="part" data-id="fans">
+<g transform="translate(600 120) scale(.95)"><use href="#fanF"/><use href="#fanB" class="blades cf"/></g>
+<rect class="hit" x="548" y="68" width="104" height="104" rx="12"/>
+<text class="lbl" x="560" y="190">Exhaust fan</text>
+</g>
+<g fill="url(#gMetal)" opacity=".75"><rect x="448" y="262" width="220" height="10" rx="2"/><rect x="448" y="278" width="220" height="10" rx="2"/><rect x="448" y="358" width="220" height="10" rx="2"/><rect x="448" y="374" width="220" height="10" rx="2"/><rect x="448" y="390" width="220" height="10" rx="2"/></g>
+<g class="part" data-id="gpu" filter="url(#liftS)">
+<rect x="448" y="296" width="220" height="56" rx="3" fill="url(#gMetal)"/>
+<g fill="#0b0d0f"><rect x="462" y="306" width="30" height="14" rx="2"/><rect x="500" y="306" width="26" height="14" rx="2"/><rect x="534" y="306" width="26" height="14" rx="2"/><rect x="568" y="306" width="26" height="14" rx="2"/></g>
+<g fill="#151a1d"><rect x="462" y="330" width="190" height="14" rx="2"/></g>
+<rect class="hit" x="444" y="292" width="228" height="64" rx="4"/>
+<text class="lbl" x="452" y="290">Graphics outputs (to monitor)</text>
+</g>
+<g class="part" data-id="psu" filter="url(#liftS)">
+<rect x="442" y="420" width="236" height="96" rx="6" fill="#1a2025" stroke="#4b5963"/>
+<g transform="translate(610 468) scale(.72)"><use href="#fanB" class="blades"/></g><circle cx="610" cy="468" r="36" fill="url(#grille)" stroke="#6b7a84" stroke-width="3"/>
+<rect x="458" y="448" width="44" height="34" rx="4" fill="#0b0d0f" stroke="#6b7a84"/><g fill="#6b7a84"><rect x="468" y="460" width="4" height="10"/><rect x="478" y="460" width="4" height="10"/><rect x="488" y="460" width="4" height="10"/></g>
+<rect x="512" y="452" width="18" height="26" rx="3" fill="#0b0d0f"/><rect x="515" y="455" width="12" height="11" rx="2" fill="#d33"/>
+<rect class="hit" x="438" y="416" width="244" height="104" rx="7"/>
+<text class="lbl" x="452" y="412">Power supply: plug + switch</text>
+</g>
+</svg>
+
+<!-- ================= LAPTOP: OPENED, FRONT VIEW ================= -->
+<svg class="dsvg" id="svg-laptop-b" viewBox="0 0 760 560" role="img" aria-label="An open laptop seen from the front">
+<rect width="760" height="560" fill="url(#mgrid)"/>
+<g class="part" data-id="screen" filter="url(#lift)">
+<rect x="130" y="18" width="500" height="326" rx="18" fill="#15191c" stroke="#8a969d" stroke-width="3"/>
+<rect class="scr" x="148" y="40" width="464" height="286" rx="4"/>
+<g class="ui"><rect x="148" y="40" width="464" height="18" fill="#00000055"/><rect x="200" y="90" width="230" height="150" rx="8" fill="#ffffffd9"/><rect x="200" y="90" width="230" height="20" rx="8" fill="#dff1f7"/><rect x="215" y="124" width="150" height="10" rx="5" fill="#9cc0cc"/><rect x="215" y="144" width="190" height="10" rx="5" fill="#cfdde3"/><rect x="215" y="164" width="120" height="10" rx="5" fill="#cfdde3"/><rect x="250" y="292" width="260" height="26" rx="13" fill="#ffffff33"/></g>
+<rect class="hit" x="126" y="14" width="508" height="334" rx="19"/>
+<text class="lbl" x="560" y="360">Screen</text>
+</g>
+<g class="part" data-id="webcam">
+<circle cx="380" cy="29" r="5" fill="#05080a" stroke="#3a4651" stroke-width="2"/><circle cx="380" cy="29" r="1.6" fill="#5a8cc9"/><circle cx="396" cy="29" r="1.5" class="glow"/>
+<rect class="hit" x="362" y="19" width="40" height="20" rx="6"/>
+<text class="lbl" x="400" y="14">Webcam + mic</text>
+</g>
+<path d="M92 346H668L744 540H16Z" fill="url(#gAlu)" filter="url(#lift)"/>
+<g class="part" data-id="keyboard">
+<path d="M150 360H610L640 452H120Z" fill="url(#keys)" stroke="#5b6a74"/>
+<rect class="hit" x="118" y="356" width="524" height="100" rx="6"/>
+<text class="lbl" x="330" y="404">Keyboard</text>
+</g>
+<g class="part" data-id="speakers">
+<path d="M98 360H140L112 452H64Z" fill="url(#grille)"/><path d="M620 360H662L696 452H648Z" fill="url(#grille)"/>
+<rect class="hit" x="60" y="356" width="84" height="100"/><rect class="hit" x="616" y="356" width="84" height="100"/>
+<text class="lbl" x="40" y="476">Speakers</text>
+</g>
+<g class="part" data-id="trackpad">
+<path d="M310 466H450L462 528H298Z" fill="#c4cdd2" stroke="#8a969d"/>
+<rect class="hit" x="294" y="462" width="172" height="70" rx="6"/>
+<text class="lbl" x="330" y="500">Trackpad</text>
+</g>
+<g class="part" data-id="io">
+<g fill="#15191c"><rect x="44" y="470" width="20" height="8" rx="4" transform="rotate(-70 54 474)"/><rect x="34" y="496" width="20" height="8" rx="4" transform="rotate(-70 44 500)"/></g>
+<rect class="hit" x="20" y="456" width="56" height="60"/>
+<text class="lbl" x="10" y="530">Ports</text>
+</g>
+</svg>
+
+<!-- ================= PHONE: SCREEN SIDE ================= -->
+<svg class="dsvg" id="svg-phone-b" viewBox="0 0 760 560" role="img" aria-label="The screen side of a smartphone">
+<rect width="760" height="560" fill="url(#mgrid)"/>
+<g class="part" data-id="buttons" filter="url(#liftS)">
+<rect x="248" y="120" width="10" height="34" rx="3" fill="url(#gMetal)"/><rect x="248" y="164" width="10" height="34" rx="3" fill="url(#gMetal)"/><rect x="502" y="150" width="10" height="64" rx="3" fill="url(#gMetal)"/>
+<rect class="hit" x="238" y="114" width="26" height="90"/><rect class="hit" x="496" y="144" width="26" height="76"/>
+<text class="lbl" x="520" y="140">Buttons</text>
+</g>
+<rect x="255" y="20" width="250" height="520" rx="40" fill="url(#gMetal)" filter="url(#lift)"/>
+<g class="part" data-id="screen">
+<rect class="scr" x="263" y="28" width="234" height="504" rx="34"/>
+<g class="ui">
+<g font-family="Inter,sans-serif" font-size="11" font-weight="600" fill="#fff"><text x="290" y="56">9:41</text></g>
+<text x="380" y="140" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-weight="700" font-size="44" fill="#fff">9:41</text>
+<g><rect x="285" y="200" width="44" height="44" rx="11" fill="#7fd3ff"/><rect x="342" y="200" width="44" height="44" rx="11" fill="#ffc53d"/><rect x="399" y="200" width="44" height="44" rx="11" fill="#5cff9d"/><rect x="456" y="200" width="22" height="44" rx="11" fill="#ffffff55"/>
+<rect x="285" y="262" width="44" height="44" rx="11" fill="#ff8fa3"/><rect x="342" y="262" width="44" height="44" rx="11" fill="#a98bff"/><rect x="399" y="262" width="44" height="44" rx="11" fill="#ffffff"/>
+<rect x="285" y="460" width="190" height="56" rx="20" fill="#ffffff33"/></g>
+</g>
+<rect class="hit" x="259" y="24" width="242" height="512" rx="36"/>
+<text class="lbl" x="330" y="380">Touchscreen</text>
+</g>
+<g class="part" data-id="speaker"><rect x="350" y="31" width="60" height="4" rx="2" fill="#1a1f23"/><rect class="hit" x="344" y="26" width="72" height="14" rx="4"/><text class="lbl" x="420" y="22">Earpiece speaker</text></g>
+<g class="part" data-id="frontcam"><circle cx="380" cy="56" r="9" fill="#05080a" stroke="#2a343b" stroke-width="2"/><circle cx="378" cy="54" r="2.5" fill="#5a8cc9"/><rect class="hit" x="364" y="44" width="32" height="26" rx="8"/><text class="lbl" x="400" y="80">Front camera + sensors</text></g>
+<g class="part" data-id="port"><rect x="360" y="533" width="40" height="6" rx="3" fill="#0b0d0f"/><rect class="hit" x="352" y="526" width="56" height="20" rx="6"/><text class="lbl" x="410" y="552">Charging port</text></g>
+</svg>
+
+<button class="shell s-desktop" aria-label="Open the computer case">
+<span class="pnl"></span><span class="glass"></span><span class="vent"></span>
+<span class="screw" style="left:97.5%;top:3.5%"></span><span class="screw" style="left:97.5%;top:96.5%"></span>
+<span class="tag">Click to open</span>
+</button>
+<button class="shell s-laptop" aria-label="Unscrew the laptop's bottom panel">
+<span class="mat"></span>
+<span class="lbot"><span class="lv"></span><span class="foot" style="top:12%"></span><span class="foot" style="top:85%"></span>
+<span class="screw" style="left:4%;top:5%"></span><span class="screw" style="left:24%;top:5%"></span><span class="screw" style="left:76%;top:5%"></span><span class="screw" style="left:96%;top:5%"></span>
+<span class="screw" style="left:4%;top:50%"></span><span class="screw" style="left:96%;top:50%"></span>
+<span class="screw" style="left:4%;top:95%"></span><span class="screw" style="left:36%;top:95%"></span><span class="screw" style="left:64%;top:95%"></span><span class="screw" style="left:96%;top:95%"></span>
+</span>
+<span class="tag">Unscrew the bottom</span>
+</button>
+<button class="shell s-phone" aria-label="Lift off the phone's back glass">
+<span class="mat"></span>
+<span class="pback"><span class="bump"><span class="lens" style="top:8%"></span><span class="lens" style="top:52%;width:38%;left:18%"></span><span class="flashd"></span></span></span>
+<span class="tag">Lift off the back</span>
+</button>
+</div>
+
+<div class="ovl die" id="die">
+<button class="btn back" id="dieBack">Back to the board</button>
+<svg viewBox="0 0 600 420" aria-label="Inside the processor">
+<defs><filter id="dl"><feDropShadow dx="3" dy="6" stdDeviation="4" flood-opacity=".6"/></filter></defs>
+<rect x="20" y="20" width="560" height="380" rx="16" fill="#203039" stroke="#5f707a" stroke-width="3"/>
+<text id="dieT" x="40" y="54" fill="#9cc0cc" font-family="Space Grotesk,sans-serif" font-size="18" font-weight="700">Inside the CPU: one core, zoomed in</text>
+<g filter="url(#dl)" font-family="Space Grotesk,sans-serif" font-weight="700" text-anchor="middle">
+<g class="dpart" data-d="cu" tabindex="0" role="button" aria-label="Control Unit"><rect x="40" y="80" width="190" height="90" rx="10" fill="#2f6fa3"/><text x="135" y="132" fill="#fff" font-size="20">Control Unit</text></g>
+<g class="dpart" data-d="alu" tabindex="0" role="button" aria-label="ALU (Arithmetic Logic Unit)"><rect x="40" y="190" width="190" height="90" rx="10" fill="#c2335f"/><text x="135" y="242" fill="#fff" font-size="20">ALU</text></g>
+<g class="dpart" data-d="reg" tabindex="0" role="button" aria-label="Registers"><rect x="250" y="80" width="120" height="200" rx="10" fill="#7a4fb0"/><text x="310" y="170" fill="#fff" font-size="18">Registers</text><g fill="#ffffff40"><rect x="268" y="190" width="84" height="12"/><rect x="268" y="208" width="84" height="12"/><rect x="268" y="226" width="84" height="12"/><rect x="268" y="244" width="84" height="12"/></g></g>
+<g class="dpart" data-d="l1" tabindex="0" role="button" aria-label="L1 cache"><rect x="390" y="80" width="80" height="90" rx="10" fill="#1f7a4d"/><text x="430" y="132" fill="#fff" font-size="20">L1</text></g>
+<g class="dpart" data-d="l2" tabindex="0" role="button" aria-label="L2 cache"><rect x="390" y="190" width="170" height="90" rx="10" fill="#2a9461"/><text x="475" y="242" fill="#fff" font-size="20">L2 cache</text></g>
+<g class="dpart" data-d="l3" tabindex="0" role="button" aria-label="Shared cache"><rect x="40" y="300" width="520" height="80" rx="10" fill="#38ad78"/><text x="300" y="347" fill="#06222e" font-size="20">Shared cache, used by all cores → to RAM</text></g>
+</g>
+<path d="M230 125H250M230 235H250M370 125H390M430 170V190M475 280V300" stroke="#7fd3ff" stroke-width="6" stroke-linecap="round"/>
+</svg>
+</div>
+
+<div class="ovl halt" id="halt" role="alert">
+<h3 id="haltT">CPU over temperature</h3>
+<p id="haltMsg"></p>
+<button class="btn" id="restart" disabled>Cooling down…</button>
+</div>
+<div class="zc" aria-label="Zoom"><button id="zOut" aria-label="Zoom out">−</button><span id="zPct">100%</span><button id="zIn" aria-label="Zoom in">+</button><button id="zFit" style="font-size:14px;padding:0 10px">Fit</button></div>
+</div>
+
+<div class="read" aria-live="off">
+<div><span id="rTl">CPU temp</span><b id="rT">24°C</b></div>
+<div class="tbw"><span id="rS">Powered off</span><div class="tb"><i id="mk1"></i><i id="mk2"></i><em id="rTm" style="left:4%"></em></div></div>
+<div><span>Clock</span><b id="rF">0.0 GHz</b></div>
+<div><span>Fans</span><b id="rR">0 RPM</b></div>
+<div><span id="rGl">GPU</span><b id="rG">24°C</b></div>
+<svg class="spark" viewBox="0 0 300 40" preserveAspectRatio="none"><polyline id="spark" fill="none" stroke="#ff2e7e" stroke-width="2"/></svg>
+<small id="rNote"></small>
+</div>
+<div class="chips" id="chips" aria-label="Jump to a part"></div>
+</div>
+<aside class="info" id="info" aria-live="polite"></aside>
+</div>
+</div>
+
+<section class="cmp">
+<div class="wrap">
+<h2>Same jobs, three sizes</h2>
+<p>A desktop, a laptop and a phone all do the same jobs: think, remember, store, draw and power up. The smaller the device, the more those parts get squeezed together.</p>
+<table class="stack">
+<thead><tr><th>Job</th><th>Desktop</th><th>Laptop</th><th>Phone</th></tr></thead>
+<tbody>
+<tr><td data-l="Job">Thinking</td><td data-l="Desktop">A separate CPU chip in a socket</td><td data-l="Laptop">A CPU soldered to the board</td><td data-l="Phone">CPU cores inside one SoC chip</td></tr>
+<tr><td data-l="Job">Drawing</td><td data-l="Desktop">A separate graphics card</td><td data-l="Laptop">Graphics built into the CPU chip</td><td data-l="Phone">GPU cores inside the SoC</td></tr>
+<tr><td data-l="Job">Workspace (RAM)</td><td data-l="Desktop">Sticks you can swap</td><td data-l="Laptop">Small sticks, or soldered on</td><td data-l="Phone">Stacked right on top of the SoC</td></tr>
+<tr><td data-l="Job">Storage</td><td data-l="Desktop">SSD plus hard drives</td><td data-l="Laptop">SSD</td><td data-l="Phone">A flash chip on the board</td></tr>
+<tr><td data-l="Job">Power</td><td data-l="Desktop">Wall outlet through a power supply</td><td data-l="Laptop">Battery and charger</td><td data-l="Phone">Battery, charger or wireless coil</td></tr>
+<tr><td data-l="Job">Cooling</td><td data-l="Desktop">Big heatsinks and many fans</td><td data-l="Laptop">A heat pipe and one small blower</td><td data-l="Phone">No fans: heat spreads into the frame and glass</td></tr>
+<tr><td data-l="Job">Can you upgrade it?</td><td data-l="Desktop">Yes, easily</td><td data-l="Laptop">Sometimes</td><td data-l="Phone">Almost never</td></tr>
+</tbody></table>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+<h2>Why caches exist: closer means faster</h2>
+<p>The CPU keeps what it needs right now as close as possible. If grabbing data from a register took 1 second, here is how long the same grab would take from everywhere else.</p>
+<div class="rows" id="rows"></div>
+<p class="note">Rough, typical values. Real numbers vary by device.</p>
+</div>
+</section>
+
+<section class="pipe">
+<div class="wrap">
+<h2>Fetch, decode, execute: an assembly line</h2>
+<p>Every instruction goes through five stages, in a desktop, a laptop and a phone alike. A modern processor starts a new instruction each clock tick, so different instructions are in different stages at the same time, like cars on an assembly line.</p>
+<div class="stg"><div><b>IF</b>Fetch the instruction</div><div><b>ID</b>Decode what it means</div><div><b>EX</b>Execute in the ALU</div><div><b>MEM</b>Read or write memory</div><div><b>WB</b>Write the result back to a register</div></div>
+<div class="bar"><button class="btn pri" id="pStep">Next clock tick</button><button class="btn" id="pPlay">Play</button><button class="btn" id="pReset">Reset</button></div>
+<div class="grid" id="pgrid"></div>
+<p class="big" id="pmsg">Clock tick 0 of 9</p>
+</div>
+</section>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const wait=ms=>new Promise(r=>setTimeout(r,reduce?Math.min(ms,300):ms));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+/* ---------- Sound (all synthesized in the browser) ---------- */
+let AC=null,master=null,muted=false,NB=null,fan=null,hdd=null,whine=null,alarmT=null;
+function ac(){
+ if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return null}
+  master=AC.createGain();master.gain.value=muted?0:.9;master.connect(AC.destination);
+  NB=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+ if(AC.state==='suspended')AC.resume();return AC}
+function noise(){const s=AC.createBufferSource();s.buffer=NB;s.loop=true;return s}
+function env(g,t,a,p,dec){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(p,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+dec)}
+function burst({f=3000,type='highpass',q=1,peak=.2,dec=.02,at=0,sweep}={}){if(!ac())return;const t=AC.currentTime+at,s=noise(),fl=AC.createBiquadFilter(),g=AC.createGain();fl.type=type;fl.frequency.setValueAtTime(f,t);if(sweep)fl.frequency.exponentialRampToValueAtTime(sweep,t+dec);fl.Q.value=q;s.connect(fl);fl.connect(g);g.connect(master);env(g,t,.003,peak,dec);s.start(t);s.stop(t+dec+.1)}
+function tone({f=440,type='sine',peak=.1,dec=.2,at=0,to,a=.005,lp}={}){if(!ac())return;const t=AC.currentTime+at,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+a+dec);let n=o;if(lp){const fl=AC.createBiquadFilter();fl.type='lowpass';fl.frequency.value=lp;o.connect(fl);n=fl}n.connect(g);g.connect(master);env(g,t,a,peak,dec);o.start(t);o.stop(t+a+dec+.1)}
+const S={
+ click(){burst({f:2600,peak:.3,dec:.012});tone({f:75,peak:.3,dec:.07})},
+ soft(){burst({f:3500,peak:.12,dec:.01});tone({f:120,peak:.08,dec:.04})},
+ thunk(at=0){tone({f:130,to:70,peak:.35,dec:.14,at});burst({f:700,type:'lowpass',peak:.25,dec:.05,at})},
+ beep(){tone({f:1000,type:'square',peak:.045,dec:.2,a:.003})},
+ chime(){tone({f:659,peak:.06,dec:.9,a:.02});tone({f:988,peak:.045,dec:1.1,a:.02,at:.08})},
+ buzz(n=1){for(let i=0;i<n;i++)tone({f:165,type:'square',peak:.3,dec:.11,a:.004,at:i*.16,lp:380})},
+ seek(n=8){if(!ac())return 0;let at=0;for(let i=0;i<n;i++){at+=.04+Math.random()*.09;burst({f:3800,peak:.2,dec:.01,at});tone({f:200,peak:.05,dec:.02,at})}return at},
+ shutter(){burst({f:2500,peak:.25,dec:.02});burst({f:1800,peak:.2,dec:.03,at:.07})},
+ speaker(){tone({f:300,to:1200,type:'triangle',peak:.08,dec:.6});tone({f:600,to:2400,peak:.03,dec:.6})},
+ type(){let at=0;for(let i=0;i<14;i++){at+=.05+Math.random()*.09;burst({f:2800,peak:.12,dec:.014,at});tone({f:380,peak:.03,dec:.02,at})}},
+ whoosh(){burst({type:'bandpass',f:400,sweep:1600,q:1,peak:.07,dec:.3})},
+ right(){tone({f:880,peak:.08,dec:.12});tone({f:1320,peak:.08,dec:.2,at:.1})},
+ wrong(){tone({f:220,type:'triangle',peak:.12,dec:.25})},
+ open:{
+  desktop(v){burst({type:'bandpass',f:v?2800:900,sweep:v?700:2800,q:3,peak:.14,dec:.5});S.thunk(.5)},
+  laptop(v){for(let i=0;i<10;i++){const at=i*.07;burst({f:4800,peak:.12,dec:.008,at});tone({f:1900,peak:.015,dec:.012,at})}burst({type:'bandpass',f:1500,sweep:600,q:2,peak:.08,dec:.3,at:.8});S.thunk(1.05)},
+  phone(v){if(v){tone({f:420,to:90,peak:.25,dec:.09});burst({f:900,type:'lowpass',peak:.25,dec:.05});burst({f:5000,peak:.15,dec:.03,at:.22});tone({f:2600,peak:.03,dec:.3,at:.5});tone({f:3900,peak:.015,dec:.2,at:.5})}else{burst({f:3000,peak:.2,dec:.015})}}
+ }
+};
+function fanStart(p){if(!ac()||fan)return;const n=noise(),bp=AC.createBiquadFilter(),lp=AC.createBiquadFilter(),g=AC.createGain(),hum=AC.createOscillator(),hg=AC.createGain();
+ bp.type='bandpass';bp.frequency.value=150;bp.Q.value=.6;lp.type='lowpass';lp.frequency.value=1400*p;g.gain.value=0;
+ n.connect(bp);bp.connect(lp);lp.connect(g);g.connect(master);hum.type='triangle';hum.frequency.value=30;hg.gain.value=0;hum.connect(hg);hg.connect(master);n.start();hum.start();fan={n,bp,g,hum,hg,p}}
+function fanSet(r,rpm){if(!fan)return;const t=AC.currentTime,p=fan.p;fan.bp.frequency.setTargetAtTime((160+r*900)*p,t,.5);fan.g.gain.setTargetAtTime(r?.05+r*.2:0,t,r?.5:.9);fan.hum.frequency.setTargetAtTime(Math.max(20,rpm/60*7),t,.5);fan.hg.gain.setTargetAtTime(r?.004+r*.008:0,t,.6)}
+function fanStop(){if(!fan)return;const f=fan;fan=null;const t=AC.currentTime;f.g.gain.setTargetAtTime(0,t,.8);f.bp.frequency.setTargetAtTime(100,t,.8);f.hg.gain.setTargetAtTime(0,t,.6);f.hum.frequency.setTargetAtTime(15,t,.8);f.n.stop(t+4);f.hum.stop(t+4)}
+function hddStart(){if(!ac()||hdd)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain(),o2=AC.createOscillator(),g2=AC.createGain();
+ o.type='triangle';o.frequency.setValueAtTime(8,t);o.frequency.exponentialRampToValueAtTime(120,t+3.5);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.018,t+1.5);
+ o2.frequency.setValueAtTime(200,t);o2.frequency.exponentialRampToValueAtTime(2400,t+3.5);g2.gain.setValueAtTime(0,t);g2.gain.linearRampToValueAtTime(.0025,t+3);
+ o.connect(g);g.connect(master);o2.connect(g2);g2.connect(master);o.start();o2.start();hdd={o,g,o2,g2}}
+function hddStop(){if(!hdd)return;const h=hdd;hdd=null;const t=AC.currentTime;h.o.frequency.setTargetAtTime(10,t,1.2);h.o2.frequency.setTargetAtTime(150,t,1.2);h.g.gain.setTargetAtTime(0,t,1.2);h.g2.gain.setTargetAtTime(0,t,.8);h.o.stop(t+5);h.o2.stop(t+5)}
+function whineSet(on){if(!AC)return;if(on&&!whine){const o=AC.createOscillator(),g=AC.createGain(),lfo=AC.createOscillator(),lg=AC.createGain();o.frequency.value=7400;lfo.frequency.value=9;lg.gain.value=300;lfo.connect(lg);lg.connect(o.frequency);g.gain.value=0;g.gain.setTargetAtTime(.0035,AC.currentTime,.3);o.connect(g);g.connect(master);o.start();lfo.start();whine={o,g,lfo}}
+ else if(!on&&whine){const w=whine;whine=null;w.g.gain.setTargetAtTime(0,AC.currentTime,.2);w.o.stop(AC.currentTime+1);w.lfo.stop(AC.currentTime+1)}}
+function alarm(on){if(on&&!alarmT){let hi=true;alarmT=setInterval(()=>{tone({f:hi?960:720,type:'square',peak:.035,dec:.22,a:.004});hi=!hi},280)}else if(!on&&alarmT){clearInterval(alarmT);alarmT=null}}
+document.addEventListener('pointerdown',()=>ac(),{once:true});
+
+/* ---------- Shared content ---------- */
+const BUS={k:'Connections',n:'Bus',a:'the highways between parts',d:'A bus is a group of tiny wires that carries three things between the processor, memory and devices: the data itself, the address of where it goes, and control signals saying what to do with it.',f:['A wider, faster bus moves more data per second, like adding lanes to a highway.']};
+const D={
+cu:{n:'Control Unit',a:'the orchestra conductor',d:'Reads each instruction, decodes what it means, and sends control signals telling the ALU, registers and memory what to do and when.'},
+alu:{n:'ALU (Arithmetic Logic Unit)',a:'the calculator',d:'Does the arithmetic (add, subtract, multiply) and the logic (AND, OR, NOT, is this bigger than that?). Every calculation a program makes happens here.'},
+reg:{n:'Registers',a:'the chef’s hands',d:'Tiny storage spots right inside the core that hold the values being worked on this instant. They are the fastest memory in the whole device, but there are only a few dozen of them.'},
+l1:{n:'L1 cache',a:'the cutting board',d:'The smallest and fastest cache, built into each core. It holds copies of the data and instructions used most recently, often just tens of kilobytes.'},
+l2:{n:'L2 cache',a:'the spice rack',d:'Bigger and a little slower than L1, usually a few megabytes. Checked when something isn’t in L1.'},
+l3:{n:'Shared cache',a:'the fridge next to the stove',d:'Shared by all the cores and much bigger, often many megabytes. If the data isn’t here either, the processor has to go all the way out to RAM, which is far slower.'}
+};
+
+/* ---------- Devices ---------- */
+const DEV={
+desktop:{
+ name:'desktop computer',closed:'Click the tower to take off its glass side panel.',
+ openIntro:'Start with the big fan in the middle. Under it is the CPU, where the thinking happens. The light-blue lines are the system bus, the highway data travels on. Power it on and listen: a click, fans, a hard drive spinning up, then one beep.',
+ chip:'CPU',dieT:'Inside the CPU: one core, zoomed in',
+ P:{
+ cpu:{k:'Processing',n:'CPU (processor)',a:'the brain, or the head chef',d:'The CPU follows a program’s instructions one tiny step at a time: fetch an instruction from memory, decode what it means, then execute it. It repeats this billions of times every second.',f:['A 4.5 GHz CPU ticks 4.5 billion times a second.','This one has 8 cores, like 8 chefs cooking at once.','Every tick makes a little heat. Try the heat lab to see what happens when it can’t escape.']},
+ cooler:{k:'Cooling',n:'CPU cooler',a:'a radiator and fan for the brain',d:'A metal heatsink sits on the CPU. Copper heat pipes carry heat out into thin aluminum fins, and the fan blows it away. Without it, the CPU would overheat in seconds.',f:['Thermal paste fills tiny air gaps between the CPU and the heatsink so heat moves across better.','Listen: the fan speeds up and gets louder as the CPU gets hotter.']},
+ ram:{k:'Memory',n:'RAM (memory)',a:'the kitchen counter, your workspace',d:'RAM holds the programs and data the CPU is using right now. It is fast, but volatile: when the power goes off, everything in RAM is erased.',f:['This is why unsaved work disappears if the computer crashes or overheats.','RAM is silent. It has no moving parts.']},
+ gpu:{k:'Processing',n:'GPU (graphics card)',a:'an art team of thousands of painters',d:'The GPU has thousands of small cores that work in parallel. Each figures out the color of a few pixels, so together they draw the whole screen many times a second.',f:['A 1080p screen has about 2 million pixels. At 60 frames a second that is over 120 million pixel colors every second.','AI also runs on GPUs, because AI math is lots of small calculations done at once.','Under heavy work, some cards make a faint high-pitched whine called coil whine.']},
+ ssd:{k:'Storage',n:'SSD (solid-state drive)',a:'the pantry, where everything is kept long-term',d:'The SSD keeps your files, apps and operating system even when the power is off. That makes it non-volatile. It stores data in flash memory chips and has no moving parts.',f:['This M.2 SSD plugs straight into the motherboard. It is about the size of a stick of gum.','Compare it with the hard drive: read a file from each and listen.']},
+ hdd:{k:'Storage',n:'Drive bay (hard drives)',a:'the storage room in the basement',d:'Hard disk drives store data magnetically on metal platters spinning 7,200 times a minute. An arm swings across them to read and write. They hold a lot for little money, but they are slow, because parts have to physically move.',f:['That low hum after power-on is the platters spinning up.','The clicks are the arm jumping to a new spot on the disk.']},
+ psu:{k:'Power',n:'Power supply (PSU)',a:'the heart, pumping power to every part',d:'The PSU turns the AC power from the wall outlet into steady, low-voltage DC power (12 V, 5 V and 3.3 V), then sends it through cables to the motherboard, GPU and drives.',f:['Watts measure how much power it can deliver. This one is rated 650 W.','The click you hear at power-on is a relay switching on inside it.']},
+ mobo:{k:'Connections',n:'Motherboard',a:'a city, with roads between buildings',d:'The motherboard is the big circuit board that every part plugs into. Thin copper lines called traces carry power and data between the parts.',f:['It has a socket for the CPU, slots for RAM and the GPU, and connectors for storage and power.','The finned blocks beside the CPU cool the VRMs, which feed the CPU exactly the voltage it needs.']},
+ bus:BUS,
+ chipset:{k:'Connections',n:'I/O controller (chipset)',a:'the traffic cop, or the school mailroom',d:'The I/O controller manages traffic between the CPU and slower devices: USB ports, storage drives, the network and audio.',f:['It lets the CPU stay busy with fast work while slower devices wait their turn.']},
+ io:{k:'Input and output',n:'Ports (I/O)',a:'the doors and windows of the computer',d:'Ports are where you connect input devices, which send data in (keyboard, mouse, microphone), and output devices, which send results out (monitor, speakers, printer).',f:['USB, HDMI, Ethernet and audio jacks are all ports.','The monitor plugs into the GPU’s own ports, lower down on the back.']},
+ fans:{k:'Cooling',n:'Case fans',a:'the ventilation system',d:'Front fans pull cool air in and the rear fan pushes hot air out, so a steady breeze flows through the case and carries heat away from every part.',f:['Fans speed up when things get hot. That is the sound of a computer working hard.','Dust filters on the intake fans keep the inside clean.']},
+ button:{k:'Input',n:'Power button',a:'the doorbell',d:'Pressing it doesn’t switch the power on directly. It sends a tiny signal to the motherboard, which tells the power supply to start up. The ring lights up when the computer is on.',f:['Holding it for about 5 seconds forces the computer off. Useful when a program freezes everything.']},
+ frontio:{k:'Input and output',n:'Front ports',a:'the front door',d:'Handy USB ports and a headphone jack on the front of the case. Cables run from them to the motherboard inside.',f:[]},
+ bios:{k:'Startup',n:'BIOS chip and battery',a:'the alarm clock with a to-do list',d:'A small chip holds the firmware (BIOS or UEFI): the very first program that runs when you press power. It checks the hardware, then loads the operating system from storage.',f:['The single beep at power-on is the BIOS saying “all hardware checks passed.” Different beep patterns mean different problems.','The coin battery keeps the clock and settings saved while the computer is unplugged.']}
+ },
+ acts:{cpu:['zoom','cooler','heat'],cooler:['lift','heat'],ram:['load','cut'],psu:['power'],button:['power'],bus:['run'],ssd:['ssd'],hdd:['hdd'],fans:['fans','heat'],gpu:['game']},
+ backT:'The front and back of the tower',backIntro:'On the front: the power button, a couple of handy ports, and a mesh that lets the intake fans pull air in. On the back: where everything plugs in, including the monitor, which plugs into the graphics card, not the motherboard.',
+ on(){setTimeout(()=>fanStart(1),150);hddStart();setTimeout(()=>{if(power)S.beep()},1300)},
+ off(){fanStop();hddStop()},
+ steps:[
+ {t:'You click the game icon',m:'Your mouse click comes in through a USB port and reaches the I/O controller.',p:['io','chipset'],path:'b-io'},
+ {t:'The CPU hears the click',m:'The I/O controller passes the message along the bus to the CPU, which decides to start the program.',p:['chipset','cpu'],path:'b-chip',rev:1},
+ {t:'Read the program from storage',m:'The program’s files live on the SSD, the long-term storage. Notice there is no sound: an SSD has no moving parts.',p:['ssd','chipset'],path:'b-ssd',rev:1},
+ {t:'Copy it into RAM',m:'The program travels over the bus into RAM, the fast workspace. Watch the memory chips fill up.',p:['cpu','ram'],path:'b-ram',fill:1},
+ {t:'Fetch, decode, execute',m:'The CPU fetches instructions from RAM, keeps copies in its caches, decodes them, and executes them in the ALU. Billions of times a second. Watch its temperature rise.',p:['ram','cpu'],path:'b-ram',rev:1,load:1},
+ {t:'Hand the drawing to the GPU',m:'The CPU sends drawing jobs to the GPU: what shapes go where on the screen.',p:['cpu','gpu'],path:'b-gpu'},
+ {t:'Pixels to the monitor',m:'The GPU’s thousands of cores work out the color of every pixel, then send the finished picture out its display port to your monitor, 60 or more times a second.',p:['gpu'],path:'b-disp',rev:1}],
+ quiz:[['the brain that follows program instructions','cpu'],['the fast, temporary workspace that forgets everything when the power goes off','ram'],['the part with thousands of small cores that draws the pixels','gpu'],['the silent long-term storage chip that plugs right into the motherboard','ssd'],['the part that turns wall power into power the parts can use','psu'],['the highway that carries data between parts','bus'],['where a keyboard or mouse plugs in','io'],['the board every part plugs into','mobo'],['the parts that move air through the case','fans'],['the traffic cop between the CPU and slower devices','chipset'],['the storage that clicks and spins','hdd'],['the chip that beeps when you press power','bios'],['the part that pulls heat off the processor','cooler']],
+ heat:{max:4.5,idle:1.2,thr:95,trip:105,safe:60,R:.62,k:.25,fans:true,rpm0:600,rpmK:32,rpmMax:2200,alarm:true,tL:'CPU temp',gL:'GPU',
+  conds:[['load','Start heavy work','Stop the heavy work',{}],['fans','Break the fans','Fix the fans',{R:.58}],['cooler','Remove the cooler','Put the cooler back',{R:3.4}]],
+  order:'heavy work → break the fans → fix them → remove the cooler',
+  haltT:'CPU over temperature',haltD:'At about 105 °C the CPU cut the power instantly to protect itself. Everything in RAM is lost. Processors from around the year 2000 had no protection like this, and a CPU with no cooler could be ruined in seconds.'},
+ blobs:[['cpu',325,125,85,'T'],['vrm',225,120,45,'V'],['gpu',285,326,105,'G'],['ram',442,145,45,'r'],['chip',462,332,40,'c'],['psu',112,496,80,'p'],['hdd',679,366,55,'d']],
+ tlbl:[['T',325,131],['G',285,332]]
+},
+laptop:{
+ name:'laptop',closed:'Click the laptop to unscrew its bottom panel. You’re looking at its underside.',
+ openIntro:'Most of a laptop is battery. The computer itself is the small board at the top, cooled by one copper heat pipe and a little blower fan. Power it on and listen for the fan.',
+ chip:'CPU',dieT:'Inside the CPU: one core, zoomed in',
+ P:{
+ cpu:{k:'Processing',n:'CPU (with built-in graphics)',a:'the brain and the artist sharing one desk',d:'A laptop CPU is built to use less power than a desktop one, so the battery lasts. Most laptops also put the GPU cores inside the same chip, which saves space and battery.',f:['It is soldered to the board, so you can’t swap it out.','Laptop chips run at lower power, so they are usually a bit slower than desktop chips.']},
+ cooler:{k:'Cooling',n:'Heat pipe and blower fan',a:'a straw that carries heat away',d:'A flat copper heat pipe sits on the CPU. Liquid inside boils at the hot end, travels as vapor to the fins by the fan, cools back into liquid and flows back. The blower fan pushes the hot air out the vents.',f:['Laptops have little room for cooling, so they run hotter and throttle sooner than desktops.','Using a laptop on a blanket blocks its vents. Try it in the heat lab.']},
+ ram:{k:'Memory',n:'RAM (memory)',a:'the kitchen counter, your workspace',d:'Same job as in a desktop: fast, temporary workspace that is erased when the power goes. Laptops use smaller sticks called SO-DIMMs, and many thin laptops solder the RAM straight onto the board.',f:['RAM is silent. It has no moving parts.']},
+ ssd:{k:'Storage',n:'SSD',a:'the pantry, where everything is kept long-term',d:'Long-term storage that keeps your files when the power is off. Laptops almost always use SSDs: they are small, light, silent and don’t mind being bumped.',f:['A spinning hard drive could be damaged if a running laptop were dropped. An SSD has nothing to break.']},
+ battery:{k:'Power',n:'Battery',a:'a fuel tank for electricity',d:'Six lithium-ion cells store energy so the laptop runs unplugged. The battery takes up more space than anything else inside.',f:['Capacity is measured in watt-hours (Wh). This one holds 70 Wh.','Heat is hard on batteries. Keeping a laptop cool helps its battery last more years.']},
+ trackpad:{k:'Input',n:'Trackpad',a:'a fingertip reader',d:'A grid of sensors under the glass notices where your finger touches by the tiny change it makes in an electric field. That position is input.',f:['Its ribbon cable carries every touch up to the logic board.']},
+ wifi:{k:'Connections',n:'Wi-Fi card',a:'a radio for the internet',d:'Sends and receives data as radio waves. Its thin antenna wires run up through the hinge into the screen lid, where the signal is clearer.',f:[]},
+ io:{k:'Input and output',n:'Ports (USB-C)',a:'the doors to the outside',d:'USB-C ports carry data, video and charging power through the same small plug. The charger plugs in here too.',f:[]},
+ speakers:{k:'Output',n:'Speakers',a:'tiny drums',d:'An electric signal moves a small cone back and forth, pushing the air to make sound waves you can hear.',f:[]},
+ screen:{k:'Output',n:'Screen',a:'a window made of millions of tiny colored lights',d:'The screen is a grid of pixels. Each pixel has a red, a green and a blue part, and the graphics cores set how bright each one is, many times a second. Mixing them makes every color.',f:['This screen is about 2,560 by 1,600 pixels: over 4 million of them.','Its cable runs down through the hinge to the logic board.']},
+ webcam:{k:'Input',n:'Webcam and microphone',a:'the laptop’s eyes and ears',d:'A tiny camera and microphone sit in the frame above the screen. The little light next to the camera shows when it is on.',f:[]},
+ keyboard:{k:'Input',n:'Keyboard',a:'a grid of switches',d:'Each key presses a switch. A small controller scans the rows and columns of the grid many times a second to find which switch closed, then sends that key’s code to the CPU.',f:[]},
+ mobo:{k:'Connections',n:'Logic board',a:'a city, with roads between buildings',d:'The laptop version of a motherboard: smaller and packed much tighter, with most chips soldered on. The gold connector at the top runs up through the hinge to the screen.',f:[]},
+ bus:BUS
+ },
+ acts:{cpu:['zoom','cooler','heat'],cooler:['lift','heat'],ram:['load','cut'],battery:['power'],screen:['power'],bus:['run'],ssd:['ssd'],speakers:['speaker'],trackpad:['run'],keyboard:['type'],webcam:['photo']},
+ backT:'The laptop, opened up',backIntro:'This is the side you use: the screen, the webcam above it, the keyboard, the trackpad and the speakers. Every one of them is either input or output. Turn the power on to light up the screen.',
+ on(){S.soft();setTimeout(()=>fanStart(1.9),150);setTimeout(()=>{if(power)S.chime()},900)},
+ off(){fanStop()},
+ steps:[
+ {t:'You tap the trackpad',m:'The trackpad senses your finger and sends the touch along its ribbon cable to the logic board.',p:['trackpad','cpu'],path:'lb-tp'},
+ {t:'Read the app from the SSD',m:'The app’s files live on the SSD. Listen: silence. No moving parts.',p:['ssd','cpu'],path:'lb-ssd'},
+ {t:'Copy it into RAM',m:'The app travels over the bus into RAM, the fast workspace.',p:['cpu','ram'],path:'lb-ram',fill:1},
+ {t:'Fetch, decode, execute',m:'The CPU fetches instructions from RAM, decodes them and executes them, billions of times a second. Listen for the fan speeding up.',p:['ram','cpu'],path:'lb-ram',rev:1,load:1},
+ {t:'Get data from the internet',m:'The app needs online data, so it arrives as radio waves at the Wi-Fi card and travels to the CPU.',p:['wifi','cpu'],path:'lb-wifi'},
+ {t:'Draw the screen',m:'The graphics cores built into the same chip draw every pixel, and the picture travels up the cable through the hinge to the screen.',p:['cpu','mobo'],path:'lb-disp'}],
+ quiz:[['the chip that does the thinking and the drawing','cpu'],['the copper pipe and fan that carry heat away','cooler'],['the part that takes up the most space','battery'],['the workspace that forgets everything when power is lost','ram'],['the silent long-term storage','ssd'],['the part that senses your finger','trackpad'],['the radio for the internet','wifi'],['where the charger plugs in','io'],['the parts that make sound','speakers'],['the board everything is soldered to','mobo']],
+ heat:{max:4.0,idle:1.0,thr:95,trip:105,safe:60,R:.75,k:.25,fans:true,rpm0:2000,rpmK:100,rpmMax:5500,alarm:false,tL:'CPU temp',gL:'Battery',
+  conds:[['load','Start a heavy game','Stop the game',{}],['vents','Use it on a blanket','Move it to a desk',{R:.35}],['fans','Break the fan','Fix the fan',{R:.6}],['cooler','Remove the heat pipe','Put the heat pipe back',{R:3.6}]],
+  order:'heavy game → use it on a blanket → move it to a desk → remove the heat pipe',
+  haltT:'Shut down: too hot',haltD:'At about 105 °C the laptop switched itself off to protect the chip and the battery. Anything that wasn’t saved was in RAM, and it’s gone.'},
+ blobs:[['cpu',370,150,80,'T'],['fin',645,72,50,'X'],['bl',180,400,110,'G'],['br',580,400,110,'G'],['ssd',490,233,35,'r']],
+ tlbl:[['T',370,156],['G',180,406]]
+},
+phone:{
+ name:'phone',closed:'Click the phone to lift off its back glass. Real repair shops warm the glue first.',
+ openIntro:'Everything in a phone is squeezed around one giant battery. The whole computer is the little board at the top, and most of it is one chip. Power it on: no fans, no beep, just a buzz.',
+ chip:'SoC',dieT:'Inside the SoC: one CPU core, zoomed in',
+ P:{
+ cpu:{k:'Processing',n:'SoC (system on a chip)',a:'a whole computer squeezed into one chip',d:'A phone puts the CPU cores, the GPU cores, a neural engine for AI and more onto one chip. Keeping everything together saves space and battery.',f:['It has billions of transistors in a chip smaller than a postage stamp.','There is no fan. The chip spreads its heat into the phone’s frame and glass.']},
+ ram:{k:'Memory',n:'RAM (stacked on the chip)',a:'a kitchen counter stacked on top of the stove',d:'The RAM chip is stacked directly on top of the SoC, so data travels only a millimeter or so. Like all RAM it is volatile: switch off and it is erased.',f:[]},
+ storage:{k:'Storage',n:'Flash storage',a:'the pantry, where everything is kept long-term',d:'The same kind of flash memory as an SSD, in one chip soldered to the board. It holds your apps, photos and the operating system, even with the power off.',f:['Phone storage can’t be upgraded. Pick the size when you buy.']},
+ battery:{k:'Power',n:'Battery',a:'a fuel tank for electricity',d:'One big lithium-ion cell fills most of the phone. Everything else is packed around it.',f:['When a phone gets too hot it slows or pauses charging, to protect the battery.']},
+ cameras:{k:'Input',n:'Cameras',a:'electronic eyes',d:'Each camera has a lens and an image sensor covered in millions of tiny light-sensitive spots, about one per pixel. Different lenses zoom in or show a wider view.',f:[]},
+ taptic:{k:'Output',n:'Vibration motor',a:'a tiny drummer',d:'Magnets push a small weight back and forth to make the buzzes and taps you feel. It is output you feel, not see or hear.',f:[]},
+ speaker:{k:'Output',n:'Speaker',a:'a tiny drum',d:'An electric signal moves a tiny cone back and forth, pushing the air to make sound waves.',f:[]},
+ port:{k:'Input and output',n:'Charging port',a:'the front door',d:'Brings in charging power and carries data to and from a computer.',f:['Phones can also charge with no cable. Look at the coil on the back glass.']},
+ coil:{k:'Power',n:'Wireless charging coil',a:'an invisible extension cord',d:'A flat coil of copper wire on the back glass. The charger’s own coil makes a changing magnetic field, and that field makes electric current flow in this coil, which charges the battery.',f:[]},
+ antenna:{k:'Connections',n:'Antennas',a:'ears and a mouth for radio',d:'Sections of the metal frame double as antennas for the cell signal, Wi-Fi and Bluetooth. The thin dark lines in the frame separate one antenna section from the next.',f:[]},
+ screen:{k:'Input and output',n:'Touchscreen',a:'a window that can feel',d:'Two layers in one: a display of millions of pixels (output) and a clear grid of touch sensors on top (input) that notices where your finger changes its electric field.',f:['This is why a touchscreen doesn’t work through a regular glove: cloth doesn’t conduct electricity.']},
+ frontcam:{k:'Input',n:'Front camera and sensors',a:'the eyes that look back at you',d:'The selfie camera sits here, next to sensors that notice when the phone is at your ear (so the screen switches off) and how bright the room is (to set the screen brightness).',f:[]},
+ buttons:{k:'Input',n:'Side buttons',a:'doorbells',d:'The volume and power buttons are simple switches. Pressing one closes a tiny circuit, and the chip notices.',f:[]},
+ mobo:{k:'Connections',n:'Logic board',a:'a tiny city',d:'Phone boards are so small that some are two boards sandwiched together, with chips on both. The gold connector at the top goes to the screen.',f:[]},
+ bus:BUS
+ },
+ acts:{cpu:['zoom','heat'],ram:['load','cut'],battery:['power'],buttons:['power'],screen:['power'],bus:['run'],storage:['ssd'],taptic:['buzz'],speaker:['speaker'],cameras:['photo'],frontcam:['photo']},
+ backT:'The screen side',backIntro:'The side you look at: the touchscreen, the front camera and sensors, the earpiece speaker, the buttons and the charging port. Turn it on to light up the screen.',
+ on(){S.buzz(1)},off(){S.buzz(1)},
+ steps:[
+ {t:'You tap the app icon',m:'The touchscreen senses your finger and sends its position down the display cable to the logic board.',p:['mobo','cpu'],path:'pb-touch'},
+ {t:'Read the app from storage',m:'The app’s files live in the flash storage chip. Silent, with no moving parts.',p:['storage','cpu'],path:'pb-store'},
+ {t:'Copy it into RAM',m:'The app moves into RAM, which sits stacked right on top of the chip.',p:['cpu','ram'],path:'pb-ram',fill:1},
+ {t:'Fetch, decode, execute',m:'The CPU cores fetch instructions from RAM, decode them and execute them, billions of times a second. There is no fan, so the phone starts to feel warm.',p:['ram','cpu'],path:'pb-ram',rev:1,load:1},
+ {t:'Draw the screen',m:'The GPU cores in the same chip draw every pixel and send the picture back up the display cable to the screen, up to 120 times a second.',p:['cpu','mobo'],path:'pb-touch',rev:1}],
+ quiz:[['the one chip that holds the CPU and GPU','cpu'],['the memory stacked on top of the main chip','ram'],['where your apps and photos are saved','storage'],['the biggest part inside the phone','battery'],['the electronic eyes','cameras'],['the part that makes the phone buzz','taptic'],['the coil that charges with no cable','coil'],['the frame sections that catch radio signals','antenna'],['where a charging cable plugs in','port'],['the part that plays sound','speaker']],
+ heat:{max:3.8,idle:1.0,thr:80,trip:95,safe:50,R:.8,k:.15,fans:false,alarm:false,tL:'Chip temp',gL:'Battery',
+  conds:[['load','Play a heavy game','Stop the game',{}],['charge','Plug it in to charge','Unplug it',{heat:15}],['sun','Leave it in a hot car','Bring it inside',{amb:45}],['case','Put on a thick case','Take off the case',{R:.25}]],
+  order:'heavy game → plug it in → leave it in a hot car',
+  haltT:'Phone needs to cool down',haltD:'Above a safe temperature, a phone stops almost everything and shows a warning until it cools. It is protecting its battery: heat can permanently shorten a battery’s life.'},
+ blobs:[['cpu',361,116,70,'T'],['st',361,190,35,'V'],['bat',325,380,95,'G'],['frame',325,280,160,'f']],
+ tlbl:[['T',361,122],['G',325,430]]
+}
+};
+
+/* ---------- State ---------- */
+const stage=$('#stage'),scene=$('#scene'),info=$('#info');
+let dev='desktop',flipped=false,open=false,power=false,thermal=false,running=false,quiz=null,sel=null,msg='',conds={};
+let T=24,G=24,F=0,runLoad=0,runLoadT=null,halted=false,hist=[],preQuizLabels=false;
+const cfg=()=>DEV[dev],svg=()=>$('#svg-'+dev+(flipped?'-b':'')),inner=()=>$('#svg-'+dev);
+
+// RAM cells
+$('[data-c=desktop]').innerHTML=[408,426,444,462].map(x=>[76,112,148,184].map(y=>`<rect class="cell" x="${x+3}" y="${y}" width="7" height="28" rx="1"/>`).join('')).join('');
+$('[data-c=laptop]').innerHTML=[208,236].map(y=>[0,1,2,3].map(i=>`<rect class="cell" x="${192+i*30}" y="${y}" width="24" height="17" rx="1"/>`).join('')).join('');
+$('[data-c=phone]').innerHTML=[0,1,2,3].map(i=>`<rect class="cell" x="${348+i*7}" y="106" width="5" height="24"/>`).join('');
+// thermal blobs
+for(const d in DEV){const s=$('#svg-'+d);s.querySelector('.tblobs').innerHTML=DEV[d].blobs.map(b=>`<circle data-k="${b[4]}" cx="${b[1]}" cy="${b[2]}" r="${b[3]}"/>`).join('');s.querySelector('.tlbls').innerHTML=DEV[d].tlbl.map(b=>`<text class="tl" data-k="${b[0]}" x="${b[1]}" y="${b[2]}" text-anchor="middle"></text>`).join('')}
+
+function setOpen(v){if(v===open)return;open=v;S.open[dev](v);stage.classList.toggle('open',v);$('#bOpen').textContent=v?'Close it':'Open it up';if(!v){unzoom();setVB(inner(),VB0.slice())}if(v&&!quiz&&!running&&!sel)intro()}
+function setPower(v,silent){if(v===power)return;power=v;stage.classList.toggle('on',v);$('#bPow').textContent=v?'Power off':'Power on';
+ if(v){halted=false;stage.classList.remove('halted');if(dev==='desktop')S.click();cfg().on()}
+ else{if(!silent){if(dev==='desktop')S.click();cfg().off()}else{fanStop();hddStop()}whineSet(false);alarm(false);fillRam(false);conds.load=false;clearTimeout(runLoadT);runLoadT=null;runLoad=0}
+ refreshHeat()}
+const ensurePower=()=>{if(!power)setPower(true)};
+function fillRam(v){$$('#svg-'+dev+' .cell').forEach((c,i)=>setTimeout(()=>c.classList.toggle('full',v&&power),v?i*30:0))}
+function setCond(k,v){conds[k]=v;stage.classList.toggle('c-'+k,v);if(k==='cooler')S.thunk();else if(k==='load'){if(v)ensurePower()}else S.soft();refreshHeat()}
+function setThermal(v){thermal=v;stage.classList.toggle('thermal',v);refreshHeat()}
+function zoom(){setOpen(true);stage.classList.add('zoom');showD('cu');return false}
+function unzoom(){stage.classList.remove('zoom')}
+function intro(){const c=cfg();
+ if(flipped){info.innerHTML=`<p class="kicker">Outside the ${c.name}</p><h2>${c.backT}</h2><p>${c.backIntro}</p><p>Click any part. Use + and − or pinch to zoom, and drag to look around.</p><button class="btn pri" id="iPow">${power?'Power off':'Power on'}</button><button class="btn" id="iFl">Flip back</button>`;$('#iPow').onclick=()=>{setPower(!power);intro()};$('#iFl').onclick=()=>setFlip(false);return}
+ if(!open){info.innerHTML=`<p class="kicker">Inside a ${c.name}</p><h2>Open it up</h2><p>${c.closed}</p><p>Each part inside has one job: one thinks, one remembers, one stores, one draws, one powers everything. Turn your sound on: every part you hear is a part that moves.</p>`;return}
+ info.innerHTML=`<p class="kicker">The ${c.name} is open</p><h2>Click any part</h2><p>${c.openIntro}</p><button class="btn pri" id="iPow">Power on</button><button class="btn" id="iRun">Run an app</button>`;$('#iPow').onclick=ensurePower;$('#iRun').onclick=run}
+
+const A={
+ zoom:{l:()=>`Zoom inside the ${cfg().chip}`,fn:zoom},
+ cooler:{l:()=>conds.cooler?'Put the cooler back':'Lift off the cooler',fn:()=>setCond('cooler',!conds.cooler)},
+ lift:{l:()=>'Lift it off',fn:()=>{setCond('cooler',true);show('cpu');return false}},
+ heat:{l:()=>'Open the heat lab',fn:()=>{heatPanel();return false}},
+ load:{l:()=>'Load an app into RAM',fn:()=>{ensurePower();setTimeout(()=>fillRam(true),300)}},
+ cut:{l:()=>'Cut the power',fn:()=>{setPower(false);msg='The power is gone, and so is everything in RAM.'}},
+ power:{l:()=>power?'Turn the power off':'Turn the power on',fn:()=>setPower(!power)},
+ run:{l:()=>'Watch data travel',fn:()=>{run();return false}},
+ ssd:{l:()=>'Read a file',fn:()=>{ensurePower();msg='Listen… nothing. The file was read in a blink with no sound at all, because flash storage has no moving parts.'}},
+ hdd:{l:()=>'Read a file from the hard drive',fn:()=>{ensurePower();const d=S.seek(10)||1;stage.classList.add('seek');setTimeout(()=>stage.classList.remove('seek'),d*1000+150);msg='Hear the clicks? That is the read arm jumping across the spinning platters to find each piece of your file.'}},
+ fans:{l:()=>conds.fans?'Fix the fans':'Break the fans',fn:()=>setCond('fans',!conds.fans)},
+ game:{l:()=>conds.load?'Stop the heavy game':'Run a heavy game',fn:()=>{setCond('load',!conds.load);if(conds.load)msg='Listen to the fans ramp up, and the faint high whine from the graphics card. Watch the temperatures below.'}},
+ buzz:{l:()=>'Feel it buzz',fn:()=>{S.buzz(3);const s=svg();s.classList.remove('shake');void s.getBBox();s.classList.add('shake');setTimeout(()=>s.classList.remove('shake'),500)}},
+ speaker:{l:()=>'Play a test sound',fn:()=>S.speaker()},
+ type:{l:()=>'Type something',fn:()=>S.type()},
+ photo:{l:()=>'Take a photo',fn:()=>{S.shutter();stage.classList.remove('flash');void stage.offsetWidth;stage.classList.add('flash');setTimeout(()=>stage.classList.remove('flash'),600);msg='Click! Millions of sensor spots each measured how much light hit them, and the chip turned that into a picture.'}}
+};
+
+function mark(ids){$$('.dsvg .part').forEach(g=>g.classList.toggle('sel',ids.includes(g.dataset.id)));$$('#chips button').forEach(b=>b.setAttribute('aria-pressed',ids.includes(b.dataset.id)))}
+function show(id){
+ if(running)return;if(quiz){answer(id);return}
+ const has=x=>x&&x.querySelector(`.part[data-id="${id}"]`);
+ if(!has(svg())&&has($('#svg-'+dev+(flipped?'':'-b'))))setFlip(!flipped,true);
+ if(!flipped)setOpen(true);unzoom();sel=id;mark([id]);
+ const p=cfg().P[id],acts=(cfg().acts[id]||[]).map(k=>A[k]);
+ info.innerHTML=`<p class="kicker">${p.k}</p><h2>${p.n}</h2><p class="an">Think of it as ${p.a}.</p><p>${p.d}</p>${p.f.length?`<ul>${p.f.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}${msg?`<p class="msg">${msg}</p>`:''}${acts.map((a,i)=>`<button class="btn${i?'':' pri'}" data-i="${i}">${a.l()}</button>`).join('')}<button class="btn" id="zPart">Zoom in on it</button>`;
+ msg='';$('#zPart').onclick=()=>zoomPart(id);
+ info.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(acts[+b.dataset.i].fn()!==false)show(id)});
+}
+function showD(d){$$('.dpart').forEach(g=>g.classList.toggle('sel',g.dataset.d===d));const p=D[d];
+ info.innerHTML=`<p class="kicker">Inside the ${cfg().chip}</p><h2>${p.n}</h2><p class="an">Think of it as ${p.a}.</p><p>${p.d}</p><p>The Control Unit, ALU and registers work together in a loop called fetch–decode–execute. Scroll down to watch it run like an assembly line.</p><button class="btn" id="dB">Back to the board</button>`;$('#dB').onclick=()=>show('cpu')}
+$$('.dpart').forEach(g=>{g.addEventListener('click',()=>showD(g.dataset.d));g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();showD(g.dataset.d)}})});
+$('#dieBack').onclick=()=>show('cpu');
+$$('.dsvg .part').forEach(g=>g.addEventListener('click',e=>{e.stopPropagation();if(dragged){dragged=false;return}show(g.dataset.id)}));
+function chips(){const P=cfg().P;$('#chips').innerHTML=Object.keys(P).map(k=>`<button data-id="${k}" aria-pressed="false">${P[k].n.replace(/ \(.*\)/,'')}</button>`).join('');$$('#chips button').forEach(b=>b.onclick=()=>show(b.dataset.id))}
+
+$$('.shell').forEach(s=>s.onclick=()=>setOpen(true));
+$('#bOpen').onclick=()=>{if(!open)setOpen(true);else{sel=null;mark([]);setOpen(false);intro()}};
+$('#bPow').onclick=()=>setPower(!power);
+$('#bLbl').onclick=()=>{setLabelsUI(!stage.classList.contains('labels'))};
+$('#bSnd').onclick=e=>{muted=!muted;if(ac())master.gain.setTargetAtTime(muted?0:.9,AC.currentTime,.05);e.currentTarget.setAttribute('aria-pressed',!muted);e.currentTarget.textContent=muted?'Sound off':'Sound on'};
+
+/* ---------- Device switch ---------- */
+function setDev(d){
+ if(running||d===dev)return;
+ if(quiz)endQuiz();
+ setPower(false,true);
+ for(const k in conds)stage.classList.remove('c-'+k);conds={};
+ clearTimeout(runLoadT);runLoadT=null;runLoad=0;setThermal(false);open=false;stage.classList.remove('open','zoom','halted','seek');halted=false;
+ flipped=false;stage.dataset.side='a';$('#bFlip').textContent='Flip it over';$$('.dsvg').forEach(x=>setVB(x,VB0.slice()));
+ dev=d;stage.dataset.dev=d;sel=null;T=G=24;F=0;hist=[];
+ $$('.pick button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===d));
+ $('#bOpen').textContent='Open it up';$('#dieT').textContent=cfg().dieT;
+ const h=cfg().heat;$('#rTl').textContent=h.tL;$('#rGl').textContent=h.gL;
+ $('#mk1').style.left=((h.thr-20)/90*100)+'%';$('#mk2').style.left=((h.trip-20)/90*100)+'%';
+ $('#rNote').textContent=`Simulated sensors. Marks on the bar: ${h.thr} °C, where the chip slows itself down, and ${h.trip} °C, ${dev==='phone'?'the overheat warning':'emergency shutdown'}.`;
+ chips();intro();
+}
+$$('.pick button').forEach(b=>b.onclick=()=>setDev(b.dataset.d));
+
+
+/* ---------- Zoom, pan and flip ---------- */
+const VB0=[0,0,760,560];
+const getVB=x=>x._vb||(x._vb=VB0.slice());
+function setVB(x,v){x._vb=v;x.setAttribute('viewBox',v.map(n=>+n.toFixed(2)).join(' '));if(x===svg()){const z=760/v[2];$('#zPct').textContent=Math.round(z*100)+'%';const zm=z>1.01;stage.classList.toggle('zoomed',zm);if(zm){scene.style.setProperty('--rx','0deg');scene.style.setProperty('--ry','0deg')}}}
+function fitVB(v){const w=clamp(v[2],95,760),h=w*560/760;return[clamp(v[0],0,760-w),clamp(v[1],0,560-h),w,h]}
+function animVB(x,to){to=fitVB(to);cancelAnimationFrame(x._raf);if(reduce){setVB(x,to);return}const from=getVB(x).slice(),t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/450),e=1-(1-k)**3;setVB(x,from.map((a,i)=>a+(to[i]-a)*e));if(k<1)x._raf=requestAnimationFrame(f)};x._raf=requestAnimationFrame(f)}
+function toSvg(x,cx,cy,v=getVB(x)){const r=x.getBoundingClientRect();return[v[0]+(cx-r.left)/r.width*v[2],v[1]+(cy-r.top)/r.height*v[3]]}
+function zoomBy(f,cx,cy,anim){const x=svg(),v=getVB(x);let px=v[0]+v[2]/2,py=v[1]+v[3]/2;if(cx!=null)[px,py]=toSvg(x,cx,cy);const nv=[px-(px-v[0])/f,py-(py-v[1])/f,v[2]/f,v[3]/f];anim?animVB(x,nv):setVB(x,fitVB(nv))}
+function zoomPart(id){const x=svg(),els=[...x.querySelectorAll(`.part[data-id="${id}"] .hit, .part[data-id="${id}"] .bushit`)];if(!els.length)return;
+ let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const el of els){const bb=el.getBBox();a=Math.min(a,bb.x);b=Math.min(b,bb.y);c=Math.max(c,bb.x+bb.width);d=Math.max(d,bb.y+bb.height)}
+ const w=Math.max(c-a+80,(d-b+80)*760/560,190),h=w*560/760;animVB(x,[(a+c)/2-w/2,(b+d)/2-h/2,w,h])}
+const canZoom=()=>open||flipped;
+$('#zIn').onclick=()=>zoomBy(1.6,null,null,1);$('#zOut').onclick=()=>zoomBy(1/1.6,null,null,1);$('#zFit').onclick=()=>animVB(svg(),VB0);
+scene.addEventListener('wheel',e=>{if(!canZoom())return;const zoomed=getVB(svg())[2]<759,mod=e.ctrlKey||e.metaKey;if(!mod&&!zoomed)return;e.preventDefault();
+ if(mod)zoomBy(Math.exp(-e.deltaY*.01),e.clientX,e.clientY);else{const x=svg(),v=getVB(x),r=x.getBoundingClientRect();setVB(x,fitVB([v[0]+e.deltaX/r.width*v[2],v[1]+e.deltaY/r.height*v[3],v[2],v[3]]))}},{passive:false});
+scene.addEventListener('dblclick',e=>{if(canZoom())zoomBy(2,e.clientX,e.clientY,1)});
+const ptr=new Map();let dragged=false,g0=null;
+scene.addEventListener('pointerdown',e=>{if(!canZoom())return;ptr.set(e.pointerId,[e.clientX,e.clientY]);dragged=false;g0={vb:getVB(svg()).slice(),pts:new Map(ptr)}});
+addEventListener('pointermove',e=>{if(!g0||!ptr.has(e.pointerId))return;ptr.set(e.pointerId,[e.clientX,e.clientY]);const x=svg(),r=x.getBoundingClientRect(),v=g0.vb;
+ if(ptr.size>=2&&g0.pts.size>=2){const[p1,p2]=[...ptr.values()],[q1,q2]=[...g0.pts.values()];const f=Math.hypot(p1[0]-p2[0],p1[1]-p2[1])/(Math.hypot(q1[0]-q2[0],q1[1]-q2[1])||1);
+  const[px,py]=toSvg(x,(q1[0]+q2[0])/2,(q1[1]+q2[1])/2,v);setVB(x,fitVB([px-(px-v[0])/f,py-(py-v[1])/f,v[2]/f,v[3]/f]));dragged=true;return}
+ const p0=g0.pts.get(e.pointerId);if(!p0)return;const dx=e.clientX-p0[0],dy=e.clientY-p0[1];if(!dragged&&Math.hypot(dx,dy)<6)return;dragged=true;if(v[2]>=759)return;
+ setVB(x,fitVB([v[0]-dx/r.width*v[2],v[1]-dy/r.height*v[3],v[2],v[3]]))});
+const up=e=>{ptr.delete(e.pointerId);g0=ptr.size?{vb:getVB(svg()).slice(),pts:new Map(ptr)}:null};
+addEventListener('pointerup',up);addEventListener('pointercancel',up);
+function setFlip(v,instant){if(v===flipped)return;
+ const go=()=>{flipped=v;stage.dataset.side=v?'b':'a';$('#bFlip').textContent=v?'Flip back':'Flip it over';unzoom();setVB(svg(),VB0.slice());sel=null;mark([]);if(!instant)intro()};
+ if(instant||reduce){go();return}
+ S.whoosh();const a=scene.animate([{transform:'rotateY(0deg) scale(.965)'},{transform:'rotateY(90deg) scale(.9)'}],{duration:230,easing:'ease-in'});
+ a.onfinish=()=>{go();scene.animate([{transform:'rotateY(-90deg) scale(.9)'},{transform:'rotateY(0deg) scale(.965)'}],{duration:260,easing:'ease-out'})}}
+$('#bFlip').onclick=()=>{if(running)return;if(quiz)endQuiz();setFlip(!flipped)};
+
+/* ---------- 3D tilt ---------- */
+if(!reduce){stage.addEventListener('pointermove',e=>{if(stage.classList.contains('zoomed')){scene.style.setProperty('--rx','0deg');scene.style.setProperty('--ry','0deg');return}const r=stage.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;scene.style.setProperty('--rx',(2-y*6)+'deg');scene.style.setProperty('--ry',(x*8)+'deg')});
+ stage.addEventListener('pointerleave',()=>{if(stage.classList.contains('zoomed')){scene.style.setProperty('--rx','0deg');scene.style.setProperty('--ry','0deg');return}scene.style.setProperty('--rx','2deg');scene.style.setProperty('--ry','0deg')})}
+
+/* ---------- Run an app ---------- */
+function travel(id,rev){return new Promise(r=>{const p=$('#'+id),L=p.getTotalLength(),dot=inner().querySelector('.dot'),t0=performance.now(),Dur=reduce?250:1500;p.classList.add('hot');dot.style.display='';
+ const f=t=>{const k=Math.min(1,(t-t0)/Dur),pt=p.getPointAtLength((rev?1-k:k)*L);dot.setAttribute('cx',pt.x);dot.setAttribute('cy',pt.y);if(k<1)requestAnimationFrame(f);else{dot.style.display='none';p.classList.remove('hot');r()}};requestAnimationFrame(f)})}
+async function run(){
+ if(running)return;if(quiz)endQuiz();if(flipped)setFlip(false,true);if(thermal)setThermal(false);
+ clearTimeout(runLoadT);runLoadT=null;running=true;unzoom();
+ if(!open){setOpen(true);await wait(1100)}
+ if(!power){setPower(true);await wait(1800)}
+ fillRam(false);const ST=cfg().steps;
+ for(let i=0;i<ST.length;i++){if(!power)break;const s=ST[i];mark(s.p);if(s.load)runLoad=.7;
+  info.innerHTML=`<p class="kicker">Running an app, step ${i+1} of ${ST.length}</p><h2>${s.t}</h2><p>${s.m}</p><ol class="steps">${ST.map((x,j)=>`<li class="${j<i?'done':j===i?'now':''}">${x.t}</li>`).join('')}</ol>`;
+  await travel(s.path,s.rev);if(!power)break;if(s.fill)fillRam(true);await wait(1700)}
+ running=false;sel=null;
+ if(!power){runLoad=0;mark([]);intro();return}
+ runLoadT=setTimeout(()=>{runLoad=0;runLoadT=null},4000);
+ info.innerHTML+=`<p><b>That whole trip really happens in a fraction of a second.</b></p><button class="btn pri" id="again">Run it again</button>`;$('#again').onclick=run;
+}
+$('#bRun').onclick=run;
+
+/* ---------- Heat lab ---------- */
+let hsKey=null;
+function hstate(){const h=cfg().heat;if(halted)return'halt';if(!power)return'off';if(T>=h.trip-5)return'crit';if(T>=h.thr-4&&F<(conds.load||runLoad?h.max-.05:h.idle-.05))return'thr';if(T>=h.thr-15)return'hot';if(T>=h.thr-35)return'warm';return'cool'}
+function hsText(st){const h=cfg().heat,d=dev;return{
+ off:['Powered off',conds.sun?'Even switched off, a phone in a hot car heats up.':'Turn it on to start the experiment.'],
+ cool:['Cool and calm',h.fans?'The fans spin slowly and quietly.':'The chip is barely working, so it stays cool.'],
+ warm:['Working hard',h.fans?'The chip makes more heat, so the fans speed up. Listen: they get louder.':'There are no fans to speed up. The phone spreads heat into its metal frame and glass, which is why it feels warm in your hand.'],
+ hot:['Hot, but handled',`It is built to run this hot, but it is close to its limit of ${h.thr} °C.`],
+ thr:['Thermal throttling!',`Past ${h.thr} °C, the chip slows its own clock to make less heat. Look at the clock speed drop. Apps and games run slower, but the chip stays safe.`+(d==='phone'?' This is why a game gets choppy after a while, or a phone gets slow in the sun.':d==='laptop'?' This is why laptops get sluggish on a bed or a blanket.':'')],
+ crit:['Danger!',d==='desktop'?'Even slowed down, the CPU can’t shed heat fast enough. The motherboard sounds an alarm.':'Even slowed right down, it can’t shed heat fast enough.'],
+ halt:[h.haltT,h.haltD]}[st]}
+function heatPanel(){if(running)return;if(quiz)endQuiz();if(flipped)setFlip(false,true);setOpen(true);unzoom();sel='heat';mark(['cpu','cooler']);hsKey=null;const h=cfg().heat;
+ info.innerHTML=`<p class="kicker">Heat lab: ${cfg().name}</p><h2>What if the chip overheats?</h2><p>Every calculation makes a tiny bit of heat. Billions a second make a lot. Change one thing at a time and watch the readings under the ${cfg().name}.</p>
+ <div id="hBtns"></div><div class="hs" id="hstat"></div><p style="font-size:14px;color:var(--soft);margin-top:10px">Try this order: ${h.order}.</p>`;
+ refreshHeat()}
+function refreshHeat(){const box=$('#hBtns');if(!box)return;const h=cfg().heat;
+ box.innerHTML=h.conds.map((c,i)=>`<button class="btn${i?'':' pri'}" data-c="${c[0]}">${conds[c[0]]?c[2]:c[1]}</button>`).join('')+`<button class="btn" id="hT">${thermal?'Thermal camera off':'Thermal camera'}</button>`;
+ box.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{if(halted)return;setCond(b.dataset.c,!conds[b.dataset.c])});
+ $('#hT').onclick=()=>setThermal(!thermal)}
+$('#bHeat').onclick=heatPanel;
+function shutdown(){const h=cfg().heat;alarm(false);setPower(false);halted=true;stage.classList.add('halted');$('#haltT').textContent=h.haltT;$('#haltMsg').textContent=h.haltD;burst({f:200,type:'lowpass',peak:.4,dec:.25})}
+$('#restart').onclick=()=>{stage.classList.remove('halted');halted=false;setPower(true)};
+
+const hue=t=>`hsl(${240-clamp((t-22)/78,0,1)*240} 100% 50%)`;
+let lastC='';
+setInterval(()=>{
+ const h=cfg().heat,L=Math.max(conds.load?1:0,runLoad),gl=L>0?1:0;
+ let R=h.R,amb=24,xh=0;for(const c of h.conds)if(conds[c[0]]){R+=c[3].R||0;amb+=c[3].amb||0;xh+=c[3].heat||0}
+ let target,k;
+ if(power){const want=L>0?h.max:h.idle;
+  if(T>=h.thr)F=Math.max(.8,F-.08);else if(T<h.thr-3)F=Math.min(want,F+.06);
+  if(F>want)F=Math.max(want,F-.3);
+  target=amb+(8+85*(F/h.max)*(L>0?L:.15)+xh)*R;k=conds.cooler?.6:h.k}
+ else{F=0;target=amb+(conds.charge?xh*.4:0);k=.12}
+ T+=(target-T)*Math.min(1,k*.1);
+ const gt=dev==='desktop'?(power?32+gl*42*(conds.fans?1.25:1):amb):amb+(T-amb)*.35+(conds.charge?8:0);G+=(gt-G)*.02;
+ if(power&&T>=h.trip)shutdown();
+ const rpm=h.fans&&power&&!conds.fans?Math.round(clamp(h.rpm0+(T-35)*h.rpmK,h.rpm0,h.rpmMax)):0;
+ if(h.fans)fanSet(power?Math.max(rpm/h.rpmMax,conds.fans&&dev==='desktop'?.2:0)+(dev==='desktop'&&gl&&power?.12:0):0,rpm||500);
+ whineSet(dev==='desktop'&&power&&gl>0&&!muted);
+ alarm(h.alarm&&power&&T>=h.trip-5);
+ if(rpm){const c=(h.rpmMax/rpm*.12).toFixed(2);if(c!==lastC){stage.style.setProperty('--cspd',c+'s');lastC=c}}
+ $('#rT').textContent=Math.round(T)+'°C';$('#rT').style.color=hue(T);
+ $('#rTm').style.left=clamp((T-20)/90*100,0,100)+'%';
+ $('#rF').textContent=F.toFixed(1)+' GHz';$('#rR').textContent=h.fans?rpm+' RPM':'None';$('#rG').textContent=Math.round(G)+'°C';
+ const st=hstate();$('#rS').textContent=hsText(st)[0];
+ inner().querySelector('.heat').setAttribute('opacity',(clamp((T-h.thr+40)/45,0,1)*.95).toFixed(2));
+ hist.push(T);if(hist.length>150)hist.shift();
+ $('#spark').setAttribute('points',hist.map((t,i)=>`${i*2},${(40-clamp((t-20)/90,0,1)*38).toFixed(1)}`).join(' '));
+ if(thermal){const tv={T,G,V:amb+(T-amb)*.75,r:amb+(T-amb)*.3,c:amb+(T-amb)*.4,p:power?36+L*8:amb,d:power?34:amb,X:amb+(T-amb)*.8,f:amb+(T-amb)*.45};
+  inner().querySelectorAll('.tblobs circle').forEach(c=>c.setAttribute('fill',hue(tv[c.dataset.k])));
+  inner().querySelectorAll('.tlbls text').forEach(t=>t.textContent=Math.round(tv[t.dataset.k])+'°')}
+ const hs=$('#hstat');if(hs&&st!==hsKey){hsKey=st;const x=hsText(st);hs.innerHTML=`<h3 style="color:${st==='halt'||st==='crit'?'#ff2e2e':'inherit'}">${x[0]}</h3><p>${x[1]}</p>`}
+ if(halted){const b=$('#restart');b.disabled=T>=h.safe;b.textContent=T>=h.safe?`Cooling down… ${Math.round(T)}°C`:(dev==='phone'?'Use the phone again':'Restart')}
+},100);
+
+/* ---------- Quiz ---------- */
+function setLabelsUI(v){stage.classList.toggle('labels',v);$('#bLbl').setAttribute('aria-pressed',v);$('#bLbl').textContent=v?'Hide labels':'Show labels'}
+function startQuiz(){if(running)return;if(flipped)setFlip(false,true);if(thermal)setThermal(false);unzoom();setOpen(true);mark([]);
+ preQuizLabels=stage.classList.contains('labels');setLabelsUI(false);$('#bLbl').disabled=true;$('#chips').style.display='none';
+ quiz={q:cfg().quiz.slice().sort(()=>Math.random()-.5).slice(0,8),i:0,s:0,missed:[],done:false};ask();$('#bQuiz').textContent='End quiz'}
+function ask(){const q=quiz.q[quiz.i];quiz.done=false;info.innerHTML=`<p class="kicker">Find the part in the ${cfg().name}, question ${quiz.i+1} of ${quiz.q.length}</p><h2>Click ${q[0]}.</h2><p>Score: ${quiz.s}</p>`}
+function answer(id){if(quiz.done)return;quiz.done=true;const P=cfg().P,want=quiz.q[quiz.i][1];
+ const coolerOnCpu=(dev==='desktop'||dev==='laptop')&&want==='cpu'&&id==='cooler'&&!conds.cooler;
+ const ok=id===want||coolerOnCpu;
+ if(ok){quiz.s++;S.right()}else{quiz.missed.push(P[want].n);S.wrong()}
+ mark((want==='cpu'&&(dev==='desktop'||dev==='laptop')&&!conds.cooler)?['cpu','cooler']:[want]);
+ const detail=coolerOnCpu?'Right spot—that’s the cooler sitting directly on top of the CPU. ':(ok?'':`You clicked the ${P[id].n}. `);
+ info.innerHTML=`<p class="kicker">Question ${quiz.i+1} of ${quiz.q.length}</p><h2>${ok?'Yes, that’s it!':'Not quite.'}</h2><p>${detail}The answer is the <b>${P[want].n}</b>, ${P[want].a}.</p><p>Score: ${quiz.s}</p><button class="btn pri" id="qn">${quiz.i+1<quiz.q.length?'Next question':'See my score'}</button>`;
+ $('#qn').onclick=()=>{mark([]);quiz.i++;if(quiz.i<quiz.q.length)ask();else{
+  const s=quiz.s,n=quiz.q.length,missed=quiz.missed.slice(),devName=cfg().name;
+  endQuiz();
+  const pct=Math.round(s/n*100);
+  const summary=`Inside a Computer — ${devName.charAt(0).toUpperCase()+devName.slice(1)} Quiz\nScore: ${s} / ${n} (${pct}%)`+(missed.length?`\nMissed: ${missed.join(', ')}`:'\nMissed: None');
+  info.innerHTML=`<p class="kicker">Quiz finished</p><p class="score">${s} / ${n}</p><h2>${s===n?'Perfect! You know your way around this device.':s>=n*.6?'Nice work.':'Keep exploring, then try again.'}</h2>${missed.length?`<p><b>To review:</b> ${missed.join(', ')}</p>`:''}<button class="btn pri" id="qa">Try again</button><button class="btn" id="qCopy">Copy results</button><p>Now try another device from the buttons at the top.</p>`;
+  $('#qa').onclick=startQuiz;
+  $('#qCopy').onclick=e=>{const btn=e.currentTarget;const done=()=>{btn.textContent='Copied!';setTimeout(()=>btn.textContent='Copy results',2000)};
+   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(summary).then(done).catch(()=>{prompt('Copy your quiz results:',summary)})}
+   else{prompt('Copy your quiz results:',summary)}}}}}
+function endQuiz(){if(!quiz)return;quiz=null;$('#bQuiz').textContent='Find-the-part quiz';$('#bLbl').disabled=false;$('#chips').style.display='';setLabelsUI(preQuizLabels)}
+$('#bQuiz').onclick=()=>{if(quiz){endQuiz();mark([]);intro()}else startQuiz()};
+
+/* ---------- Memory speed rows ---------- */
+const M=[['Registers',0.3,'1 second'],['L1 cache',1,'3 seconds'],['L2 cache',4,'13 seconds'],['Shared cache',15,'50 seconds'],['RAM',80,'4½ minutes'],['SSD / flash',1e5,'about 4 days'],['Hard drive',1e7,'about 1 year']];
+const lo=Math.log10(.1),hi=Math.log10(1e7);
+$('#rows').innerHTML=M.map(m=>`<div class="row"><b>${m[0]}</b><div class="track"><div class="fill" style="width:${Math.max(4,(Math.log10(m[1])-lo)/(hi-lo)*100)}%"></div></div><span>${m[2]}</span></div>`).join('');
+
+/* ---------- Pipeline ---------- */
+const INS=['LOAD a','LOAD b','ADD a, b','STORE c','JUMP top'],STG=['IF','ID','EX','MEM','WB'];let cyc=0,timer=null;
+function drawPipe(){let h='<div class="h">Instruction</div>'+Array.from({length:9},(_,c)=>`<div class="h">${c+1}</div>`).join('');
+ INS.forEach((n,i)=>{h+=`<div class="nm">${n}</div>`;for(let c=0;c<9;c++){const s=c-i;h+=(s>=0&&s<5&&c<cyc)?`<div class="s${s}">${STG[s]}</div>`:'<div></div>'}});
+ $('#pgrid').innerHTML=h;$('#pmsg').textContent=cyc<9?`Clock tick ${cyc} of 9`:'Done in 9 ticks. One at a time, it would take 25.'}
+function step(){if(cyc<9){cyc++;drawPipe()}if(cyc>=9)stop()}
+function stop(){clearInterval(timer);timer=null;$('#pPlay').textContent='Play'}
+$('#pStep').onclick=step;
+$('#pPlay').onclick=()=>{if(timer)return stop();if(cyc>=9)cyc=0;timer=setInterval(step,700);$('#pPlay').textContent='Pause'};
+$('#pReset').onclick=()=>{stop();cyc=0;drawPipe()};
+drawPipe();
+
+// init
+dev='';setDev('desktop');
+}
+</script>
+</body>
+</html>
