@@ -8,61 +8,90 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f5f4f1,#1a1b1e);--card:light-dark(#ffffff,#25262a);--ink:light-dark(#1f2328,#ecebe8);--mut:light-dark(#686c73,#a4a7ae);--line:light-dark(#e2e0db,#3a3b41);--soft:light-dark(#eeece8,#2f3035);--glass:light-dark(#9aa3ad,#7d8792)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{
+  color-scheme:light;
+  --bg:#f5f4f1;
+  --card:#ffffff;
+  --ink:#1f2328;
+  --mut:#686c73;
+  --line:#e2e0db;
+  --soft:#eeece8;
+  --glass:#9aa3ad;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme=light]){
+    color-scheme:dark;
+    --bg:#1a1b1e;
+    --card:#25262a;
+    --ink:#ecebe8;
+    --mut:#a4a7ae;
+    --line:#3a3b41;
+    --soft:#2f3035;
+    --glass:#7d8792;
+  }
+}
+:root[data-theme=dark]{
+  color-scheme:dark;
+  --bg:#1a1b1e;
+  --card:#25262a;
+  --ink:#ecebe8;
+  --mut:#a4a7ae;
+  --line:#3a3b41;
+  --soft:#2f3035;
+  --glass:#7d8792;
+}
+:root[data-theme=light]{
+  color-scheme:light;
+  --bg:#f5f4f1;
+  --card:#ffffff;
+  --ink:#1f2328;
+  --mut:#686c73;
+  --line:#e2e0db;
+  --soft:#eeece8;
+  --glass:#9aa3ad;
+}
+
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.1;margin:0}
-button{font:inherit;color:inherit;cursor:pointer}
-button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .btn{min-height:44px;padding:8px 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-weight:700}
-.btn:hover{border-color:var(--mut)}.btn:disabled{opacity:.4;cursor:default}
+.btn:hover{border-color:var(--mut)}
+.btn:disabled{opacity:.4;cursor:default}
 .btn.dark{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.sm{min-height:38px;padding:5px 12px;font-size:14px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px}
 .wrap{max-width:1180px;margin:0 auto;padding:0 16px}
 [data-level=y] .o,[data-level=o] .y{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
-</head>
-<body>
 
-<style>
+/* Header */
 header{padding:20px 0 8px}
-.top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
+.top{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;justify-content:space-between}
 .logo{display:flex;align-items:center;gap:12px}
 .logo h1{font-size:clamp(30px,4.4vw,44px)}
-.dots{display:flex;gap:4px}.dots i{width:14px;height:14px;border-radius:50%;display:block}
+.dots{display:flex;gap:4px}
+.dots i{width:14px;height:14px;border-radius:50%;display:block}
+.ctrls{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .seg{display:inline-flex;background:var(--soft);border-radius:999px;padding:4px;gap:2px}
 .seg button{border:0;background:none;min-height:40px;padding:6px 16px;border-radius:999px;font-weight:700;color:var(--mut)}
+.seg.sm button{min-height:34px;padding:4px 12px;font-size:14px}
 .seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #0002}
 .bar2{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-top:14px}
 .lvl{display:flex;align-items:center;gap:8px;color:var(--mut);font-weight:700;font-size:15px}
-</style>
-<header class="wrap">
-  <div class="top">
-    <div class="logo">
-      <div class="dots" aria-hidden="true"><i style="background:#e61f24"></i><i style="background:#ffdb1a"></i><i style="background:#1f5cc2"></i></div>
-      <h1>Color Mixing Lab</h1>
-    </div>
-  </div>
-  <div class="bar2">
-    <nav class="seg" aria-label="Sections">
-      <button data-tab="mix" aria-pressed="true">Mix</button>
-      <button data-tab="wheel" aria-pressed="false">Color wheel</button>
-      <button data-tab="challenges" aria-pressed="false">Challenges</button>
-    </nav>
-    <div class="lvl" id="wheelProg"></div>
-  </div>
-</header>
 
-<style>
+/* Main & Mix Bench */
 main{padding:12px 0 48px}
 .view[hidden]{display:none}
 .lab{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px}
 @media(max-width:820px){.lab{grid-template-columns:minmax(0,1fr)}}
 .bench{display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 12px 22px}
 .tip{color:var(--mut);font-weight:600;font-size:15px;text-align:center;margin:0 0 6px}
+.kbdhint{color:var(--mut);font-size:13px;font-weight:600;text-align:center;margin:4px 0 0}
+@media(max-width:820px){.kbdhint{display:none}}
 .vials{display:flex;justify-content:center;gap:clamp(4px,2vw,22px);width:100%;flex-wrap:nowrap}
 .vial{border:0;background:none;padding:6px 4px;border-radius:16px;display:flex;flex-direction:column;align-items:center;gap:2px;width:clamp(56px,16vw,76px);transition:transform .15s}
 .vial:hover{transform:translateY(-4px)}
@@ -82,36 +111,8 @@ main{padding:12px 0 48px}
 #liqFill{transition:fill .5s ease}
 .stream{position:absolute;left:50%;top:-20px;width:8px;margin-left:-4px;height:200px;border-radius:5px;transform-origin:top;transform:scaleY(0);opacity:0;pointer-events:none}
 .fullnote{min-height:22px;font-weight:700;color:var(--mut);font-size:15px}
-</style>
-<main class="wrap">
-<section class="view" id="v-mix">
-  <div class="lab">
-    <div class="card bench">
-      <p class="tip y">Tap a vial. The drop runs down the basin into the beaker.</p>
-      <p class="tip o">Tap a vial to add one drop. Count your drops — a recipe is a ratio.</p>
-      <div class="rig" id="rig">
-      <div class="vials" id="vials"></div>
-      <div class="basin" id="basin"><div class="flow" id="flow"></div><svg class="spout" viewBox="0 0 40 30" aria-hidden="true"><path d="M1 0 H39 L24 27 H16 Z" fill="var(--soft)" stroke="var(--glass)" stroke-width="2.5" stroke-linejoin="round"/><path d="M4 1.5 H36" stroke="var(--soft)" stroke-width="3"/></svg></div>
-      <div class="bk">
-        <div class="stream" id="stream"></div>
-        <svg viewBox="0 0 220 262" aria-hidden="true">
-          <defs><clipPath id="inside"><path d="M41 18 V228 Q41 246 59 246 H161 Q179 246 179 228 V18 Z"/></clipPath></defs>
-          <g clip-path="url(#inside)">
-            <g id="liq" style="transform:translateY(230px)">
-              <rect id="liqFill" x="30" y="16" width="160" height="240" fill="#fff"/>
-              <rect x="30" y="16" width="160" height="5" fill="#fff" opacity=".35"/>
-            </g>
-          </g>
-          <g id="ticks"></g>
-          <path class="glassline" d="M26 14 Q36 14 38 20 V228 Q38 249 59 249 H161 Q182 249 182 228 V20 Q184 14 194 14"/>
-          <path d="M52 40 V220" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".35"/>
-        </svg>
-      </div>
-      </div>
-      <div class="fullnote" id="fullnote" aria-live="polite"></div>
-    </div>
 
-<style>
+/* Results panel */
 .res{display:flex;flex-direction:column;gap:14px}
 .compare{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
 .compare.has{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
@@ -133,7 +134,134 @@ main{padding:12px 0 48px}
 .meter div{height:100%;width:0;background:var(--ink);border-radius:999px;transition:width .4s}
 .goal p{margin:0;font-weight:600}
 .win{font-weight:800}
+
+/* Palette */
+.pal{margin-top:20px}
+.pal .hd{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.pal h2{font-size:24px}
+.sws{display:flex;flex-wrap:wrap;gap:12px}
+.ps{position:relative;border:1px solid var(--line);background:var(--card);width:96px;border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.ps-main{border:0;background:none;padding:0 0 6px;display:flex;flex-direction:column;align-items:center;gap:4px;width:100%}
+.ps-main i{display:block;width:100%;height:58px;border-radius:0 0 6px 6px}
+.ps-main span{font-size:13px;font-weight:700;line-height:1.2;padding:0 6px;text-align:center;word-break:break-word}
+.ps-acts{position:absolute;top:4px;right:4px;display:flex;gap:3px}
+.ps-act{width:24px;height:24px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:12px;font-weight:800;line-height:1;padding:0;display:grid;place-items:center;opacity:.88}
+.ps-act:hover{opacity:1;border-color:var(--ink)}
+.none{color:var(--mut);font-weight:600;margin:0}
+
+/* Color Wheel */
+.wgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:820px){.wgrid{grid-template-columns:minmax(0,1fr)}}
+.wheelbox{display:flex;flex-direction:column;align-items:center;gap:14px}
+#wheel{width:min(100%,440px);height:auto}
+#wheel path{cursor:pointer;transition:opacity .3s,transform .3s;transform-origin:170px 170px;stroke:var(--card);stroke-width:3}
+#wheel path:focus-visible{outline:none;stroke:var(--ink);stroke-width:5}
+#wheel path.sel{stroke:var(--ink);stroke-width:5}
+#wheel path.dim{opacity:.15}
+#wheel path.blank{fill:var(--soft)!important;stroke:var(--line);stroke-dasharray:6 5}
+#wheel text{pointer-events:none;font-family:Fredoka,sans-serif;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.chips button{border:1.5px solid var(--line);background:var(--card);border-radius:999px;min-height:40px;padding:4px 14px;font-weight:700;font-size:15px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.info{display:flex;flex-direction:column;gap:12px}
+.info .big{height:110px;border-radius:18px;border:1px solid var(--line)}
+.info h2{font-size:34px}
+.info p{margin:0}
+.mut{color:var(--mut);font-weight:600}
+.lessons{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-top:20px}
+.lessons h3{font-size:21px;margin-bottom:8px}
+.lessons p{margin:8px 0 0;font-size:16px}
+.mini{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.mini i{width:30px;height:30px;border-radius:50%;display:block;border:1px solid #0002}
+.mini b{color:var(--mut);font-weight:800}
+
+/* Challenges */
+.chhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px;margin-bottom:16px}
+.chhead h2{font-size:clamp(26px,3.4vw,34px)}
+.prog{flex:1 1 240px;max-width:380px}
+.prog .meter div{background:var(--ink)}
+.chs{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
+.ch{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:14px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;min-height:150px}
+.ch:hover{border-color:var(--mut)}
+.ch i{width:56px;height:56px;border-radius:50%;display:block;border:1px solid #0002}
+.ch b{font-family:Fredoka,sans-serif;font-weight:600;font-size:19px;line-height:1.15}
+.ch span{font-size:14px;color:var(--mut);font-weight:700}
+.ch.done span{color:var(--ink)}
+.group{margin:22px 0 10px;font-size:22px}
+
+/* Toast, Modal & Footer */
+#toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,120px);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:999px;font-weight:800;transition:transform .35s;z-index:9;visibility:hidden;max-width:calc(100% - 32px);text-align:center}
+#toast.on{transform:translate(-50%,0);visibility:visible}
+.modal{position:fixed;inset:0;background:#0007;display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
+.modal[hidden]{display:none}
+.modal .card{width:min(100%,380px)}
+.modal p{margin:0 0 14px;font-weight:700}
+.modal input{width:100%;min-height:42px;padding:8px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);margin-bottom:14px;font-weight:700}
+footer{border-top:1px solid var(--line);padding:18px 0 28px;color:var(--mut);font-size:15px;font-weight:600}
 </style>
+</head>
+<body>
+
+<header class="wrap">
+  <div class="top">
+    <div class="logo">
+      <div class="dots" aria-hidden="true"><i style="background:#e61f24"></i><i style="background:#ffdb1a"></i><i style="background:#1f5cc2"></i></div>
+      <h1>Color Mixing Lab</h1>
+    </div>
+    <div class="ctrls">
+      <div class="seg sm" role="group" aria-label="Grade level">
+        <button id="lvl-y" aria-pressed="false">Starter</button>
+        <button id="lvl-o" aria-pressed="true">Explorer</button>
+      </div>
+      <button class="btn sm" id="soundBtn" aria-pressed="true" title="Toggle sound effects">Sound: On</button>
+      <button class="btn sm" id="themeBtn" title="Switch light or dark theme">Theme</button>
+    </div>
+  </div>
+  <div class="bar2">
+    <nav class="seg" aria-label="Sections">
+      <button data-tab="mix" aria-pressed="true">Mix</button>
+      <button data-tab="wheel" aria-pressed="false">Color wheel</button>
+      <button data-tab="challenges" aria-pressed="false">Challenges</button>
+    </nav>
+    <div class="lvl" id="wheelProg"></div>
+  </div>
+</header>
+
+<main class="wrap">
+<section class="view" id="v-mix">
+  <div class="lab">
+    <div class="card bench">
+      <p class="tip y">Tap a vial. The drop runs down the basin into the beaker.</p>
+      <p class="tip o">Tap a vial to add one drop. Count your drops — a recipe is a ratio.</p>
+      <div class="rig" id="rig">
+        <div class="vials" id="vials"></div>
+        <div class="basin" id="basin">
+          <div class="flow" id="flow"></div>
+          <svg class="spout" viewBox="0 0 40 30" aria-hidden="true">
+            <path d="M1 0 H39 L24 27 H16 Z" fill="var(--soft)" stroke="var(--glass)" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M4 1.5 H36" stroke="var(--soft)" stroke-width="3"/>
+          </svg>
+        </div>
+        <div class="bk">
+          <div class="stream" id="stream"></div>
+          <svg viewBox="0 0 220 262" aria-hidden="true">
+            <defs><clipPath id="inside"><path d="M41 18 V228 Q41 246 59 246 H161 Q179 246 179 228 V18 Z"/></clipPath></defs>
+            <g clip-path="url(#inside)">
+              <g id="liq" style="transform:translateY(230px)">
+                <rect id="liqFill" x="30" y="16" width="160" height="240" fill="#fff"/>
+                <rect x="30" y="16" width="160" height="5" fill="#fff" opacity=".35"/>
+              </g>
+            </g>
+            <g id="ticks"></g>
+            <path class="glassline" d="M26 14 Q36 14 38 20 V228 Q38 249 59 249 H161 Q182 249 182 228 V20 Q184 14 194 14"/>
+            <path d="M52 40 V220" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".35"/>
+          </svg>
+        </div>
+      </div>
+      <div class="fullnote" id="fullnote" aria-live="polite"></div>
+      <p class="kbdhint">Keys: R, Y, B, W, K (or 1–5) · Z undo · C empty</p>
+    </div>
+
     <div class="card res">
       <div class="compare" id="compare">
         <div class="sw empty" id="csw"><small>Your mix</small></div>
@@ -165,16 +293,6 @@ main{padding:12px 0 48px}
     </div>
   </div>
 
-<style>
-.pal{margin-top:20px}
-.pal .hd{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
-.pal h2{font-size:24px}
-.sws{display:flex;flex-wrap:wrap;gap:12px}
-.ps{border:1px solid var(--line);background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:4px;width:84px;border-radius:14px;padding-bottom:6px}
-.ps i{display:block;width:100%;height:58px;border-radius:13px 13px 6px 6px}
-.ps span{font-size:13px;font-weight:700;line-height:1.2;padding:0 4px;text-align:center}
-.none{color:var(--mut);font-weight:600;margin:0}
-</style>
   <div class="card pal">
     <div class="hd">
       <h2>My palette</h2>
@@ -184,32 +302,6 @@ main{padding:12px 0 48px}
   </div>
 </section>
 
-<style>
-.wgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:start}
-@media(max-width:820px){.wgrid{grid-template-columns:minmax(0,1fr)}}
-.wheelbox{display:flex;flex-direction:column;align-items:center;gap:14px}
-#wheel{width:min(100%,440px);height:auto}
-#wheel path{cursor:pointer;transition:opacity .3s,transform .3s;transform-origin:170px 170px;stroke:var(--card);stroke-width:3}
-#wheel path:focus-visible{outline:none;stroke:var(--ink);stroke-width:5}
-#wheel path.sel{stroke:var(--ink);stroke-width:5}
-#wheel path.dim{opacity:.15}
-#wheel path.blank{fill:var(--soft)!important;stroke:var(--line);stroke-dasharray:6 5}
-#wheel text{pointer-events:none;font-family:Fredoka,sans-serif;font-weight:600}
-.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
-.chips button{border:1.5px solid var(--line);background:var(--card);border-radius:999px;min-height:40px;padding:4px 14px;font-weight:700;font-size:15px}
-.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.info{display:flex;flex-direction:column;gap:12px}
-.info .big{height:110px;border-radius:18px;border:1px solid var(--line)}
-.info h2{font-size:34px}
-.info p{margin:0}
-.mut{color:var(--mut);font-weight:600}
-.lessons{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-top:20px}
-.lessons h3{font-size:21px;margin-bottom:8px}
-.lessons p{margin:8px 0 0;font-size:16px}
-.mini{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.mini i{width:30px;height:30px;border-radius:50%;display:block;border:1px solid #0002}
-.mini b{color:var(--mut);font-weight:800}
-</style>
 <section class="view" id="v-wheel" hidden>
   <div class="wgrid">
     <div class="card wheelbox">
@@ -225,20 +317,6 @@ main{padding:12px 0 48px}
   <div class="lessons" id="lessons"></div>
 </section>
 
-<style>
-.chhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px;margin-bottom:16px}
-.chhead h2{font-size:clamp(26px,3.4vw,34px)}
-.prog{flex:1 1 240px;max-width:380px}
-.prog .meter div{background:var(--ink)}
-.chs{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
-.ch{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:14px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;min-height:150px}
-.ch:hover{border-color:var(--mut)}
-.ch i{width:56px;height:56px;border-radius:50%;display:block;border:1px solid #0002}
-.ch b{font-family:Fredoka,sans-serif;font-weight:600;font-size:19px;line-height:1.15}
-.ch span{font-size:14px;color:var(--mut);font-weight:700}
-.ch.done span{color:var(--ink)}
-.group{margin:22px 0 10px;font-size:22px}
-</style>
 <section class="view" id="v-challenges" hidden>
   <div class="chhead">
     <div>
@@ -256,20 +334,19 @@ main{padding:12px 0 48px}
 </section>
 </main>
 
-<style>
-#toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,120px);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:999px;font-weight:800;transition:transform .35s;z-index:9;visibility:hidden;max-width:calc(100% - 32px);text-align:center}
-#toast.on{transform:translate(-50%,0);visibility:visible}
-.modal{position:fixed;inset:0;background:#0007;display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
-.modal[hidden]{display:none}
-.modal .card{max-width:380px}
-.modal p{margin:0 0 16px;font-weight:700}
-</style>
-<style>
-footer{border-top:1px solid var(--line);padding:18px 0 28px;color:var(--mut);font-size:15px;font-weight:600}
-</style>
 <footer><div class="wrap">Web app created and maintained by Darol Ware, Tech Teacher · 2026–2027</div></footer>
 <div id="toast" role="status" aria-live="polite"></div>
-<div class="modal" id="confirm" hidden><div class="card"><p id="cmsg"></p><div class="row"><button class="btn dark" id="cyes">Yes</button><button class="btn" id="cno">Cancel</button></div></div></div>
+
+<div class="modal" id="confirm" role="dialog" aria-modal="true" aria-labelledby="cmsg" hidden>
+  <div class="card">
+    <p id="cmsg"></p>
+    <input id="cinput" type="text" maxlength="28" hidden aria-label="Color name">
+    <div class="row">
+      <button class="btn dark" id="cyes">Yes</button>
+      <button class="btn" id="cno">Cancel</button>
+    </div>
+  </div>
+</div>
 
 <script>
 {
@@ -283,8 +360,9 @@ function rgb(m){const r=m.r||0,y=m.y||0,b=m.b||0,w=m.w||0,k=m.k||0,ch=r+y+b,t=ch
 const hex=c=>'#'+c.map(v=>Math.round(Math.max(0,Math.min(1,v))*255).toString(16).padStart(2,'0')).join('');
 const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])*255;
 const cap=s=>s[0].toUpperCase()+s.slice(1);
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 
-const VI=[{id:'r',n:'Red'},{id:'y',n:'Yellow'},{id:'b',n:'Blue'},{id:'w',n:'White'},{id:'k',n:'Black'}];
+const VI=[{id:'r',n:'Red',k:'1'},{id:'y',n:'Yellow',k:'2'},{id:'b',n:'Blue',k:'3'},{id:'w',n:'White',k:'4'},{id:'k',n:'Black',k:'5'}];
 VI.forEach(v=>v.c=hex(rgb({[v.id]:1})));
 const VC=Object.fromEntries(VI.map(v=>[v.id,v]));
 
@@ -317,14 +395,52 @@ const CH=[
 CH.forEach(c=>c.c=hex(rgb(c.m)));
 
 // saved state (one viewer's browser only)
-let S={level:'y',done:[],filled:[],pal:[]};
+let S={level:'o',theme:'auto',sound:true,done:[],filled:[],pal:[]};
 try{const t=JSON.parse(localStorage.getItem('colorlab1')||'null');if(t)S={...S,...t}}catch(e){}
 const save=()=>{try{localStorage.setItem('colorlab1',JSON.stringify(S))}catch(e){}};
 const O=()=>S.level==='o';
 
+// gentle synthesized sound effects
+let actx=null;
+function audio(){
+ if(!S.sound)return null;
+ try{
+  if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();
+  if(actx.state==='suspended')actx.resume();
+  return actx;
+ }catch(e){return null}
+}
+function playDrop(){
+ const ctx=audio();if(!ctx)return;
+ const t=ctx.currentTime,osc=ctx.createOscillator(),g=ctx.createGain();
+ osc.type='sine';
+ osc.frequency.setValueAtTime(340,t);
+ osc.frequency.exponentialRampToValueAtTime(590,t+0.09);
+ g.gain.setValueAtTime(0.001,t);
+ g.gain.exponentialRampToValueAtTime(0.11,t+0.015);
+ g.gain.exponentialRampToValueAtTime(0.001,t+0.12);
+ osc.connect(g);g.connect(ctx.destination);
+ osc.start(t);osc.stop(t+0.13);
+}
+function playWin(){
+ const ctx=audio();if(!ctx)return;
+ const t=ctx.currentTime;
+ [523.25,659.25,783.99].forEach((freq,i)=>{
+  const osc=ctx.createOscillator(),g=ctx.createGain();
+  osc.type='triangle';
+  osc.frequency.setValueAtTime(freq,t+i*0.09);
+  g.gain.setValueAtTime(0.001,t+i*0.09);
+  g.gain.exponentialRampToValueAtTime(0.1,t+i*0.09+0.02);
+  g.gain.exponentialRampToValueAtTime(0.001,t+i*0.09+0.28);
+  osc.connect(g);g.connect(ctx.destination);
+  osc.start(t+i*0.09);osc.stop(t+i*0.09+0.3);
+ });
+}
+
 let drops=[],target=null,hintStep=0,sel=0,hl='all',wmode='full';
 const counts=()=>{const m={r:0,y:0,b:0,w:0,k:0};drops.forEach(d=>m[d]++);return m};
-const total=m=>m.r+m.y+m.b+m.w+m.k;
+const total=m=>(m.r||0)+(m.y||0)+(m.b||0)+(m.w||0)+(m.k||0);
+const gcd=(a,b)=>b?gcd(b,a%b):a;
 
 function describe(m){
  const r=m.r||0,y=m.y||0,b=m.b||0,w=m.w||0,k=m.k||0,ch=r+y+b,t=ch+w+k;
@@ -355,7 +471,6 @@ function describe(m){
  else kind=o?`In-between hue near ${WHEEL[idx].n.toLowerCase()}. Change the ratio to land on a wheel color.`:`Close to ${hue}! Try one more drop.`;
  return{name,kind,idx,exact,pure:!w&&!k&&hue!=='brown'};
 }
-const gcd=(a,b)=>b?gcd(b,a%b):a;
 function chips(m){return VI.filter(v=>m[v.id]).map(v=>`<span class="chip"><i style="background:${v.c}"></i>${m[v.id]} ${v.n.toLowerCase()}</span>`).join('')}
 function ratioText(m){const ks=VI.filter(v=>m[v.id]);if(ks.length<2)return'';const g=ks.reduce((a,v)=>gcd(a,m[v.id]),0);return'Ratio '+ks.map(v=>m[v.id]/g).join(' : ')+'  ('+ks.map(v=>v.n.toLowerCase()).join(' : ')+')'}
 
@@ -367,34 +482,55 @@ $('#ticks').innerHTML=[2,4,6,8,10,12].map(i=>{const y=246-i*(220/MAX);return`<li
 let tt;
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2600)}
 
-// a drop falls from the tapped vial into the basin, runs to the spout, then pours into the beaker
-let queue=Promise.resolve(),pending=0;
+// pour queue with generation counter so resets/loads never get polluted by in-flight drops
+let queue=Promise.resolve(),pending=0,pourGen=0;
 const wait=a=>a.finished.catch(()=>{});
-async function animatePour(id,btn){
- const k=matchMedia('(prefers-reduced-motion: reduce)').matches?0.01:1,c=VC[id].c,edge=id==='w'?'0 0 0 1.5px var(--glass)':'';
- btn.classList.add('tipping');setTimeout(()=>btn.classList.remove('tipping'),420*k+60);
- const rig=$('#rig'),basin=$('#basin'),R=rig.getBoundingClientRect(),V=btn.querySelector('svg').getBoundingClientRect(),B=basin.getBoundingClientRect();
+function resetBeaker(nextDrops=[]){
+ pourGen++;
+ drops=[...nextDrops];
+ $('#rig').querySelectorAll('.drop').forEach(el=>el.remove());
+ $('#flow').getAnimations().forEach(a=>a.cancel());
+ $('#stream').getAnimations().forEach(a=>a.cancel());
+ renderLab();
+}
+async function animatePour(id,btn,gen){
+ if(gen!==pourGen)return;
+ const mixHidden=$('#v-mix').hidden;
+ const rig=$('#rig'),basin=$('#basin'),R=rig.getBoundingClientRect(),B=basin.getBoundingClientRect();
+ if(mixHidden||!R.width||!B.width){
+  if(gen===pourGen&&drops.length<MAX){drops.push(id);playDrop();renderLab();checkWheel()}
+  return;
+ }
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const speed=reduced?0.01:(pending>2?0.45:pending>1?0.65:1);
+ const c=VC[id].c,edge=id==='w'?'0 0 0 1.5px var(--glass)':'';
+ btn.classList.add('tipping');setTimeout(()=>btn.classList.remove('tipping'),420*speed+60);
+ const V=btn.querySelector('svg').getBoundingClientRect();
  const x=V.left+V.width/2-R.left,y0=V.bottom-R.top-14,y1=B.bottom-R.top-20;
  const d=document.createElement('div');d.className='drop';d.style.cssText=`left:${x}px;background:${c};box-shadow:${edge}`;rig.appendChild(d);
- await wait(d.animate([{transform:`translate(-50%,${y0}px) scale(.5)`},{transform:`translate(-50%,${y1}px) scale(1)`}],{duration:420*k,easing:'ease-in'}));
+ await wait(d.animate([{transform:`translate(-50%,${y0}px) scale(.5)`},{transform:`translate(-50%,${y1}px) scale(1)`}],{duration:420*speed,easing:'ease-in'}));
  d.remove();
+ if(gen!==pourGen)return;
  const f=$('#flow'),bx=V.left+V.width/2-B.left,sx=B.width/2;f.style.background=c;f.style.boxShadow=edge;
- await wait(f.animate([{left:bx-12+'px',width:'24px',opacity:1},{left:Math.min(bx,sx)-12+'px',width:Math.abs(bx-sx)+24+'px',opacity:1,offset:.45},{left:sx-12+'px',width:'24px',opacity:1}],{duration:560*k,easing:'ease-in-out'}));
+ await wait(f.animate([{left:bx-12+'px',width:'24px',opacity:1},{left:Math.min(bx,sx)-12+'px',width:Math.abs(bx-sx)+24+'px',opacity:1,offset:.45},{left:sx-12+'px',width:'24px',opacity:1}],{duration:560*speed,easing:'ease-in-out'}));
+ if(gen!==pourGen)return;
  const s=$('#stream');s.style.background=c;s.style.boxShadow=edge;
- const a=s.animate([{transform:'scaleY(0)',opacity:1},{transform:'scaleY(1)',opacity:1,offset:.55},{transform:'scaleY(1) translateY(30px)',opacity:0}],{duration:560*k,easing:'ease-in'});
- await new Promise(r=>setTimeout(r,300*k));
- drops.push(id);renderLab();checkWheel();
+ const a=s.animate([{transform:'scaleY(0)',opacity:1},{transform:'scaleY(1)',opacity:1,offset:.55},{transform:'scaleY(1) translateY(30px)',opacity:0}],{duration:560*speed,easing:'ease-in'});
+ await new Promise(r=>setTimeout(r,300*speed));
+ if(gen!==pourGen){a.cancel();return}
+ if(drops.length<MAX){drops.push(id);playDrop();renderLab();checkWheel()}
  await wait(a);
 }
 function pour(id,btn){
  if(drops.length+pending>=MAX){$('#fullnote').textContent='The beaker is full! Empty it or undo a drop.';return}
+ const gen=pourGen;
  pending++;
- queue=queue.then(()=>animatePour(id,btn)).catch(()=>{}).then(()=>{pending--});
+ queue=queue.then(()=>animatePour(id,btn,gen)).catch(()=>{}).then(()=>{pending=Math.max(0,pending-1)});
 }
 function checkWheel(){
  const d=describe(counts());if(!d||!d.pure||!d.exact)return;
  const e=WHEEL[d.idx];if(e.t==='P'||S.filled.includes(e.id))return;
- S.filled.push(e.id);save();renderProg();toast(`You made ${e.n}! It's now on your color wheel.`);
+ S.filled.push(e.id);save();renderProg();playWin();toast(`You made ${e.n}! It's now on your color wheel.`);
 }
 
 function renderLab(){
@@ -429,7 +565,12 @@ function renderGoal(c){
  else msg=O()?`${pct}% close. Look at the goal: what colors are inside it?`:'Keep trying! Look at the goal color.';
  $('#gmsg').textContent=msg;$('#gmsg').className=win?'win':'';
  $('#next').hidden=!win;
- if(win&&!S.done.includes(target.id)){S.done.push(target.id);if(target.w&&!S.filled.includes(target.w))S.filled.push(target.w);save();renderProg();toast(target.w?`${target.n} added to your color wheel!`:`Challenge complete: ${target.n}!`)}
+ if(win&&!S.done.includes(target.id)){
+  S.done.push(target.id);
+  if(target.w&&!S.filled.includes(target.w))S.filled.push(target.w);
+  save();renderProg();playWin();
+  toast(target.w?`${target.n} added to your color wheel!`:`Challenge complete: ${target.n}!`);
+ }
 }
 function showHint(){
  const m=target.m,names=VI.filter(v=>m[v.id]).map(v=>v.n.toLowerCase());
@@ -439,29 +580,91 @@ function showHint(){
  else $('#ghint').textContent='Recipe: '+VI.filter(v=>m[v.id]).map(v=>`${m[v.id]} ${v.n.toLowerCase()}`).join(' + ')+' (or double it).';
  hintStep++;
 }
-function startChallenge(c){target=c;hintStep=0;drops=[];$('#ghint').textContent='';go('mix');renderLab()}
+function startChallenge(c){target=c;hintStep=0;$('#ghint').textContent='';go('mix');resetBeaker([])}
 
 $('#vials').addEventListener('click',e=>{const b=e.target.closest('.vial');if(b)pour(b.dataset.v,b)});
-$('#undo').onclick=()=>{if(pending)return;drops.pop();renderLab()};
-$('#clear').onclick=()=>{if(pending)return;drops=[];renderLab()};
-$('#save').onclick=()=>{const m=counts(),d=describe(m);if(!d)return;if(S.pal.length>=16)S.pal.shift();S.pal.push({n:d.name,m,c:hex(rgb(m))});save();renderPal();toast(`Saved ${d.name} to your palette.`)};
+$('#undo').onclick=()=>{if(!drops.length)return;pourGen++;drops.pop();renderLab()};
+$('#clear').onclick=()=>{resetBeaker([])};
+$('#save').onclick=()=>{
+ const m=counts(),d=describe(m);if(!d)return;
+ if(S.pal.length>=16)S.pal.shift();
+ S.pal.push({n:d.name,m,c:hex(rgb(m))});
+ save();renderPal();toast(`Saved ${d.name} to your palette.`);
+};
 $('#hint').onclick=showHint;
 $('#stop').onclick=()=>{target=null;renderLab()};
-$('#next').onclick=()=>{const list=CH.filter(c=>O()||c.l==='y'),i=list.indexOf(target),n=list.slice(i+1).find(c=>!S.done.includes(c.id))||list.find(c=>!S.done.includes(c.id));if(n)startChallenge(n);else{target=null;renderLab();toast('You finished every challenge!')}};
+$('#next').onclick=()=>{
+ const list=CH.filter(c=>O()||c.l==='y'),i=list.indexOf(target);
+ const n=list.slice(i+1).find(c=>!S.done.includes(c.id))||list.find(c=>!S.done.includes(c.id));
+ if(n)startChallenge(n);
+ else{target=null;renderLab();toast('You finished every challenge!')}
+};
 
 function renderPal(){
- $('#pal').innerHTML=S.pal.length?S.pal.map((p,i)=>`<button class="ps" data-i="${i}" title="Pour this recipe back into the beaker"><i style="background:${p.c}"></i><span>${p.n}</span></button>`).join(''):'<p class="none">Save colors you mix and they will show up here. Tap one to pour its recipe again.</p>';
+ $('#pal').innerHTML=S.pal.length?S.pal.map((p,i)=>`
+  <div class="ps" data-i="${i}">
+    <button class="ps-main" type="button" title="Pour ${esc(p.n)} back into the beaker">
+      <i style="background:${p.c}"></i>
+      <span>${esc(p.n)}</span>
+    </button>
+    <div class="ps-acts">
+      <button class="ps-act" type="button" data-act="rename" aria-label="Rename ${esc(p.n)}" title="Rename">✎</button>
+      <button class="ps-act" type="button" data-act="del" aria-label="Remove ${esc(p.n)}" title="Remove">×</button>
+    </div>
+  </div>`).join(''):'<p class="none">Save colors you mix and they will show up here. Tap one to pour its recipe again.</p>';
  $('#palClear').hidden=!S.pal.length;
 }
-$('#pal').addEventListener('click',e=>{const b=e.target.closest('.ps');if(!b)return;const p=S.pal[b.dataset.i];drops=[];VI.forEach(v=>{for(let i=0;i<(p.m[v.id]||0);i++)drops.push(v.id)});renderLab()});
+$('#pal').addEventListener('click',e=>{
+ const card=e.target.closest('.ps');if(!card)return;
+ const idx=+card.dataset.i,p=S.pal[idx];if(!p)return;
+ const act=e.target.closest('.ps-act');
+ if(act){
+  if(act.dataset.act==='del'){S.pal.splice(idx,1);save();renderPal();return}
+  if(act.dataset.act==='rename'){
+   openModal(`Rename "${p.n}"`,val=>{const t=val.trim();if(t){p.n=t;save();renderPal()}},{input:p.n,yes:'Save'});
+   return;
+  }
+ }
+ if(e.target.closest('.ps-main')){
+  const next=[];VI.forEach(v=>{for(let i=0;i<(p.m[v.id]||0);i++)next.push(v.id)});
+  resetBeaker(next);
+ }
+});
 
-// confirm dialog
-let onYes=null;
-function ask(msg,fn){$('#cmsg').textContent=msg;onYes=fn;$('#confirm').hidden=false;$('#cyes').focus()}
-$('#cyes').onclick=()=>{$('#confirm').hidden=true;onYes&&onYes()};
-$('#cno').onclick=()=>{$('#confirm').hidden=true};
-$('#palClear').onclick=()=>ask('Clear every color in your palette?',()=>{S.pal=[];save();renderPal()});
-$('#reset').onclick=()=>ask('Reset all challenges and your color wheel?',()=>{S.done=[];S.filled=[];save();renderProg();renderChallenges()});
+// accessible confirm / rename dialog
+let onYes=null,lastFocus=null,modalHasInput=false;
+function openModal(msg,fn,opts={}){
+ lastFocus=document.activeElement;
+ modalHasInput=opts.input!==undefined;
+ $('#cmsg').textContent=msg;
+ $('#cyes').textContent=opts.yes||'Yes';
+ const inp=$('#cinput');
+ inp.hidden=!modalHasInput;
+ inp.value=modalHasInput?opts.input:'';
+ onYes=fn;
+ $('#confirm').hidden=false;
+ if(modalHasInput){inp.focus();inp.select()}else $('#cyes').focus();
+}
+function closeModal(){
+ $('#confirm').hidden=true;
+ onYes=null;
+ if(lastFocus&&lastFocus.focus)lastFocus.focus();
+}
+$('#cyes').onclick=()=>{const fn=onYes,val=$('#cinput').value;closeModal();fn&&fn(val)};
+$('#cno').onclick=closeModal;
+$('#confirm').addEventListener('click',e=>{if(e.target===$('#confirm'))closeModal()});
+$('#confirm').addEventListener('keydown',e=>{
+ if(e.key==='Escape'){e.preventDefault();closeModal();return}
+ if(e.key==='Enter'&&modalHasInput&&document.activeElement===$('#cinput')){e.preventDefault();$('#cyes').click();return}
+ if(e.key==='Tab'){
+  const focusables=[...(modalHasInput?[$('#cinput')]:[]),$('#cyes'),$('#cno')];
+  const i=focusables.indexOf(document.activeElement);
+  e.preventDefault();
+  focusables[(i+(e.shiftKey?-1:1)+focusables.length)%focusables.length].focus();
+ }
+});
+$('#palClear').onclick=()=>openModal('Clear every color in your palette?',()=>{S.pal=[];save();renderPal()});
+$('#reset').onclick=()=>openModal('Reset all challenges and your color wheel?',()=>{S.done=[];S.filled=[];save();renderProg();renderChallenges()});
 
 // wheel
 const CX=170,R1=72,R2=162,rad=a=>a*Math.PI/180,pt=(r,a)=>`${(CX+r*Math.cos(rad(a))).toFixed(2)} ${(CX+r*Math.sin(rad(a))).toFixed(2)}`;
@@ -497,14 +700,37 @@ function renderInfo(){
   S:o?'A secondary color is two primaries mixed in equal parts. It sits halfway between them on the wheel.':'Mix two primary colors and you get a secondary color.',
   T:o?'A tertiary color mixes a primary with the secondary next to it. Its name says both, primary first.':'A tertiary color is in between. It has two names because it is made from two neighbors.'}[e.t];
  const hlNote={comp:`${e.n} and ${comp.n} are opposites (complements). Side by side they look bright; mixed together they turn brownish.`,ana:'Analogous colors sit next to each other. They look calm together because they share a color.',tri:'A triad is three colors evenly spaced around the wheel. They make a bold, balanced set.',warm:o?'Warm colors (yellows, oranges, reds) feel like sun and fire.':'Warm colors feel like the sun and fire.',cool:o?'Cool colors (purples, blues, greens) feel like water and shade.':'Cool colors feel like water and grass.'}[hl]||'';
+ const btnLabel=e.t==='P'?`Pour ${e.n.toLowerCase()} in the lab`:made?'Pour it in the lab':'Try mixing in the lab';
  $('#info').innerHTML=`<div class="big" style="background:${wmode==='mine'&&!made?'var(--soft)':e.c}"></div>
  <div><h2>${e.n}</h2><div class="mut">${TYPE[e.t][1]}</div></div>
  <p>${expl}</p>
  ${e.t==='P'?'':`<div><div class="mut" style="margin-bottom:6px">${o?'Recipe':'Mix these'}</div><div class="recipe">${chips(e.m)}</div></div>`}
  ${hlNote?`<p class="mut">${hlNote}</p>`:''}
  ${wmode==='mine'&&!made?`<p class="mut">You haven't made ${e.n.toLowerCase()} yet. Mix it in the lab to add it to your wheel.</p>`:''}
- <div class="row">${e.t==='P'?`<button class="btn" id="tryit">Pour ${e.n.toLowerCase()} in the lab</button>`:`<button class="btn dark" id="tryit">Mix it in the lab</button>`}</div>`;
- $('#tryit').onclick=()=>{target=null;drops=[];VI.forEach(v=>{for(let i=0;i<(e.m[v.id]||0);i++)drops.push(v.id)});if(e.t!=='P'&&wmode==='mine'&&!made){drops=[];const c=CH.find(c=>c.w===e.id);if(c){startChallenge(c);return}}go('mix');renderLab();checkWheel()};
+ <div class="row">
+   <button class="btn ${e.t==='P'?'':'dark'}" id="tryit">${btnLabel}</button>
+   ${hl==='comp'?`<button class="btn" id="mixComp">Mix ${e.n.toLowerCase()} + ${comp.n.toLowerCase()}</button>`:''}
+ </div>`;
+ $('#tryit').onclick=()=>{
+  if(e.t!=='P'&&!made){
+   const c=CH.find(x=>x.w===e.id);
+   if(c){startChallenge(c);return}
+  }
+  target=null;
+  const next=[];VI.forEach(v=>{for(let i=0;i<(e.m[v.id]||0);i++)next.push(v.id)});
+  go('mix');resetBeaker(next);
+ };
+ const mc=$('#mixComp');
+ if(mc)mc.onclick=()=>{
+  const t1=total(e.m),t2=total(comp.m),lcm=(t1*t2)/gcd(t1,t2),s1=lcm/t1,s2=lcm/t2;
+  const next=[];
+  VI.forEach(v=>{
+   const n=(e.m[v.id]||0)*s1+(comp.m[v.id]||0)*s2;
+   for(let i=0;i<n;i++)next.push(v.id);
+  });
+  target=null;go('mix');resetBeaker(next);
+  toast(`Mixed equal parts ${e.n.toLowerCase()} and ${comp.n.toLowerCase()}!`);
+ };
 }
 $('#wheel').addEventListener('click',e=>{const p=e.target.closest('path');if(p){sel=+p.dataset.i;renderWheel()}});
 $('#wheel').addEventListener('keydown',e=>{const p=e.target.closest('path');if(p&&(e.key==='Enter'||e.key===' ')){e.preventDefault();sel=+p.dataset.i;renderWheel();$(`#wheel path[data-i="${sel}"]`).focus()}});
@@ -539,17 +765,73 @@ function renderProg(){
 }
 $('#chlist').addEventListener('click',e=>{const b=e.target.closest('.ch');if(b)startChallenge(CH.find(c=>c.id===b.dataset.c))});
 
-// level + tabs
-function setLevel(l){S.level=l;document.documentElement.dataset.level=l;renderLab();renderWheel();renderLessons();renderChallenges()}
+// level, theme, sound & tabs
+function setLevel(l,persist=true){
+ S.level=l;
+ if(l==='y'&&['T','comp','ana','tri'].includes(hl))hl='all';
+ document.documentElement.dataset.level=l;
+ $('#lvl-y').setAttribute('aria-pressed',l==='y');
+ $('#lvl-o').setAttribute('aria-pressed',l==='o');
+ if(persist)save();
+ renderLab();renderWheel();renderLessons();renderChallenges();
+}
+function applyTheme(t,persist=true){
+ S.theme=t;
+ if(t==='auto')document.documentElement.removeAttribute('data-theme');
+ else document.documentElement.dataset.theme=t;
+ const isDark=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);
+ $('#themeBtn').textContent=isDark?'Light mode':'Dark mode';
+ if(persist)save();
+}
+function applySound(on,persist=true){
+ S.sound=!!on;
+ $('#soundBtn').setAttribute('aria-pressed',S.sound);
+ $('#soundBtn').textContent=S.sound?'Sound: On':'Sound: Off';
+ if(persist)save();
+}
+$('#lvl-y').onclick=()=>setLevel('y');
+$('#lvl-o').onclick=()=>setLevel('o');
+$('#themeBtn').onclick=()=>{
+ const isDark=S.theme==='dark'||(S.theme==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);
+ applyTheme(isDark?'light':'dark');
+};
+$('#soundBtn').onclick=()=>applySound(!S.sound);
+
+// keyboard shortcuts on Mix tab
+const KEYMAP={r:'r','1':'r',y:'y','2':'y',b:'b','3':'b',w:'w','4':'w',k:'k','5':'k'};
+addEventListener('keydown',e=>{
+ if(!$('#confirm').hidden||$('#v-mix').hidden)return;
+ if(e.metaKey||e.ctrlKey||e.altKey)return;
+ if(['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName))return;
+ const k=e.key.toLowerCase();
+ if(KEYMAP[k]){
+  const id=KEYMAP[k],btn=$(`#vials [data-v="${id}"]`);
+  if(btn){e.preventDefault();pour(id,btn)}
+ }else if(k==='z'||e.key==='Backspace'){
+  if(drops.length){e.preventDefault();$('#undo').click()}
+ }else if(k==='c'){
+  if(drops.length){e.preventDefault();$('#clear').click()}
+ }
+});
+
 const TABS=['mix','wheel','challenges'];
 function go(t){show(t);try{if(location.hash!=='#'+t)location.hash=t}catch(e){}}
-function show(t){if(!TABS.includes(t))t='mix';TABS.forEach(x=>{$('#v-'+x).hidden=x!==t;document.querySelector(`[data-tab="${x}"]`).setAttribute('aria-pressed',x===t)});if(t==='wheel')renderWheel();if(t==='challenges')renderChallenges()}
+function show(t){
+ if(!TABS.includes(t))t='mix';
+ TABS.forEach(x=>{$('#v-'+x).hidden=x!==t;document.querySelector(`[data-tab="${x}"]`).setAttribute('aria-pressed',x===t)});
+ if(t==='wheel')renderWheel();
+ if(t==='challenges')renderChallenges();
+}
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>go(b.dataset.tab));
 addEventListener('hashchange',()=>show(location.hash.slice(1)));
 
 // start mid-use with a sample mix
 drops=['r','y'];
-setLevel('o');renderPal();show(location.hash.slice(1));
+applyTheme(S.theme,false);
+applySound(S.sound,false);
+setLevel(S.level,false);
+renderPal();
+show(location.hash.slice(1));
 }
 </script>
 </body>
