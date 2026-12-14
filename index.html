@@ -27,6 +27,7 @@
     --math: var(--orange);    --math-t: #A44F0C;
     --english: var(--purple); --english-t: #6E3FA3;
     --music: var(--red);      --music-t: #B5361F;
+    --art: #E0A800;           --art-t: #8A6200;
     color-scheme: light;
     box-sizing: border-box;
     padding-top: env(safe-area-inset-top, 0px);
@@ -46,7 +47,7 @@
       --red: #F27A62;
       --focus: #F7C944;
       --science-t: var(--green); --tech-t: var(--blue); --math-t: var(--orange);
-      --english-t: var(--purple); --music-t: var(--red);
+      --english-t: var(--purple); --music-t: var(--red); --art: var(--yellow); --art-t: var(--yellow);
       color-scheme: dark;
     }
   }
@@ -135,6 +136,7 @@
   .card.math    { --c: var(--math);    --t: var(--math-t); }
   .card.english { --c: var(--english); --t: var(--english-t); }
   .card.music   { --c: var(--music);   --t: var(--music-t); }
+  .card.art     { --c: var(--art);     --t: var(--art-t); }
   .card .tag { font-weight: 700; color: var(--t); }
   .card h3 { margin: 0; font-size: 1.6rem; line-height: 1.1; }
   .card p { margin: 0; color: var(--ink-soft); }
@@ -201,6 +203,7 @@
           <li><button type="button" class="chip sketch" data-filter="math" aria-pressed="false">Math</button></li>
           <li><button type="button" class="chip sketch" data-filter="english" aria-pressed="false">English</button></li>
           <li><button type="button" class="chip sketch" data-filter="music" aria-pressed="false">Music</button></li>
+          <li><button type="button" class="chip sketch" data-filter="art" aria-pressed="false">Art</button></li>
         </ul>
         <p class="count" aria-live="polite"></p>
         <div class="grid">
@@ -322,6 +325,12 @@
           <p>A drum machine you can scramble. Light up squares on a puzzle cube to build a beat, then twist the faces and hear it rearrange. Includes a ten-step tutorial.</p>
           <span class="go">Open the app</span>
         </a>
+        <a class="card sketch art" data-cat="art" href="https://brimmer-tech.github.io/artifacts/color-mixing-lab.html">
+          <span class="tag">Art, color</span>
+          <h3>Color Mixing Lab</h3>
+          <p>Tap paint vials to pour drops into a beaker and watch colors combine. Explore the color wheel, finish mixing challenges to fill it in, and save colors to a palette. Built for grade school students.</p>
+          <span class="go">Open the app</span>
+        </a>
         </div>
       </section>
     </main>
@@ -354,7 +363,7 @@
   const buttons = document.querySelectorAll("[data-filter]");
   const cards = document.querySelectorAll(".card[data-cat]");
   const count = document.querySelector(".count");
-  const names = { all: "", science: " in Science", tech: " in Technology", math: " in Math", english: " in English", music: " in Music" };
+  const names = { all: "", science: " in Science", tech: " in Technology", math: " in Math", english: " in English", music: " in Music", art: " in Art" };
   function show(cat) {
     let n = 0;
     cards.forEach(c => { const on = cat === "all" || c.dataset.cat === cat; c.hidden = !on; if (on && !c.classList.contains("soon")) n++; });
