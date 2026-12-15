@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Periodic Playground</title>
+<meta name="description" content="A colorful, interactive periodic table app for middle school students. Tap any element to see its atom with orbiting electrons, fun facts and where you see it in everyday life. Build atoms from protons, neutrons and electrons, slide a thermometer to watch elements melt and boil, and race the clock in a Speed Find game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root,[data-skin=light]{color-scheme:light;--bg:#fffdf7;--ink:#1d1b33;--soft:#5b5873;--panel:#fff;--line:#e7e2d6;--top:#2f5bff;--topink:#fff;--acc:#d91e53;--cellbg:#fff;--mix:78%;--alk:#ff6b6b;--ae:#ffa94d;--tr:#ffd43b;--post:#a9e34b;--mtd:#38d9a9;--non:#4dabf7;--hal:#3bc9db;--nob:#b197fc;--lan:#f783ac;--act:#e599f7;--sol:#4dabf7;--liq:#9775fa;--gas:#ff6b6b;--unk:#ced4da;--pro:#ff4d6d;--neu:#adb5bd;--ele:#2f5bff}
+[data-skin=dark]{color-scheme:dark;--bg:#12142a;--ink:#f2f2ff;--soft:#a9a8c8;--panel:#1c1f3b;--line:#2e3257;--top:#22307a;--topink:#fff;--acc:#ff5c8a;--cellbg:#12142a;--mix:40%;--unk:#5c6078;--ele:#7aa2ff}
+[data-skin=neon]{color-scheme:dark;--bg:#05070d;--ink:#e9fffb;--soft:#8fb3ad;--panel:#0b1220;--line:#18304a;--top:#0b1220;--topink:#00ffc3;--acc:#00ffc3;--cellbg:#05070d;--mix:20%;--alk:#ff2e63;--ae:#ff9f1c;--tr:#fff01f;--post:#a6ff00;--mtd:#00ffc3;--non:#00d0ff;--hal:#3d8bff;--nob:#c56bff;--lan:#ff4ecd;--act:#ff7af6;--sol:#00d0ff;--liq:#c56bff;--gas:#ff2e63;--unk:#3a4a5a;--pro:#ff2e63;--neu:#7a8a99;--ele:#00e5ff}
+[data-skin=candy]{color-scheme:light;--bg:#fff0f7;--ink:#3b1236;--soft:#7a4a72;--panel:#fff;--line:#f6c9e1;--top:#ff5fa2;--topink:#fff;--acc:#7b2ff7;--cellbg:#fff;--mix:72%;--alk:#ff8fab;--ae:#ffc078;--tr:#ffe066;--post:#c0eb75;--mtd:#96f2d7;--non:#a5d8ff;--hal:#99e9f2;--nob:#d0bfff;--lan:#fcc2d7;--act:#eebefa;--sol:#a5d8ff;--liq:#d0bfff;--gas:#ff8fab;--unk:#e9ecef;--ele:#7b2ff7}
+[data-skin=contrast]{color-scheme:dark;--bg:#000;--ink:#fff;--soft:#e6e6e6;--panel:#000;--line:#fff;--top:#000;--topink:#ff0;--acc:#ff0;--cellbg:#000;--mix:0%;--alk:#ff4040;--ae:#ff9900;--tr:#ff0;--post:#6f3;--mtd:#0fc;--non:#3cf;--hal:#0ff;--nob:#c9f;--lan:#f6c;--act:#f9f;--sol:#3cf;--liq:#c9f;--gas:#ff4040;--unk:#888;--pro:#ff4040;--neu:#ccc;--ele:#ff0}
+
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.fr{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;margin:0}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{cursor:default}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(4vw,16px,env(safe-area-inset-left));padding-right:max(4vw,16px,env(safe-area-inset-right))}
+.wrap{max-width:1240px;margin:0 auto}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.btn{min-height:44px;padding:8px 16px;border-radius:12px;border:2px solid var(--line);background:var(--panel);font-weight:700}
+.btn.go{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.btn.sm{min-height:40px;padding:6px 12px;font-size:15px}
+.el,.btn,.chip,.pm,nav a{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Header & Navigation */
+header{background:var(--top);color:var(--topink)}
+header .wrap{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between}
+header h1{font-size:clamp(32px,5vw,48px);font-weight:700}
+header p{margin:4px 0 0;opacity:.9;font-weight:600}
+.skin{display:flex;align-items:center;gap:8px;font-weight:700}
+.skin select{min-height:44px;font-size:16px;border-radius:12px;padding:6px 10px;border:2px solid currentColor;background:transparent;color:inherit}
+.skin option{color:#111;background:#fff}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+nav a{min-height:44px;display:inline-flex;align-items:center;padding:8px 18px;border-radius:999px;border:2px solid currentColor;color:inherit;text-decoration:none;font:600 17px Fredoka,sans-serif}
+nav a[aria-current=page]{background:var(--topink);color:var(--top)}
+
+/* Periodic Table Grid & Tiles */
+.ptw{container-type:inline-size;padding-bottom:6px}
+.pt{display:grid;grid-template-columns:repeat(18,minmax(0,1fr));grid-template-rows:repeat(7,auto) 14px auto auto;gap:4px;min-width:860px}
+.pt.mini{min-width:600px;grid-template-rows:repeat(4,auto)}
+.el{aspect-ratio:1/1.12;border-radius:9px;border:2px solid var(--k);background:color-mix(in srgb,var(--k) var(--mix),var(--cellbg));color:var(--ink);padding:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;transition:transform .12s,opacity .2s}
+@media (hover:hover){.el:not(:disabled):hover{transform:scale(1.14);z-index:2}}
+.el i{position:absolute;top:2px;left:4px;font:700 12px Nunito,sans-serif;font-style:normal;opacity:.85}
+.el b{font:600 clamp(16px,1.7vw,23px)/1 Fredoka,sans-serif;margin-top:6px}
+.el small{display:none;font-size:11px;line-height:1.1;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@container (min-width:1080px){.el small{display:block}}
+.el.dim{opacity:.16}
+.el.sel{outline:4px solid var(--acc);outline-offset:2px;z-index:3}
+.el.good{animation:pop .4s}
+.el.bad{animation:shake .35s}
+@keyframes pop{50%{transform:scale(1.35)}}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.ph{display:flex;align-items:center;justify-content:center;border:2px dashed var(--line);border-radius:9px;font-size:12px;font-weight:800;color:var(--soft);text-align:center}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.chip{min-height:40px;padding:6px 14px;border-radius:999px;border:2px solid var(--k);background:color-mix(in srgb,var(--k) var(--mix),var(--cellbg));font-weight:700;font-size:15px}
+.chip[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
+.view{display:none}.view.on{display:block}
+.intro{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.intro h2{font-size:clamp(26px,3.4vw,36px)}
+.intro p{margin:4px 0 0;color:var(--soft);max-width:62ch}
+.search{min-height:44px;font-size:16px;padding:8px 14px;border-radius:12px;border:2px solid var(--line);background:var(--panel);width:min(280px,100%)}
+.empty-msg{margin:0 0 12px;padding:10px 14px;border-radius:12px;background:var(--panel);border:2px dashed var(--line);color:var(--soft);font-weight:700}
+
+/* Explore Detail Card */
+#card{margin-top:22px;display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:24px;background:var(--panel);border:2px solid var(--line);border-radius:20px;padding:clamp(16px,2.5vw,28px)}
+@media(max-width:680px){#card{grid-template-columns:minmax(0,1fr)}}
+.atomfig{display:flex;flex-direction:column;align-items:center;gap:10px}
+.atomfig svg{width:100%;max-width:260px;height:auto}
+.shell-readout{font-weight:800;color:var(--soft);text-align:center}
+.ring{transform-box:fill-box;transform-origin:center;animation:spin linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.big{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.tile{width:96px;aspect-ratio:1/1.12;border-radius:14px;border:3px solid var(--k);background:color-mix(in srgb,var(--k) var(--mix),var(--cellbg));display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;flex:none}
+.tile i{position:absolute;top:4px;left:8px;font:800 14px Nunito,sans-serif;font-style:normal}
+.tile b{font:600 42px/1 Fredoka,sans-serif}
+.card h3{font-size:clamp(30px,4vw,44px)}
+.fam{display:inline-block;margin-top:6px;padding:3px 12px;border-radius:999px;border:2px solid var(--k);font-weight:800;font-size:14px}
+.fam-desc{margin:6px 0 0;color:var(--soft)}
+.footnote{font-size:14px;color:var(--soft);margin:10px 0 0}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:18px 0}
+.facts div{border-top:2px solid var(--line);padding-top:6px}
+.facts span{display:block;font-size:13px;color:var(--soft);font-weight:700}
+.facts strong{font:600 20px Fredoka,sans-serif}
+.whoa{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.whoa p{margin:0;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--k) calc(var(--mix) / 3),var(--panel));border:2px solid color-mix(in srgb,var(--k) 60%,transparent)}
+.whoa b{display:block;font:600 17px Fredoka,sans-serif;margin-bottom:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.tag{display:inline-block;margin-left:8px;padding:2px 10px;border-radius:999px;background:var(--acc);color:var(--bg);font-size:13px;font-weight:800;vertical-align:middle}
+
+/* Atom Builder */
+.builder{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:760px){.builder{grid-template-columns:minmax(0,1fr)}}
+.stage{background:var(--panel);border:2px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;align-items:center}
+.stage svg{width:100%;max-width:380px;height:auto}
+.ctrls{display:grid;gap:10px}
+.ctrl{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto;gap:10px;align-items:center;background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:8px 12px}
+.dot{width:24px;height:24px;border-radius:50%;background:var(--c)}
+.ctrl b{font:600 18px Fredoka,sans-serif}
+.ctrl output{font:600 26px Fredoka,sans-serif;min-width:2ch;text-align:center}
+.pm{width:44px;height:44px;border-radius:12px;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 25%,var(--panel));font:700 22px Fredoka,sans-serif}
+.readout{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:14px 16px}
+.readout h3{font-size:clamp(26px,3.2vw,36px)}
+.ion-sym{color:var(--soft);font-size:.7em}
+.readout ul{margin:8px 0 0;padding-left:20px}
+.challenge{border:3px dashed var(--acc);border-radius:16px;padding:12px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.challenge p{margin:0;font-weight:800}
+.challenge.done{border-style:solid;background:color-mix(in srgb,var(--acc) 15%,var(--panel))}
+.stars{font:600 18px Fredoka,sans-serif;color:var(--soft)}
+.subhead{margin:26px 0 10px;font-size:22px}
+
+/* Temperature Mode */
+.thermo{background:var(--panel);border:2px solid var(--line);border-radius:20px;padding:16px 18px;margin-bottom:16px}
+.thermo-top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
+.temps{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:baseline}
+.temps strong{font:600 clamp(34px,5vw,52px)/1 Fredoka,sans-serif}
+.temps span{font:600 20px Fredoka,sans-serif;color:var(--soft)}
+.fine-steps{display:flex;flex-wrap:wrap;gap:6px}
+#slide{width:100%;height:44px;margin:12px 0 6px;-webkit-appearance:none;appearance:none;background:transparent;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
+#slide::-webkit-slider-runnable-track{height:16px;border-radius:999px;background:linear-gradient(90deg,#4dabf7,#9775fa 30%,#ff922b 65%,#ff2e2e)}
+#slide::-moz-range-track{height:16px;border-radius:999px;background:linear-gradient(90deg,#4dabf7,#9775fa 30%,#ff922b 65%,#ff2e2e)}
+#slide::-webkit-slider-thumb{-webkit-appearance:none;box-sizing:border-box;width:34px;height:34px;margin-top:-9px;border-radius:50%;background:var(--panel);border:5px solid var(--ink)}
+#slide::-moz-range-thumb{box-sizing:border-box;width:34px;height:34px;border-radius:50%;background:var(--panel);border:5px solid var(--ink)}
+.presets{display:flex;flex-wrap:wrap;gap:8px}
+.presets .btn{font-size:15px}
+.counts{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.counts div{display:flex;align-items:center;gap:8px;padding:6px 14px;border-radius:14px;border:2px solid var(--k);background:color-mix(in srgb,var(--k) var(--mix),var(--cellbg));font-weight:800}
+.counts strong{font:600 26px Fredoka,sans-serif}
+#tnote{margin:12px 0 0;font-weight:700}
+.t-inspect{margin-top:14px;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:color-mix(in srgb,var(--k,var(--line)) calc(var(--mix) / 3),var(--bg));display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
+.t-inspect-info{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline}
+.t-inspect-info strong{font:600 20px Fredoka,sans-serif}
+.t-inspect-actions{display:flex;flex-wrap:wrap;gap:8px}
+
+/* Speed Find */
+.hud{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
+@media(max-width:760px){.hud{grid-template-columns:repeat(2,minmax(0,1fr))}.hud .target{grid-column:1/-1}}
+.hud>div{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:10px 14px}
+.hud span{display:block;font-size:13px;font-weight:800;color:var(--soft)}
+.hud strong{font:600 28px/1.1 Fredoka,sans-serif}
+.hud .target{border-color:var(--acc);border-width:3px}
+.hud .target strong{font-size:clamp(28px,4vw,40px);color:var(--acc)}
+.gamebar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.gamebar label{font-weight:800}
+.gamebar select{min-height:44px;font-size:16px;border-radius:12px;border:2px solid var(--line);background:var(--panel);padding:6px 10px}
+.speed-msg{min-height:28px;margin:0 0 12px;font-weight:800;color:var(--soft)}
+.speed-msg.warn{color:var(--acc)}
+.quiz .el small{display:none!important}
+
+/* Footer */
+footer{background:var(--top);color:var(--topink);text-align:center;font:600 17px Fredoka,sans-serif;margin-top:20px;padding-bottom:max(clamp(20px,3vw,40px),env(safe-area-inset-bottom))}
+</style>
+</head>
+<body>
+
+<header class="band">
+  <div class="wrap">
+    <div>
+      <h1>Periodic Playground</h1>
+      <p>Explore, build and play with all 118 elements</p>
+    </div>
+    <label class="skin" for="skin">Theme
+      <select id="skin">
+        <option value="auto">Auto</option>
+        <option value="light">Light</option>
+        <option value="dark">Dark</option>
+        <option value="neon">Neon Lab</option>
+        <option value="candy">Candy</option>
+        <option value="contrast">High Contrast</option>
+      </select>
+    </label>
+  </div>
+  <nav class="wrap" aria-label="Modes">
+    <a href="#explore" data-v="explore">Explore</a>
+    <a href="#atom" data-v="atom">Atom Builder</a>
+    <a href="#temperature" data-v="temperature">Temperature</a>
+    <a href="#speed" data-v="speed">Speed Find</a>
+  </nav>
+</header>
+
+<main>
+<section class="view band" id="v-explore">
+  <div class="wrap">
+    <div class="intro">
+      <div><h2>Tap any element</h2><p>Each color is a family of elements that act alike. Tap a family to light it up.</p></div>
+      <input class="search" id="q" type="search" placeholder="Search: gold, Fe, 26…" aria-label="Search elements">
+    </div>
+    <div class="legend" id="legend"></div>
+    <p class="empty-msg" id="q-empty" role="status" aria-live="polite" hidden></p>
+    <div class="scroll ptw"><div class="pt" id="t-explore"></div></div>
+    <div id="card"></div>
+  </div>
+</section>
+
+<section class="view band" id="v-atom">
+  <div class="wrap">
+    <div class="intro">
+      <div><h2>Atom Builder</h2><p>Protons decide which element it is. Neutrons change the isotope. Electrons change the charge.</p></div>
+    </div>
+    <div class="builder">
+      <div class="stage"><svg id="bsvg" viewBox="-150 -150 300 300" role="img" aria-label="Atom you are building"></svg></div>
+      <div class="ctrls">
+        <div class="challenge" id="chal" aria-live="polite"></div>
+        <div class="ctrl" style="--c:var(--pro)"><span class="dot"></span><b>Protons</b><button class="pm" data-k="p" data-d="-1" aria-label="Remove proton">−</button><output id="op">0</output><button class="pm" data-k="p" data-d="1" aria-label="Add proton">+</button></div>
+        <div class="ctrl" style="--c:var(--neu)"><span class="dot"></span><b>Neutrons</b><button class="pm" data-k="n" data-d="-1" aria-label="Remove neutron">−</button><output id="on">0</output><button class="pm" data-k="n" data-d="1" aria-label="Add neutron">+</button></div>
+        <div class="ctrl" style="--c:var(--ele)"><span class="dot"></span><b>Electrons</b><button class="pm" data-k="e" data-d="-1" aria-label="Remove electron">−</button><output id="oe">0</output><button class="pm" data-k="e" data-d="1" aria-label="Add electron">+</button></div>
+        <div class="readout" id="read" aria-live="polite"></div>
+        <button class="btn" id="breset">Start over</button>
+      </div>
+    </div>
+    <h3 class="subhead">Your element lights up here (elements 1–20)</h3>
+    <div class="scroll ptw"><div class="pt mini" id="t-atom"></div></div>
+  </div>
+</section>
+
+<section class="view band" id="v-temperature">
+  <div class="wrap">
+    <div class="intro">
+      <div><h2>Turn up the heat</h2><p>Slide the thermometer or tap any element to watch solids melt and boil. Blue is solid, purple is liquid, red is gas.</p></div>
+    </div>
+    <div class="thermo">
+      <div class="thermo-top">
+        <div class="temps"><strong id="tc">20 °C</strong><span id="tf">68 °F</span><span id="tk">293 K</span></div>
+        <div class="fine-steps" role="group" aria-label="Fine temperature adjustment">
+          <button class="btn sm" data-step="-10" aria-label="Decrease temperature by 10 degrees Celsius">−10 °C</button>
+          <button class="btn sm" data-step="-1" aria-label="Decrease temperature by 1 degree Celsius">−1 °C</button>
+          <button class="btn sm" data-step="1" aria-label="Increase temperature by 1 degree Celsius">+1 °C</button>
+          <button class="btn sm" data-step="10" aria-label="Increase temperature by 10 degrees Celsius">+10 °C</button>
+        </div>
+      </div>
+      <input id="slide" type="range" min="0" max="1000" step="1" value="221" aria-label="Temperature">
+      <div class="presets" id="presets"></div>
+      <div class="counts" id="counts"></div>
+      <p id="tnote" aria-live="polite"></p>
+      <div class="t-inspect" id="tinsp" aria-live="polite"></div>
+    </div>
+    <div class="scroll ptw"><div class="pt" id="t-temp"></div></div>
+  </div>
+</section>
+
+<section class="view band" id="v-speed">
+  <div class="wrap">
+    <div class="intro">
+      <div><h2>Speed Find</h2><p>You get 60 seconds. Find each element on the table as fast as you can. Streaks earn bonus points.</p></div>
+    </div>
+    <div class="gamebar">
+      <label for="lvl">Level</label>
+      <select id="lvl">
+        <option value="starter">Starter: elements 1–20</option>
+        <option value="explorer">Explorer: 1–36 plus famous ones</option>
+        <option value="master">Master: all 118</option>
+      </select>
+      <button class="btn go" id="start">Start</button>
+      <button class="btn" id="shint" disabled>Hint</button>
+    </div>
+    <div class="hud">
+      <div class="target"><span>Find</span><strong id="tgt" aria-live="polite" aria-atomic="true">Press Start</strong></div>
+      <div><span>Time</span><strong id="time">60</strong></div>
+      <div><span>Score</span><strong id="score">0</strong></div>
+      <div><span>Streak</span><strong id="streak">0</strong></div>
+      <div><span>Best</span><strong id="best">0</strong></div>
+    </div>
+    <p class="speed-msg" id="smsg" role="status" aria-live="polite">Choose a level and press Start to begin.</p>
+    <div class="scroll ptw"><div class="pt quiz" id="t-speed"></div></div>
+  </div>
+</section>
+</main>
+
+<footer class="band">Created by Darol Ware | Tech Teacher</footer>
+
+<script>
+{
+const RAW=`H,Hydrogen,1.008,13.99,20.27
+He,Helium,4.0026,0,4.22
+Li,Lithium,6.94,453.65,1603
+Be,Beryllium,9.0122,1560,2742
+B,Boron,10.81,2349,4200
+C,Carbon,12.011,3915,3915
+N,Nitrogen,14.007,63.15,77.36
+O,Oxygen,15.999,54.36,90.19
+F,Fluorine,18.998,53.53,85.03
+Ne,Neon,20.180,24.56,27.07
+Na,Sodium,22.990,370.87,1156
+Mg,Magnesium,24.305,923,1363
+Al,Aluminum,26.982,933.47,2792
+Si,Silicon,28.085,1687,3538
+P,Phosphorus,30.974,317.3,553.6
+S,Sulfur,32.06,388.36,717.87
+Cl,Chlorine,35.45,171.6,239.11
+Ar,Argon,39.95,83.8,87.3
+K,Potassium,39.098,336.53,1032
+Ca,Calcium,40.078,1115,1757
+Sc,Scandium,44.956,1814,3109
+Ti,Titanium,47.867,1941,3560
+V,Vanadium,50.942,2183,3680
+Cr,Chromium,51.996,2180,2944
+Mn,Manganese,54.938,1519,2334
+Fe,Iron,55.845,1811,3134
+Co,Cobalt,58.933,1768,3200
+Ni,Nickel,58.693,1728,3186
+Cu,Copper,63.546,1357.77,2835
+Zn,Zinc,65.38,692.68,1180
+Ga,Gallium,69.723,302.91,2477
+Ge,Germanium,72.630,1211.4,3106
+As,Arsenic,74.922,887,887
+Se,Selenium,78.971,494,958
+Br,Bromine,79.904,265.8,332
+Kr,Krypton,83.798,115.79,119.93
+Rb,Rubidium,85.468,312.46,961
+Sr,Strontium,87.62,1050,1655
+Y,Yttrium,88.906,1799,3609
+Zr,Zirconium,91.224,2128,4682
+Nb,Niobium,92.906,2750,5017
+Mo,Molybdenum,95.95,2896,4912
+Tc,Technetium,98,2430,4538
+Ru,Ruthenium,101.07,2607,4423
+Rh,Rhodium,102.91,2237,3968
+Pd,Palladium,106.42,1828.05,3236
+Ag,Silver,107.87,1234.93,2435
+Cd,Cadmium,112.41,594.22,1040
+In,Indium,114.82,429.75,2345
+Sn,Tin,118.71,505.08,2875
+Sb,Antimony,121.76,903.78,1860
+Te,Tellurium,127.60,722.66,1261
+I,Iodine,126.90,386.85,457.4
+Xe,Xenon,131.29,161.4,165.03
+Cs,Cesium,132.91,301.59,944
+Ba,Barium,137.33,1000,2170
+La,Lanthanum,138.91,1193,3737
+Ce,Cerium,140.12,1068,3716
+Pr,Praseodymium,140.91,1208,3793
+Nd,Neodymium,144.24,1297,3347
+Pm,Promethium,145,1315,3273
+Sm,Samarium,150.36,1345,2067
+Eu,Europium,151.96,1099,1802
+Gd,Gadolinium,157.25,1585,3546
+Tb,Terbium,158.93,1629,3503
+Dy,Dysprosium,162.50,1680,2840
+Ho,Holmium,164.93,1734,2993
+Er,Erbium,167.26,1802,3141
+Tm,Thulium,168.93,1818,2223
+Yb,Ytterbium,173.05,1097,1469
+Lu,Lutetium,174.97,1925,3675
+Hf,Hafnium,178.49,2506,4876
+Ta,Tantalum,180.95,3290,5731
+W,Tungsten,183.84,3695,5828
+Re,Rhenium,186.21,3459,5869
+Os,Osmium,190.23,3306,5285
+Ir,Iridium,192.22,2719,4701
+Pt,Platinum,195.08,2041.4,4098
+Au,Gold,196.97,1337.33,3129
+Hg,Mercury,200.59,234.32,629.88
+Tl,Thallium,204.38,577,1746
+Pb,Lead,207.2,600.61,2022
+Bi,Bismuth,208.98,544.7,1837
+Po,Polonium,209,527,1235
+At,Astatine,210,575,610
+Rn,Radon,222,202,211.3
+Fr,Francium,223,300,950
+Ra,Radium,226,973,2010
+Ac,Actinium,227,1323,3471
+Th,Thorium,232.04,2115,5061
+Pa,Protactinium,231.04,1841,4300
+U,Uranium,238.03,1405.3,4404
+Np,Neptunium,237,917,4273
+Pu,Plutonium,244,912.5,3501
+Am,Americium,243,1449,2880
+Cm,Curium,247,1613,3383
+Bk,Berkelium,247,1259,2900
+Cf,Californium,251,1173,1743
+Es,Einsteinium,252,1133,1269
+Fm,Fermium,257,1800,
+Md,Mendelevium,258,1100,
+No,Nobelium,259,1100,
+Lr,Lawrencium,266,1900,
+Rf,Rutherfordium,267,,
+Db,Dubnium,268,,
+Sg,Seaborgium,269,,
+Bh,Bohrium,270,,
+Hs,Hassium,269,,
+Mt,Meitnerium,278,,
+Ds,Darmstadtium,281,,
+Rg,Roentgenium,282,,
+Cn,Copernicium,285,,
+Nh,Nihonium,286,,
+Fl,Flerovium,289,,
+Mc,Moscovium,290,,
+Lv,Livermorium,293,,
+Ts,Tennessine,294,,
+Og,Oganesson,294,,`;
+const E=RAW.split('\n').map((l,i)=>{const[s,n,m,mp,bp]=l.trim().split(',');return{z:i+1,s,n,m:+m,mp:mp===''?null:+mp,bp:bp===''?null:+bp}});
+const $=id=>document.getElementById(id);
+
+const range=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
+const FAM={
+ alk:{n:'Alkali metals',d:'Soft, shiny metals that react wildly with water.',z:[3,11,19,37,55,87]},
+ ae:{n:'Alkaline earth metals',d:'Shiny metals that react, but more calmly than alkali metals.',z:[4,12,20,38,56,88]},
+ tr:{n:'Transition metals',d:'Strong, shiny metals that conduct electricity, like iron, copper and gold.',z:[]},
+ post:{n:'Post-transition metals',d:'Softer metals, like aluminum, tin and lead.',z:[13,31,49,50,81,82,83,84,113,114,115,116]},
+ mtd:{n:'Metalloids',d:'Part metal, part nonmetal. Great for computer chips.',z:[5,14,32,33,51,52]},
+ non:{n:'Nonmetals',d:'The stuff of life: carbon, oxygen, nitrogen. Mostly gases or crumbly solids.',z:[1,6,7,8,15,16,34]},
+ hal:{n:'Halogens',d:'Super-reactive nonmetals that love to grab one extra electron.',z:[9,17,35,53,85,117]},
+ nob:{n:'Noble gases',d:'The loners. Their outer shell is full, so they hardly react with anything.',z:[2,10,18,36,54,86,118]},
+ lan:{n:'Lanthanides',d:'Rare earth metals used in magnets, screens and lasers.',z:range(57,71)},
+ act:{n:'Actinides',d:'Heavy, radioactive metals like uranium and plutonium.',z:range(89,103)}};
+const famOf=z=>{for(const k in FAM)if(FAM[k].z.includes(z))return k;return'tr'};
+
+function pos(z){
+ if(z==1)return[1,1];if(z==2)return[1,18];
+ if(z<=10)return[2,z<=4?z-2:z+8];
+ if(z<=18)return[3,z<=12?z-10:z];
+ if(z<=36)return[4,z-18];if(z<=54)return[5,z-36];
+ if(z<=56)return[6,z-54];if(z<=71)return[9,z-54];
+ if(z<=86)return[6,z-68];if(z<=88)return[7,z-86];
+ if(z<=103)return[10,z-86];return[7,z-100]}
+
+const F={
+1:['The most common element in the universe. Stars like our Sun are mostly hydrogen.','Water (H₂O), the Sun'],
+2:['It never freezes solid at normal pressure, even close to absolute zero.','Party balloons, blimps'],
+3:['So light it can float on oil.','Phone and laptop batteries'],
+4:['Light and stiff, so it was used for the mirrors of the James Webb Space Telescope.','Space telescope mirrors'],
+5:['Boron helps make glass that won\'t crack when it goes from cold to hot.','Oven-safe glass, borax slime'],
+6:['Diamonds and pencil "lead" are both pure carbon, just arranged differently.','Pencils, diamonds, every living thing'],
+7:['About 78% of the air you breathe is nitrogen.','Air, fertilizer, puffed-up chip bags'],
+8:['About 21% of the air, and about 65% of your body\'s mass.','Air, water, you'],
+9:['The most reactive element of all.','Fluoride toothpaste'],
+10:['Glows bright red-orange when electricity runs through it.','Neon signs'],
+11:['A metal soft enough to cut with a butter knife, and it fizzes and pops in water.','Table salt (sodium chloride)'],
+12:['Burns with a blinding white light.','Fireworks, sparklers'],
+13:['Long ago it was more valuable than gold.','Soda cans, foil'],
+14:['The heart of every computer chip.','Computer chips, sand, glass'],
+15:['First discovered by a scientist boiling down urine.','Match heads, fertilizer'],
+16:['Gives rotten eggs their smell.','Matches, volcanoes'],
+17:['A poisonous gas on its own, but it helps keep pools clean.','Pool cleaner, table salt'],
+18:['Its name means "lazy" in Greek because it barely reacts.','Inside light bulbs'],
+19:['Bursts into a purple flame when dropped in water.','Bananas'],
+20:['Builds strong bones and teeth.','Milk, bones, chalk'],
+22:['As strong as steel but much lighter.','Bike frames, airplanes'],
+24:['Makes chrome shiny and keeps stainless steel from rusting.','Car chrome, stainless steel'],
+26:['Earth\'s core is mostly iron.','Steel, magnets, your blood'],
+27:['Gives glass a deep blue color.','Blue glass, batteries'],
+28:['The U.S. nickel coin is actually mostly copper.','Coins, batteries'],
+29:['Turns green over time, which is why the Statue of Liberty is green.','Wires, pennies'],
+30:['A thin coat of zinc stops steel from rusting.','Sunscreen, galvanized nails'],
+31:['Melts in your hand at about 30 °C.','LED lights'],
+35:['One of only two elements that are liquid at room temperature.','Flame retardants'],
+36:['Real, but not Superman\'s kryptonite.','Bright camera flashes'],
+47:['Conducts electricity better than any other element.','Jewelry, mirrors'],
+50:['A "tin can" is really steel with a thin coat of tin.','Food cans, solder'],
+53:['When heated, it turns straight from a solid into a purple gas.','Iodized salt, first aid'],
+54:['Glows blue-white in some car headlights.','Car headlights'],
+55:['Atomic clocks use it to keep time to within a second over millions of years.','Atomic clocks, GPS'],
+60:['Makes the strongest permanent magnets.','Earbuds, speakers, fridge magnets'],
+63:['Glows red under UV light, which helps spot fake Euro bills.','Euro banknotes'],
+74:['Highest melting point of any metal: 3,422 °C.','Old light bulb filaments'],
+78:['Even rarer than gold.','Jewelry, car exhaust cleaners'],
+79:['Never rusts or tarnishes.','Jewelry, electronics'],
+80:['The only metal that is liquid at room temperature.','Old thermometers'],
+82:['The word "plumbing" comes from lead\'s Latin name, plumbum.','X-ray aprons, car batteries'],
+86:['A radioactive gas that can seep up from the ground into basements.','Home radon detectors'],
+88:['Was once painted on watches to make them glow in the dark.','Old glow-in-the-dark watches'],
+92:['A pellet the size of a fingertip holds about as much energy as a ton of coal.','Nuclear power plants'],
+94:['Powers spacecraft like the Mars rovers, where sunlight is too weak.','Space probes'],
+95:['A tiny speck sits inside many smoke detectors.','Smoke detectors'],
+99:['Named after Albert Einstein.','Science labs only'],
+101:['Named after Dmitri Mendeleev, who created the periodic table.','Science labs only'],
+118:['The heaviest element ever made. Only a handful of its atoms have ever existed.','Science labs only']};
+const FB={alk:['Very reactive. It is always found joined to other elements in nature.','Mostly in labs and industry'],ae:['Found in rocks and minerals all over Earth.','Rocks, minerals, industry'],tr:['A tough metal that conducts heat and electricity well.','Industry, alloys and electronics'],post:['A fairly soft metal that melts at lower temperatures than most.','Alloys and electronics'],mtd:['Acts a bit like a metal and a bit like a nonmetal.','Electronics and alloys'],non:['A nonmetal, so it does not shine or conduct electricity well.','Chemistry labs and industry'],hal:['Reacts easily, especially with metals, to form salts.','Chemistry labs'],nob:['Its full outer shell makes it very unreactive.','Lighting and lasers'],lan:['A rare earth metal, important for modern tech.','Magnets, screens, lasers'],act:['Radioactive, so it slowly breaks down into other elements.','Nuclear research']};
+const LAB=['Made by scientists in a lab. Only tiny amounts have ever existed, and it falls apart fast.','Science labs only'];
+const facts=z=>F[z]||(z>=95?LAB:FB[famOf(z)]);
+const radio=z=>z==43||z==61||z>=84;
+
+const ORB=['1s','2s','2p','3s','3p','4s','3d','4p','5s','4d','5p','6s','4f','5d','6p','7s','5f','6d','7p'];
+const CAP={s:2,p:6,d:10,f:14};
+const X={24:[['4s','3d',1]],29:[['4s','3d',1]],41:[['5s','4d',1]],42:[['5s','4d',1]],44:[['5s','4d',1]],45:[['5s','4d',1]],46:[['5s','4d',2]],47:[['5s','4d',1]],57:[['4f','5d',1]],58:[['4f','5d',1]],64:[['4f','5d',1]],78:[['6s','5d',1]],79:[['6s','5d',1]],89:[['5f','6d',1]],90:[['5f','6d',2]],91:[['5f','6d',1]],92:[['5f','6d',1]],93:[['5f','6d',1]],96:[['5f','6d',1]],103:[['6d','7p',1]]};
+function shells(z){const o={};let left=z;for(const k of ORB){const c=Math.min(CAP[k[1]],left);o[k]=c;left-=c}
+ for(const[a,b,n]of X[z]||[]){o[a]-=n;o[b]+=n}
+ const sh=[];for(const k of ORB){const n=+k[0];sh[n-1]=(sh[n-1]||0)+o[k]}return sh.filter(v=>v>0)}
+
+const toC=K=>Math.round(K-273.15), toF=K=>Math.round((K-273.15)*9/5+32);
+function state(e,K){
+ if(e.mp==null)return'unk';
+ if(K<e.mp)return'sol';
+ if(e.bp==null)return'liq';
+ if(K<e.bp)return'liq';
+ return'gas'}
+const SN={sol:'Solid',liq:'Liquid',gas:'Gas',unk:'Unknown'};
+
+function table(id,filter){const el=$(id);let h='';
+ for(const e of E){if(filter&&!filter(e.z))continue;const[r,c]=pos(e.z);
+  h+=`<button class="el" data-z="${e.z}" style="grid-row:${r};grid-column:${c};--k:var(--${famOf(e.z)})" aria-label="${e.n} (${e.s})"><i>${e.z}</i><b>${e.s}</b><small>${e.n}</small></button>`}
+ if(!filter)h+='<div class="ph" style="grid-row:6;grid-column:3">57–71</div><div class="ph" style="grid-row:7;grid-column:3">89–103</div>';
+ el.innerHTML=h;return el}
+
+function ringsSVG(sh,R0,gap,size){return sh.map((n,i)=>{const r=R0+i*gap;let d='';for(let j=0;j<n;j++){const a=j/n*Math.PI*2;d+=`<circle cx="${(Math.cos(a)*r).toFixed(1)}" cy="${(Math.sin(a)*r).toFixed(1)}" r="${size}" style="fill:var(--ele)"/>`}
+ return`<g class="ring" style="animation-duration:${8+i*4}s;animation-direction:${i%2?'reverse':'normal'}"><circle r="${r}" fill="none" style="stroke:var(--line)" stroke-width="2"/>${d}</g>`}).join('')}
+function bohr(e){const sh=shells(e.z);const gap=sh.length>1?Math.min(16,82/(sh.length-1)):0;
+ return`<svg viewBox="-120 -120 240 240" role="img" aria-label="${e.n} atom with ${sh.join(', ')} electrons by shell"><circle r="20" style="fill:var(--k)"/><text y="6" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="17" style="fill:var(--ink)">${e.s}</text>${ringsSVG(sh,32,gap,sh.length>5?2.6:3.6)}</svg>`}
+
+/* ---------- themes ---------- */
+const root=document.documentElement;
+const store={get(k){try{return localStorage.getItem(k)}catch(_){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(_){}}};
+let skin=store.get('pp-skin')||'auto';
+const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+function applySkin(){root.dataset.skin=skin==='auto'?(isDark()?'dark':'light'):skin;$('skin').value=skin}
+$('skin').addEventListener('change',e=>{skin=e.target.value;store.set('pp-skin',skin);applySkin()});
+const themeWatch=new MutationObserver(()=>{if(skin==='auto')applySkin()});
+themeWatch.observe(root,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(skin==='auto')applySkin()});
+applySkin();
+
+/* ---------- views ---------- */
+const VIEWS=['explore','atom','temperature','speed'];
+function show(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'explore';
+ VIEWS.forEach(n=>$('v-'+n).classList.toggle('on',n===v));
+ document.querySelectorAll('nav a').forEach(a=>{
+  if(a.dataset.v===v)a.setAttribute('aria-current','page');
+  else a.removeAttribute('aria-current')});
+ if(v!=='speed'&&G.on)endGame()}
+window.addEventListener('hashchange',show);
+
+/* ---------- explore ---------- */
+const tEx=table('t-explore');
+let famSel=null,cur=6;
+$('legend').innerHTML=Object.entries(FAM).map(([k,f])=>`<button class="chip" data-f="${k}" style="--k:var(--${k})" aria-pressed="false" title="${f.d}">${f.n}</button>`).join('');
+$('legend').addEventListener('click',ev=>{const b=ev.target.closest('.chip');if(!b)return;famSel=famSel===b.dataset.f?null:b.dataset.f;
+ document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.f===famSel));
+ tEx.querySelectorAll('.el').forEach(c=>c.classList.toggle('dim',!!famSel&&famOf(+c.dataset.z)!==famSel));
+ if(famSel){$('q').value='';$('q-empty').hidden=true}});
+function card(z,scroll){cur=z;const e=E[z-1],k=famOf(z),f=FAM[k],[fact,seen]=facts(z),sh=shells(z),rs=state(e,293.15);
+ const sublimes=e.mp!=null&&e.mp===e.bp;
+ const melt=z==2?'Never freezes*':e.mp==null?'Unknown':sublimes?'Skips liquid (sublimes)':toC(e.mp)+' °C';
+ const boil=sublimes?toC(e.bp)+' °C (solid → gas)':e.bp==null?'Unknown':toC(e.bp)+' °C';
+ const mass=Number.isInteger(e.m)?`[${e.m}]`:e.m;
+ const note=z==2?'<p class="footnote">*Helium only turns solid when it is squeezed under high pressure.</p>':sublimes?`<p class="footnote">*At normal air pressure, ${e.n} turns straight from a solid into a gas without melting.</p>`:'';
+ const c=$('card');c.style.setProperty('--k',`var(--${k})`);
+ c.innerHTML=`<div class="atomfig">${bohr(e)}<div class="shell-readout">Electrons by shell: ${sh.join(' · ')}</div></div>
+ <div class="card"><div class="big"><div class="tile"><i>${z}</i><b>${e.s}</b></div><div><h3>${e.n}${radio(z)?'<span class="tag">Radioactive</span>':''}</h3><span class="fam">${f.n}</span><p class="fam-desc">${f.d}</p></div></div>
+ <div class="facts"><div><span>Atomic number</span><strong>${z}</strong></div><div><span>Atomic mass</span><strong>${mass}</strong></div><div><span>At room temp</span><strong>${SN[rs]}</strong></div><div><span>Melts at</span><strong>${melt}</strong></div><div><span>Boils at</span><strong>${boil}</strong></div></div>
+ <div class="whoa"><p><b>Whoa!</b>${fact}</p><p><b>Where you've seen it</b>${seen}</p></div>
+ ${note}
+ <div class="row"><button class="btn" data-go="${z>1?z-1:118}">← ${E[(z>1?z-1:118)-1].n}</button><button class="btn" data-go="${z<118?z+1:1}">${E[(z<118?z+1:1)-1].n} →</button>${z<=20?`<button class="btn go" data-build="${z}">Build it in Atom Builder</button>`:''}</div></div>`;
+ tEx.querySelectorAll('.el').forEach(b=>b.classList.toggle('sel',+b.dataset.z===z));
+ if(scroll&&c.getBoundingClientRect().top>innerHeight*.6)c.scrollIntoView({behavior:'smooth',block:'start'})}
+tEx.addEventListener('click',ev=>{const b=ev.target.closest('.el');if(b)card(+b.dataset.z,true)});
+$('card').addEventListener('click',ev=>{const g=ev.target.closest('[data-go]');if(g)card(+g.dataset.go);const b=ev.target.closest('[data-build]');
+ if(b){const z=+b.dataset.build,n=(STABLE[z]||[0])[0];A={p:z,n,e:z};drawAtom();location.hash='atom'}});
+$('q').addEventListener('input',()=>{const raw=$('q').value.trim(),q=raw.toLowerCase();famSel=null;document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed','false'));
+ let matches=0;
+ tEx.querySelectorAll('.el').forEach(c=>{const e=E[c.dataset.z-1];
+  const hit=!q||e.n.toLowerCase().includes(q)||e.s.toLowerCase().startsWith(q)||String(e.z)===q;
+  c.classList.toggle('dim',!hit);if(hit)matches++});
+ const empty=$('q-empty');
+ if(q&&matches===0){empty.textContent=`No elements match "${raw}". Try a name, symbol (like Fe), or number (1–118).`;empty.hidden=false}
+ else{empty.hidden=true}});
+$('q').addEventListener('keydown',ev=>{if(ev.key!=='Enter')return;
+ const q=$('q').value.trim().toLowerCase();if(!q)return;
+ const exact=E.find(e=>String(e.z)===q||e.s.toLowerCase()===q||e.n.toLowerCase()===q)||E.find(e=>e.n.toLowerCase().startsWith(q));
+ const first=tEx.querySelector('.el:not(.dim)');
+ if(exact)card(exact.z,true);else if(first)card(+first.dataset.z,true)});
+
+/* ---------- atom builder ---------- */
+const STABLE={1:[0,1],2:[1,2],3:[3,4],4:[5],5:[5,6],6:[6,7],7:[7,8],8:[8,9,10],9:[10],10:[10,11,12],11:[12],12:[12,13,14],13:[14],14:[14,15,16],15:[16],16:[16,17,18,20],17:[18,20],18:[18,20,22],19:[20,22],20:[20,22,23,24,26,28]};
+const CH=[{t:'Build hydrogen-1, the simplest atom there is',p:1,n:0,e:1},{t:'Build helium-4, the gas in party balloons',p:2,n:2,e:2},{t:'Build carbon-12',p:6,n:6,e:6},{t:'Build carbon-14, the radioactive kind used to date fossils',p:6,n:8,e:6},{t:'Build neon-20, a noble gas with a full outer shell',p:10,n:10,e:10},{t:'Build a sodium ion, Na⁺: sodium-23 that lost one electron',p:11,n:12,e:10},{t:'Build a chloride ion, Cl⁻: chlorine-35 that gained one electron',p:17,n:18,e:18},{t:'Build calcium-40, the stuff in your bones',p:20,n:20,e:20}];
+let A={p:8,n:8,e:8},ci=0,stars=0,solved=false;
+const tAt=table('t-atom',z=>z<=20);
+const SUP={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','+':'⁺','-':'⁻'};
+const sup=s=>[...s].map(ch=>SUP[ch]).join('');
+function drawAtom(){const{p,n,e}=A;$('op').value=p;$('on').value=n;$('oe').value=e;
+ const N=p+n,parts=[];let pi=0,ni=0;for(let i=0;i<N;i++){if(pi*N<=i*p&&pi<p||ni>=n){parts.push('pro');pi++}else{parts.push('neu');ni++}}
+ const nuc=parts.map((t,i)=>{const r=4.6*Math.sqrt(i),a=i*2.39996;return`<circle cx="${(Math.cos(a)*r).toFixed(1)}" cy="${(Math.sin(a)*r).toFixed(1)}" r="6" style="fill:var(--${t});stroke:var(--panel)" stroke-width="1.2"/>`}).join('');
+ const nR=N?4.6*Math.sqrt(N)+8:0,sh=[];let left=e;for(const c of[2,8,8,8]){if(left<=0)break;const k=Math.min(c,left);sh.push(k);left-=k}
+ $('bsvg').innerHTML=(N?'':'<text y="6" text-anchor="middle" font-family="Fredoka" font-size="16" style="fill:var(--soft)">Add a proton to start</text>')+ringsSVG(sh,Math.max(nR+14,36),26,5)+nuc;
+ const el=p?E[p-1]:null,ch=p-e;let h;
+ if(!el)h='<h3>Nothing yet</h3><p>Every element starts with protons. Add one to make hydrogen.</p>';
+ else{const st=STABLE[p]||[],ok=st.includes(n),near=st.length&&Math.min(...st.map(v=>Math.abs(v-n)))<=4;
+  const ion=ch?el.s+sup((Math.abs(ch)>1?Math.abs(ch):'')+(ch>0?'+':'-')):el.s;
+  const cap=[2,8,8,8],outer=sh.length?sh[sh.length-1]:0,outerCap=sh.length?cap[sh.length-1]:0;
+  h=`<h3>${el.n}-${p+n} <span class="ion-sym">${ion}</span></h3><ul>
+  <li><b>${p} proton${p>1?'s':''}</b> make${p>1?'':'s'} it ${el.n}, element #${p}.</li>
+  <li><b>Mass number ${p+n}</b> = ${p} protons + ${n} neutrons.</li>
+  <li>${ch===0?'<b>Neutral atom.</b> Protons and electrons balance out.':ch>0?`<b>Positive ion, charge +${ch}.</b> It lost ${ch} electron${ch>1?'s':''}.`:`<b>Negative ion, charge −${-ch}.</b> It gained ${-ch} electron${-ch>1?'s':''}.`}</li>
+  <li>${ok?'<b>Stable nucleus.</b> This isotope exists in nature and lasts.':near?'<b>Radioactive.</b> This isotope breaks apart over time.':'<b>Way off balance.</b> This nucleus would fly apart almost instantly.'}</li>
+  ${e?`<li>Outer shell: <b>${outer} of ${outerCap}</b> spots filled${outer===outerCap?', full and happy!':'.'}</li>`:''}</ul>`}
+ $('read').innerHTML=h;
+ tAt.querySelectorAll('.el').forEach(b=>{b.classList.toggle('sel',+b.dataset.z===p);b.classList.toggle('dim',!!p&&+b.dataset.z!==p)});
+ const c=CH[ci];solved=p===c.p&&n===c.n&&e===c.e;
+ $('chal').classList.toggle('done',solved);
+ $('chal').innerHTML=`<div><p>${solved?'You did it! ':'Challenge: '}${c.t}</p><span class="stars">Challenge ${ci+1} of ${CH.length} · ${stars} solved</span></div><button class="btn${solved?' go':''}" id="next">${solved?'Next challenge':'Skip'}</button>`}
+document.querySelector('.ctrls').addEventListener('click',ev=>{const b=ev.target.closest('.pm');
+ if(b){const k=b.dataset.k,max={p:20,n:30,e:24}[k];A[k]=Math.max(0,Math.min(max,A[k]+ +b.dataset.d));drawAtom();return}
+ if(ev.target.id==='next'){if(solved)stars++;ci=(ci+1)%CH.length;drawAtom()}});
+$('breset').addEventListener('click',()=>{A={p:0,n:0,e:0};drawAtom()});
+tAt.addEventListener('click',ev=>{const b=ev.target.closest('.el');if(!b)return;const z=+b.dataset.z;A={p:z,n:STABLE[z][0],e:z};drawAtom()});
+
+/* ---------- temperature ---------- */
+const tTe=table('t-temp');
+const PRE=[['Absolute zero',0],['Antarctica',184.15],['Room temp',293.15],['Boiling water',373.15],['Pizza oven',700],['Lava',1473],['Sun\'s surface',5778]];
+const s2K=s=>6000*(s/1000)**2,K2s=K=>Math.round(Math.sqrt(K/6000)*1000);
+let curK=293.15,tSel=31;
+$('presets').innerHTML=PRE.map(([n,K])=>`<button class="btn" data-k="${K}">${n}</button>`).join('');
+$('presets').addEventListener('click',ev=>{const b=ev.target.closest('[data-k]');if(!b)return;setT(+b.dataset.k)});
+document.querySelector('.fine-steps').addEventListener('click',ev=>{const b=ev.target.closest('[data-step]');if(!b)return;setT(curK+ +b.dataset.step)});
+function setT(K){curK=Math.max(0,Math.min(6000,K));$('slide').value=K2s(curK);paintT(curK)}
+function paintT(K){curK=K;
+ $('tc').textContent=toC(K)+' °C';$('tf').textContent=toF(K)+' °F';$('tk').textContent=Math.round(K)+' K';
+ $('slide').setAttribute('aria-valuetext',`${toC(K)} °C (${toF(K)} °F, ${Math.round(K)} K)`);
+ const n={sol:0,liq:0,gas:0,unk:0},liq=[];
+ tTe.querySelectorAll('.el').forEach(b=>{const z=+b.dataset.z,e=E[z-1],s=state(e,K);n[s]++;if(s==='liq')liq.push(e.n);b.style.setProperty('--k',`var(--${s})`);b.title=`${e.n}: ${SN[s]}`;b.classList.toggle('sel',z===tSel)});
+ $('counts').innerHTML=['sol','liq','gas','unk'].map(s=>`<div style="--k:var(--${s})"><strong>${n[s]}</strong>${SN[s]}</div>`).join('');
+ $('tnote').textContent=liq.length?(liq.length<=6?'Liquid right now: '+liq.join(', ')+'.':liq.length+' elements are melted right now.'):'No elements are liquid at this temperature.';
+ renderTInspect(tSel,K)}
+function renderTInspect(z,K){const e=E[z-1],s=state(e,K),sublimes=e.mp!=null&&e.mp===e.bp;
+ const meltTxt=z==2?'Never freezes at 1 atm':e.mp==null?'Unknown':sublimes?`Sublimes at ${toC(e.mp)} °C`:`Melts at ${toC(e.mp)} °C`;
+ const boilTxt=sublimes?'Skips liquid':e.bp==null?'Boils at: Unknown':`Boils at ${toC(e.bp)} °C`;
+ let btns='';
+ if(e.mp!=null&&z!=2)btns+=`<button class="btn sm" data-jump="${e.mp}">${sublimes?'Jump to sublimation':'Jump to melt'} (${toC(e.mp)} °C)</button>`;
+ if(e.bp!=null&&!sublimes)btns+=`<button class="btn sm" data-jump="${e.bp}">Jump to boil (${toC(e.bp)} °C)</button>`;
+ const box=$('tinsp');box.style.setProperty('--k',`var(--${s})`);
+ box.innerHTML=`<div class="t-inspect-info"><strong>${e.n} (${e.s}, #${z})</strong><span>Currently: <b>${SN[s]}</b></span><span>${meltTxt} · ${boilTxt}</span></div><div class="t-inspect-actions">${btns}</div>`}
+tTe.addEventListener('click',ev=>{const b=ev.target.closest('.el');if(!b)return;tSel=+b.dataset.z;paintT(curK)});
+$('tinsp').addEventListener('click',ev=>{const b=ev.target.closest('[data-jump]');if(!b)return;setT(+b.dataset.jump)});
+$('slide').addEventListener('input',()=>paintT(s2K(+$('slide').value)));
+
+/* ---------- speed find ---------- */
+const tSp=table('t-speed');
+const POOL={starter:range(1,20),explorer:[...range(1,36),47,50,53,54,74,78,79,80,82,86,92],master:range(1,118)};
+const G={on:false,score:0,streak:0,t:60,target:0,timer:0};
+const bestOf=l=>+(store.get('pp-best-'+l)||0);
+function hud(){$('score').textContent=G.score;$('streak').textContent=G.streak;$('time').textContent=Math.ceil(G.t);$('best').textContent=bestOf($('lvl').value)}
+function setSpeedMsg(txt,warn=false){const m=$('smsg');m.textContent=txt;m.classList.toggle('warn',warn)}
+function pick(){const p=POOL[$('lvl').value];let z;do z=p[Math.floor(Math.random()*p.length)];while(z===G.target&&p.length>1);G.target=z;$('tgt').textContent=E[z-1].n}
+function dimPool(){const p=POOL[$('lvl').value];tSp.querySelectorAll('.el').forEach(b=>{const ok=p.includes(+b.dataset.z);b.classList.toggle('dim',!ok);b.disabled=!ok})}
+function startGame(){Object.assign(G,{on:true,score:0,streak:0,t:60});pick();hud();$('start').textContent='Restart';$('shint').disabled=false;
+ setSpeedMsg(`Find ${E[G.target-1].n} on the table!`);
+ clearInterval(G.timer);const t0=Date.now();G.timer=setInterval(()=>{G.t=60-(Date.now()-t0)/1000;if(G.t<=0)endGame();else hud()},200)}
+function endGame(){clearInterval(G.timer);G.on=false;G.t=0;const l=$('lvl').value;if(G.score>bestOf(l))store.set('pp-best-'+l,G.score);
+ $('tgt').textContent=`Time! You scored ${G.score}`;$('start').textContent='Play again';$('shint').disabled=true;
+ setSpeedMsg(`Round over! Final score: ${G.score} (Best: ${bestOf(l)}).`);hud()}
+function flash(b,c){b.classList.remove('good','bad');void b.offsetWidth;b.classList.add(c)}
+tSp.addEventListener('click',ev=>{const b=ev.target.closest('.el');if(!b||b.disabled)return;
+ if(!G.on){setSpeedMsg('Press Start above to begin the 60-second timer!',true);return}
+ const clicked=E[+b.dataset.z-1],goal=E[G.target-1];
+ if(clicked.z===G.target){G.streak++;const pts=10+Math.min(G.streak,5)*2;G.score+=pts;flash(b,'good');
+  setSpeedMsg(`Nice! Found ${goal.n} (+${pts} pts${G.streak>1?`, ${G.streak}× streak`:''}).`);pick()}
+ else{G.streak=0;flash(b,'bad');setSpeedMsg(`That's ${clicked.n} (${clicked.s}) — keep looking for ${goal.n}!`,true)}hud()});
+$('shint').addEventListener('click',()=>{if(!G.on||!G.target)return;
+ const goal=E[G.target-1],fam=FAM[famOf(goal.z)].n,row=pos(goal.z)[0];
+ setSpeedMsg(`Hint: ${goal.n} is in the ${fam} family (Row ${row}).`)});
+$('start').addEventListener('click',startGame);
+$('lvl').addEventListener('change',()=>{if(G.on)endGame();dimPool();hud();$('tgt').textContent='Press Start';setSpeedMsg('Choose a level and press Start to begin.')});
+
+/* ---------- boot ---------- */
+card(6);drawAtom();paintT(293.15);dimPool();hud();show();
+}
+</script>
+</body>
+</html>
