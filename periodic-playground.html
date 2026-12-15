@@ -76,6 +76,10 @@ nav a[aria-current=page]{background:var(--topink);color:var(--top)}
 .atomfig{display:flex;flex-direction:column;align-items:center;gap:10px}
 .atomfig svg{width:100%;max-width:260px;height:auto}
 .shell-readout{font-weight:800;color:var(--soft);text-align:center}
+.config-readout{text-align:center;padding:8px 12px;border-radius:12px;background:color-mix(in srgb,var(--k) calc(var(--mix) / 3),var(--bg));border:1.5px solid var(--line);width:100%}
+.config-readout span{display:block;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--soft);margin-bottom:2px}
+.config-readout strong{display:block;font-weight:700;font-size:15px;line-height:1.35;color:var(--ink);overflow-wrap:break-word}
+.config-readout small{display:block;margin-top:3px;font-size:13px;font-weight:700;color:var(--soft)}
 .ring{transform-box:fill-box;transform-origin:center;animation:spin linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .big{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
@@ -481,9 +485,17 @@ const radio=z=>z==43||z==61||z>=84;
 const ORB=['1s','2s','2p','3s','3p','4s','3d','4p','5s','4d','5p','6s','4f','5d','6p','7s','5f','6d','7p'];
 const CAP={s:2,p:6,d:10,f:14};
 const X={24:[['4s','3d',1]],29:[['4s','3d',1]],41:[['5s','4d',1]],42:[['5s','4d',1]],44:[['5s','4d',1]],45:[['5s','4d',1]],46:[['5s','4d',2]],47:[['5s','4d',1]],57:[['4f','5d',1]],58:[['4f','5d',1]],64:[['4f','5d',1]],78:[['6s','5d',1]],79:[['6s','5d',1]],89:[['5f','6d',1]],90:[['5f','6d',2]],91:[['5f','6d',1]],92:[['5f','6d',1]],93:[['5f','6d',1]],96:[['5f','6d',1]],103:[['6d','7p',1]]};
-function shells(z){const o={};let left=z;for(const k of ORB){const c=Math.min(CAP[k[1]],left);o[k]=c;left-=c}
+const SUP={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','+':'⁺','-':'⁻'};
+const sup=s=>[...String(s)].map(ch=>SUP[ch]).join('');
+function subshells(z){const o={};let left=z;for(const k of ORB){const c=Math.min(CAP[k[1]],left);o[k]=c;left-=c}
  for(const[a,b,n]of X[z]||[]){o[a]-=n;o[b]+=n}
- const sh=[];for(const k of ORB){const n=+k[0];sh[n-1]=(sh[n-1]||0)+o[k]}return sh.filter(v=>v>0)}
+ return ORB.filter(k=>o[k]>0).map(k=>[k,o[k]])}
+function shells(z){const sh=[];for(const[k,v]of subshells(z)){const n=+k[0];sh[n-1]=(sh[n-1]||0)+v}return sh.filter(v=>v>0)}
+const econfig=z=>subshells(z).map(([k,v])=>k+sup(v)).join(' ');
+function ngConfig(z){const ng=[86,54,36,18,10].find(n=>z>n);if(!ng)return'';
+ const core=new Set(subshells(ng).map(([k])=>k));
+ const tail=subshells(z).filter(([k])=>!core.has(k)).map(([k,v])=>k+sup(v)).join(' ');
+ return`[${E[ng-1].s}] ${tail}`}
 
 const toC=K=>Math.round(K-273.15), toF=K=>Math.round((K-273.15)*9/5+32);
 function state(e,K){
@@ -542,7 +554,7 @@ function card(z,scroll){cur=z;const e=E[z-1],k=famOf(z),f=FAM[k],[fact,seen]=fac
  const mass=Number.isInteger(e.m)?`[${e.m}]`:e.m;
  const note=z==2?'<p class="footnote">*Helium only turns solid when it is squeezed under high pressure.</p>':sublimes?`<p class="footnote">*At normal air pressure, ${e.n} turns straight from a solid into a gas without melting.</p>`:'';
  const c=$('card');c.style.setProperty('--k',`var(--${k})`);
- c.innerHTML=`<div class="atomfig">${bohr(e)}<div class="shell-readout">Electrons by shell: ${sh.join(' · ')}</div></div>
+ c.innerHTML=`<div class="atomfig">${bohr(e)}<div class="shell-readout">Electrons by shell: ${sh.join(' · ')}</div><div class="config-readout"><span>Electron configuration</span><strong>${econfig(z)}</strong>${z>10?`<small>Shorthand: ${ngConfig(z)}</small>`:''}</div></div>
  <div class="card"><div class="big"><div class="tile"><i>${z}</i><b>${e.s}</b></div><div><h3>${e.n}${radio(z)?'<span class="tag">Radioactive</span>':''}</h3><span class="fam">${f.n}</span><p class="fam-desc">${f.d}</p></div></div>
  <div class="facts"><div><span>Atomic number</span><strong>${z}</strong></div><div><span>Atomic mass</span><strong>${mass}</strong></div><div><span>At room temp</span><strong>${SN[rs]}</strong></div><div><span>Melts at</span><strong>${melt}</strong></div><div><span>Boils at</span><strong>${boil}</strong></div></div>
  <div class="whoa"><p><b>Whoa!</b>${fact}</p><p><b>Where you've seen it</b>${seen}</p></div>
@@ -572,8 +584,6 @@ const STABLE={1:[0,1],2:[1,2],3:[3,4],4:[5],5:[5,6],6:[6,7],7:[7,8],8:[8,9,10],9
 const CH=[{t:'Build hydrogen-1, the simplest atom there is',p:1,n:0,e:1},{t:'Build helium-4, the gas in party balloons',p:2,n:2,e:2},{t:'Build carbon-12',p:6,n:6,e:6},{t:'Build carbon-14, the radioactive kind used to date fossils',p:6,n:8,e:6},{t:'Build neon-20, a noble gas with a full outer shell',p:10,n:10,e:10},{t:'Build a sodium ion, Na⁺: sodium-23 that lost one electron',p:11,n:12,e:10},{t:'Build a chloride ion, Cl⁻: chlorine-35 that gained one electron',p:17,n:18,e:18},{t:'Build calcium-40, the stuff in your bones',p:20,n:20,e:20}];
 let A={p:8,n:8,e:8},ci=0,stars=0,solved=false;
 const tAt=table('t-atom',z=>z<=20);
-const SUP={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','+':'⁺','-':'⁻'};
-const sup=s=>[...s].map(ch=>SUP[ch]).join('');
 function drawAtom(){const{p,n,e}=A;$('op').value=p;$('on').value=n;$('oe').value=e;
  const N=p+n,parts=[];let pi=0,ni=0;for(let i=0;i<N;i++){if(pi*N<=i*p&&pi<p||ni>=n){parts.push('pro');pi++}else{parts.push('neu');ni++}}
  const nuc=parts.map((t,i)=>{const r=4.6*Math.sqrt(i),a=i*2.39996;return`<circle cx="${(Math.cos(a)*r).toFixed(1)}" cy="${(Math.sin(a)*r).toFixed(1)}" r="6" style="fill:var(--${t});stroke:var(--panel)" stroke-width="1.2"/>`}).join('');
