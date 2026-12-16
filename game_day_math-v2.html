@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="color-scheme" content="light only">
+<title>Game Day Math</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, grown-up, encouraging; one idea per screen, short plain sentences
+   IDEA: a game-day ticket stub / scoreboard: missions at the burger counter, snack stand, theater clock
+   PICTURE: the task itself, large: real-looking money, a menu price, a clock
+   COLOUR and TYPE: soft off-white, navy ink, court orange accent, one colour per mission; Lexend (built for easier reading)
+   LAYOUT: one centred column up to 780px, huge tap targets, same layout every question */
+:root{color-scheme:light;--bg:light-dark(#f5f3ee,#13161d);--card:light-dark(#fff,#1d212b);--ink:light-dark(#1a2133,#eef0f5);--mute:light-dark(#5a6275,#a9b0bf);--line:light-dark(#e3e0d8,#323847);
+--hero:light-dark(#2f4eb8,#86a0ff);--court:light-dark(#d9661f,#ff9a55);--snack:light-dark(#1f8a5b,#52c991);--stage:light-dark(#b0333b,#ff8088);--ok:light-dark(#1f8a5b,#52c991);--soft:light-dark(#f0ede5,#262b37);--plan:light-dark(#6b4fd0,#b39dff);--math:light-dark(#c2357a,#ff7fb8)}
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:light!important}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 Lexend,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;margin:0;text-wrap:balance}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--hero);outline-offset:3px}
+.wrap{max-width:780px;margin:auto;padding:max(16px,env(safe-area-inset-top)) max(4vw,14px,env(safe-area-inset-right)) max(48px,env(safe-area-inset-bottom)) max(4vw,14px,env(safe-area-inset-left))}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;justify-content:space-between;margin-bottom:16px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand h1{font-size:clamp(26px,5vw,34px);font-weight:700}
+.brand svg{width:40px;height:40px;flex:none}
+.meter{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);font-weight:600}
+.pips{display:flex;gap:4px}
+.pips i{width:16px;height:22px;border-radius:5px;background:var(--soft);border:2px solid var(--line)}
+.pips i.on{background:var(--court);border-color:var(--court)}
+.ghost{min-height:44px;padding:6px 14px;border:2px solid var(--line);border-radius:12px;background:var(--card);font-weight:600}
+.big{min-height:56px;padding:10px 26px;border:0;border-radius:14px;background:var(--hero);color:#fff;font-weight:700;font-size:20px}
+.big:disabled{opacity:.45;cursor:default}
+
+.hello{font-size:20px;margin:0 0 6px}.sub{color:var(--mute);margin:0 0 16px}
+.mods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:560px){.mods{grid-template-columns:minmax(0,1fr)}}
+.mod{display:grid;grid-template-columns:64px minmax(0,1fr);gap:4px 14px;align-items:center;text-align:left;padding:16px;border:2px solid var(--line);border-left:10px solid var(--mc);border-radius:18px;background:var(--card);min-height:112px}
+.mod:hover{border-color:var(--mc)}
+.mod svg{width:64px;height:64px;grid-row:span 3}
+.mod h3{font-size:21px}.mod p{margin:0;color:var(--mute);font-size:15px}
+.mod small{font-size:13px;font-weight:600;color:var(--mc)}
+.adultlink{margin-top:22px;display:flex;justify-content:center}
+.prog{flex:1 1 180px;font-size:15px;color:var(--mute);font-weight:600}
+.bar{height:10px;border-radius:9px;background:var(--soft);margin-top:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--mc,var(--hero));border-radius:9px;transition:width .3s}
+.q{padding:clamp(16px,3vw,26px);border-top:10px solid var(--mc)}
+.qhead{display:flex;gap:12px;align-items:flex-start;justify-content:space-between}
+.qhead h2{font-size:clamp(22px,4vw,28px);font-weight:600}
+.qhead h2 b{color:var(--mc);font-weight:700;white-space:nowrap}
+.say{flex:none;display:flex;align-items:center;gap:6px;min-height:44px;padding:6px 12px;border:2px solid var(--line);border-radius:12px;background:var(--card);font-size:15px;font-weight:600}
+.say svg{width:22px;height:22px}
+.steps{list-style:none;display:flex;flex-wrap:wrap;gap:6px;padding:0;margin:12px 0 4px;counter-reset:s}
+.steps li{counter-increment:s;font-size:14px;background:var(--soft);border-radius:99px;padding:4px 12px 4px 4px;display:flex;align-items:center;gap:6px}
+.steps li::before{content:counter(s);width:22px;height:22px;border-radius:50%;background:var(--mc);color:#fff;font-weight:700;font-size:13px;display:grid;place-items:center}
+
+.vis{margin:16px 0;padding:16px;border-radius:14px;background:var(--soft);display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:flex-end;min-height:110px}
+.mi{display:flex;flex-direction:column;align-items:center;gap:2px}
+.mi .tag,.mi .run{display:none;font-size:14px;font-weight:700}
+.mi .run{color:var(--mc);font-size:13px}
+.vis.h1 .tag,.vis.h2 .run{display:block}
+.receipt{background:var(--card);border:2px dashed var(--line);border-radius:12px;padding:14px 20px;display:flex;align-items:center;gap:16px}
+.receipt svg{width:70px;height:70px;flex:none}
+.receipt .nm{font-size:17px;color:var(--mute)}.receipt .pr{font-size:clamp(32px,7vw,44px);font-weight:700;white-space:nowrap}
+.menu{width:100%;display:grid;gap:8px}
+.menu div{display:flex;justify-content:space-between;gap:10px;background:var(--card);border-radius:10px;padding:8px 14px;font-size:19px}
+.menu b{white-space:nowrap}
+.have{width:100%;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;font-weight:600}
+.dig{background:var(--card);border-radius:12px;padding:10px 18px;text-align:center}
+.dig small{display:block;color:var(--mute);font-size:14px}.dig b{font-size:clamp(30px,7vw,40px);font-variant-numeric:tabular-nums}
+.clock{width:min(260px,70vw);height:auto}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.opts.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:560px){.opts{grid-template-columns:minmax(0,1fr)}.opts.two{grid-template-columns:repeat(2,minmax(0,1fr))}.vis{margin:10px 0;padding:12px;min-height:90px}.opt{min-height:54px;font-size:21px}}
+.opt{min-height:64px;border:3px solid var(--line);border-radius:14px;background:var(--card);font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;position:relative}
+.opt:hover:not(:disabled){border-color:var(--mc)}
+.opt.no{opacity:.35;text-decoration:line-through}
+.opt.glow{border-color:var(--ok);box-shadow:0 0 0 4px color-mix(in srgb,var(--ok) 25%,transparent)}
+.opt.yes{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt .kbadge{position:absolute;top:6px;left:8px;font-size:12px;font-weight:600;color:var(--mute);opacity:.7}
+.opt.yes .kbadge{color:#fff}
+@media (hover:none) and (pointer:coarse){.kbadge{display:none}}
+
+.tray{border:3px dashed var(--line);border-radius:14px;padding:10px;min-height:90px;margin-bottom:10px}
+.tray-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.trayl{font-size:16px;color:var(--mute)}.trayl b{color:var(--ink);font-size:22px}
+.tray-target{font-size:15px;font-weight:700;color:var(--mc);background:color-mix(in srgb,var(--mc) 12%,var(--card));padding:3px 10px;border-radius:8px}
+.bills{display:flex;flex-wrap:wrap;gap:6px}
+.bills button,.wb{border:0;background:none;padding:2px;border-radius:8px}
+.wallet{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px}
+.wallet span{flex-basis:100%;font-size:15px;color:var(--mute)}
+.wb{border:2px solid var(--line);background:var(--card);padding:6px;min-height:60px}
+.hint{margin-top:14px;padding:12px 16px;border-radius:12px;background:color-mix(in srgb,var(--mc) 12%,var(--card));border-left:6px solid var(--mc);font-size:18px}
+.hint b{white-space:nowrap}
+.cmp{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px;align-items:center;margin-top:8px;font-size:15px}
+.cmp i{display:block;height:18px;border-radius:6px}
+.tl{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:8px}
+.tl span{background:var(--card);border-radius:8px;padding:2px 8px;font-weight:700}.tl em{font-style:normal;font-size:13px;color:var(--mc);font-weight:700}
+.fb{min-height:28px;margin-top:12px;font-size:19px}
+.fb.ok{color:var(--ok)}.fb.ok b{font-size:22px}
+.chg-coins{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;padding:8px 12px;background:var(--soft);border-radius:10px;font-size:15px;color:var(--ink)}
+.nextwrap{display:flex;justify-content:flex-end;margin-top:12px}
+.calc{margin-top:14px;padding:12px;max-width:320px}
+.calc output{display:block;text-align:right;font-size:28px;font-weight:700;padding:6px 10px;background:var(--soft);border-radius:10px;margin-bottom:8px;font-variant-numeric:tabular-nums;overflow:hidden}
+.calc div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.calc button{min-height:48px;border:2px solid var(--line);border-radius:10px;background:var(--card);font-size:20px;font-weight:600}
+
+.center{text-align:center;padding:clamp(22px,5vw,40px)}
+.center h2{font-size:clamp(28px,6vw,40px);margin-bottom:8px}
+.center svg{width:110px;height:110px}
+.center p{font-size:20px;margin:8px 0}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
+.adult{padding:clamp(16px,3vw,26px)}
+.adult h2{font-size:26px;margin-bottom:4px}.adult h3{font-size:19px;margin:22px 0 8px}
+.fld{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:8px 14px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:16px}
+@media(max-width:560px){.fld{grid-template-columns:minmax(0,1fr)}}
+.fld select,.fld input[type=text]{min-height:44px;font-size:16px;padding:6px 10px;border:2px solid var(--line);border-radius:10px;background:var(--bg);width:100%}
+.fld input[type=checkbox]{width:24px;height:24px;accent-color:var(--hero)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.small{font-size:14px;color:var(--mute)}
+
+/* executive function additions */
+.ft{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:stretch;margin:14px 0}
+.ft div{background:var(--soft);border-radius:14px;padding:10px 14px}
+.ft small{display:block;font-size:13px;font-weight:700;color:var(--mute);letter-spacing:.02em}
+.ft b{font-size:18px}
+.ft .arr{display:flex;align-items:center;background:none;padding:0;font-size:28px;color:var(--mute)}
+.skill{font-size:clamp(26px,5vw,36px);font-weight:700;margin:4px 0 6px}
+.lead{color:var(--mute);margin:0 0 6px}
+.eq{display:block;white-space:nowrap;font-size:clamp(36px,9vw,60px);font-weight:700;letter-spacing:.04em;font-variant-numeric:tabular-nums;line-height:1.1}
+.grpb{display:flex;flex-wrap:wrap;gap:3px;max-width:136px;padding:8px;border:2px dashed var(--line);border-radius:10px;background:var(--card);align-content:flex-start}
+.grpb.wide{max-width:136px}
+.eqs{align-self:center;font-size:28px;font-weight:700;color:var(--mute)}
+.blk10{display:flex;align-items:flex-end;gap:4px;padding:8px;border:2px dashed var(--line);border-radius:10px;background:var(--card)}
+.blk10 .ones{display:flex;flex-wrap:wrap;gap:3px;max-width:50px}
+.mi2{display:flex;align-items:center;gap:10px}.mi2 svg{width:40px;height:40px;flex:none}
+.qtools{display:flex;gap:6px}
+.qtools .ghost{font-size:15px;min-height:40px;padding:4px 12px}
+.trans{background:color-mix(in srgb,var(--court) 16%,var(--card));border:2px solid var(--court);border-radius:12px;padding:8px 14px;font-weight:700;margin-bottom:12px}
+.askp{margin:4px 0 12px;color:var(--mute);font-weight:600}
+.chunks{display:grid;gap:8px}
+.chunk{min-height:56px;text-align:left;border:3px solid var(--line);border-radius:14px;background:var(--card);font-size:20px;font-weight:600;padding:8px 14px}
+.chunk:hover{border-color:var(--mc)}
+.chunk.found{border-color:var(--mc);background:color-mix(in srgb,var(--mc) 16%,var(--card))}
+.chunk.nope{opacity:.5}
+.word{display:flex;gap:12px;align-items:center;background:var(--soft);border-radius:14px;padding:10px 14px;margin:10px 0}
+.word svg{width:52px;height:52px;flex:none}
+.word b{display:block;font-size:18px}
+.word span{font-size:16px;color:var(--mute)}
+.goalh{background:color-mix(in srgb,var(--mc) 18%,transparent);border-radius:6px;padding:0 4px}
+.checkp{margin-top:14px;border:3px solid var(--mc);border-radius:14px;padding:14px;background:color-mix(in srgb,var(--mc) 8%,var(--card))}
+.checkp p{margin:0 0 10px;font-size:19px}
+.opt.pick{border-color:var(--mc);box-shadow:0 0 0 4px color-mix(in srgb,var(--mc) 25%,transparent)}
+.calm{margin-top:14px;border-radius:14px;padding:14px;background:var(--soft)}
+.calm p{margin:0 0 10px;font-weight:700}
+.row.l{justify-content:flex-start}
+.ballbox{height:220px;position:relative;margin:10px auto;width:160px}
+.ballbox svg{position:absolute;left:30px;width:100px;height:100px;bottom:0;animation:breathe 8s ease-in-out infinite}
+@keyframes breathe{0%,100%{bottom:0}50%{bottom:110px}}
+.floor{position:absolute;bottom:-6px;left:0;right:0;height:6px;border-radius:3px;background:var(--line)}
+.bigtxt{font-size:clamp(26px,5vw,34px);font-weight:700}
+.demo .stepn{font-size:14px;font-weight:700;color:var(--mute)}
+.demo h2{font-size:clamp(22px,4vw,28px);margin:2px 0 10px}
+.ansc{display:inline-block;background:var(--ok);color:#fff;border-radius:12px;padding:6px 16px;font-size:24px;font-weight:700;margin:6px 0}
+.faces{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0 16px}
+.face{min-height:110px;border:3px solid var(--line);border-radius:16px;background:var(--card);font-weight:700;font-size:17px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.face svg{width:54px;height:54px}
+.face[aria-pressed=true]{border-color:var(--hero);background:color-mix(in srgb,var(--hero) 12%,var(--card))}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chip{min-height:44px;border:2px solid var(--line);border-radius:99px;background:var(--card);font-weight:600;font-size:16px;padding:4px 16px}
+.chip[aria-pressed=true]{background:var(--hero);color:#fff;border-color:var(--hero)}
+.task{background:var(--soft);border-radius:14px;padding:14px 16px;font-size:20px;font-weight:600;margin:12px 0;text-align:left}
+.lvup{background:color-mix(in srgb,var(--ok) 15%,var(--card));border:2px solid var(--ok);border-radius:12px;padding:10px 14px;font-weight:700;margin-top:12px}
+.trend{display:flex;align-items:flex-end;gap:3px;height:34px}
+.trend i{display:block;width:10px;background:var(--hero);border-radius:3px 3px 0 0;min-height:2px}
+.copyt{width:100%;min-height:200px;font:14px/1.5 ui-monospace,monospace;border:2px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);margin-top:10px}
+.words{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.homebtns{margin-top:22px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.tk{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:16px}
+.tk input{width:24px;height:24px;accent-color:var(--hero);flex:none}
+</style>
+</head>
+<body>
+
+<div class="wrap" id="app" aria-live="off">
+  <div class="top"><div class="brand"><h1>Game Day Math</h1></div></div>
+  <p>Loading your missions…</p>
+</div>
+<input type="file" id="restore-file" accept=".json" hidden>
+
+<script>
+{
+const ICON={
+bill:'<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="16" width="56" height="32" rx="5" fill="#cfe3c4" stroke="#4f7a45" stroke-width="3"/><circle cx="32" cy="32" r="9" fill="none" stroke="#4f7a45" stroke-width="3"/><text x="32" y="37" text-anchor="middle" font-size="13" font-weight="700" fill="#2f5229">$</text></svg>',
+burger:'<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 28c0-10 10-16 22-16s22 6 22 16z" fill="#e3a14f" stroke="#7a4b17" stroke-width="2.5"/><rect x="8" y="30" width="48" height="6" rx="3" fill="#6bb04a"/><rect x="9" y="36" width="46" height="8" rx="4" fill="#7a3f24"/><path d="M10 46h44c0 5-4 8-9 8H19c-5 0-9-3-9-8z" fill="#e3a14f" stroke="#7a4b17" stroke-width="2.5"/><circle cx="24" cy="20" r="1.5" fill="#fff"/><circle cx="34" cy="17" r="1.5" fill="#fff"/><circle cx="42" cy="22" r="1.5" fill="#fff"/></svg>',
+pizza:'<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 14q24-10 48 0L32 58z" fill="#f2c25a" stroke="#9a5a1a" stroke-width="2.5" stroke-linejoin="round"/><path d="M8 14q24-10 48 0l-3 6q-21-8-42 0z" fill="#c8823a"/><circle cx="26" cy="26" r="4.5" fill="#c23b2e"/><circle cx="38" cy="30" r="4.5" fill="#c23b2e"/><circle cx="31" cy="41" r="4" fill="#c23b2e"/></svg>',
+cup:'<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M16 18h32l-4 38H20z" fill="#5b8fe0" stroke="#24467f" stroke-width="2.5" stroke-linejoin="round"/><rect x="13" y="13" width="38" height="6" rx="3" fill="#fff" stroke="#24467f" stroke-width="2.5"/><path d="M36 13l6-9" stroke="#d9661f" stroke-width="3" stroke-linecap="round"/><path d="M20 32h24" stroke="#fff" stroke-width="3"/></svg>',
+popcorn:'<svg viewBox="0 0 64 64" aria-hidden="true"><g fill="#fff6d8" stroke="#b08a2e" stroke-width="2"><circle cx="20" cy="20" r="7"/><circle cx="32" cy="15" r="8"/><circle cx="44" cy="20" r="7"/><circle cx="26" cy="24" r="6"/><circle cx="38" cy="24" r="6"/></g><path d="M14 26h36l-5 32H19z" fill="#fff" stroke="#b0333b" stroke-width="2.5" stroke-linejoin="round"/><path d="M23 26l2 32M32 26v32M41 26l-2 32" stroke="#b0333b" stroke-width="5"/></svg>',
+clock:'<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 10q24 10 48 0v8q-24 10-48 0z" fill="#b0333b"/><circle cx="32" cy="38" r="20" fill="#fff" stroke="#1a2133" stroke-width="3"/><path d="M32 38V26M32 38l8 5" stroke="#1a2133" stroke-width="3.5" stroke-linecap="round"/></svg>',
+plan:'<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="12" width="40" height="42" rx="6" fill="#fff" stroke="#1a2133" stroke-width="3"/><rect x="8" y="12" width="40" height="11" rx="5" fill="#6b4fd0" stroke="#1a2133" stroke-width="3"/><path d="M16 32h8M28 32h8M16 42h8" stroke="#1a2133" stroke-width="3" stroke-linecap="round"/><circle cx="46" cy="44" r="13" fill="#ffd23f" stroke="#1a2133" stroke-width="3"/><path d="M46 37v7l5 3" stroke="#1a2133" stroke-width="3" stroke-linecap="round"/></svg>',
+math:'<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="6" width="52" height="52" rx="12" fill="#c2357a" stroke="#1a2133" stroke-width="3"/><path d="M20 16v12M14 22h12M38 22h12M15 40l10 10M25 40L15 50" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="44" cy="40" r="2.5" fill="#fff"/><path d="M38 45h12" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="44" cy="50" r="2.5" fill="#fff"/></svg>',
+speaker:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/></svg>',
+shield:'<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4l24 8v18c0 15-10 25-24 30C18 55 8 45 8 30V12z" fill="var(--hero)"/><path d="M32 12l17 6v12c0 11-7 18-17 22z" fill="rgba(255,255,255,.18)"/><path d="M22 34l8 8 13-17" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ball:'<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="#e8772e" stroke="#7a3510" stroke-width="3"/><path d="M6 32h52M32 6v52M13 13c10 8 10 30 0 38M51 13c-10 8-10 30 0 38" fill="none" stroke="#7a3510" stroke-width="3"/></svg>'
+};
+const face=k=>`<svg viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="24" fill="${k==='easy'?'#7ed9a0':k==='okay'?'#ffd36b':'#ffa58a'}" stroke="#1a2133" stroke-width="3"/><circle cx="19" cy="22" r="3" fill="#1a2133"/><circle cx="35" cy="22" r="3" fill="#1a2133"/>${k==='easy'?'<path d="M16 32q11 10 22 0" fill="none" stroke="#1a2133" stroke-width="3" stroke-linecap="round"/>':k==='okay'?'<path d="M17 35h20" stroke="#1a2133" stroke-width="3" stroke-linecap="round"/>':'<path d="M16 38q11-9 22 0" fill="none" stroke="#1a2133" stroke-width="3" stroke-linecap="round"/>'}</svg>`;
+const $=id=>document.getElementById(id);
+const app=$('app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const plain=h=>String(h).replace(/<br>/g,'. ').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const money=c=>'$'+(Math.floor(c/100))+'.'+String(c%100).padStart(2,'0');
+const cents=c=>c+'¢';
+const dol=c=>c%100?money(c):'$'+c/100;
+const fmtT=(h,m)=>h+':'+String(m).padStart(2,'0');
+const fmtM=x=>{x=((x%720)+720)%720;const h=Math.floor(x/60),m=x%60;return fmtT(h===0?12:h,m)};
+
+const store={get(k,d){try{const v=localStorage.getItem('gdm-'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('gdm-'+k,JSON.stringify(v))}catch(e){}}};
+const S=Object.assign({read:false,rate:0.9,n:8,help:'after',reward:'10 minutes of free time',then:'a 2-minute break',name:'',check:true,ask:'first3',auto:true,demo:true,lv:{}},store.get('settings',{}));
+S.lv=Object.assign({count:1,pay:1,snack:1,time:1,plan:1,math:1},S.lv);S.ops=Object.assign({add:true,sub:true,mul:true},S.ops||{});
+const P=Object.assign({count:{n:0,first:0},pay:{n:0,first:0},snack:{n:0,first:0},time:{n:0,first:0},plan:{n:0,first:0},math:{n:0,first:0},log:[],ans:[],tasks:[]},store.get('progress',{}));
+['ans','tasks','log'].forEach(k=>{if(!Array.isArray(P[k]))P[k]=[]});if(!P.plan)P.plan={n:0,first:0};if(!P.math)P.math={n:0,first:0};
+let tokens=store.get('tokens',0),play=null;
+const saveP=()=>store.set('progress',P),saveS=()=>store.set('settings',S);
+
+function say(t){try{const s=window.speechSynthesis;if(!s)return;s.cancel();s.resume();const u=new SpeechSynthesisUtterance(t);u.rate=Number(S.rate)||0.9;s.speak(u)}catch(e){}}
+
+/* ---------- word help (picture glossary) ---------- */
+const WORDS={
+ howmuch:{w:'How much money',m:'Count all the bills and coins together.',ic:ICON.bill},
+ nextdollar:{w:'Next dollar up',m:'Look at the dollars part of the price. Give one more dollar.',ic:'<svg viewBox="0 0 52 52" aria-hidden="true"><rect x="2" y="14" width="30" height="24" rx="4" fill="#cfe3c4" stroke="#4f7a45" stroke-width="3"/><text x="17" y="31" text-anchor="middle" font-size="12" font-weight="700" fill="#2f5229">$4</text><path d="M34 26h8m-4-4v8" stroke="#1a2133" stroke-width="3" stroke-linecap="round"/><circle cx="46" cy="26" r="5" fill="#2f4eb8"/></svg>'},
+ change:{w:'Change',m:'The money you get back when you pay more than the price.',ic:'<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="18" cy="30" r="10" fill="#c3c8cf" stroke="#555" stroke-width="2.5"/><circle cx="34" cy="34" r="8" fill="#c9773d" stroke="#555" stroke-width="2.5"/><path d="M40 8c-8-2-16 2-18 9" fill="none" stroke="#1a2133" stroke-width="3"/><path d="M18 12l4 6 5-5" fill="none" stroke="#1a2133" stroke-width="3"/></svg>'},
+ enough:{w:'Enough',m:'Your money is the same as, or more than, the cost.',ic:'<svg viewBox="0 0 52 52" aria-hidden="true"><path d="M6 40h40M26 40V12M10 24h32" stroke="#1a2133" stroke-width="3" stroke-linecap="round"/><path d="M10 24l-5 10h10zM42 24l-5 10h10z" fill="#ffd36b" stroke="#1a2133" stroke-width="2.5"/></svg>'},
+ total:{w:'Total / all of it',m:'All the prices added together.',ic:'<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="22" fill="#e8f5ec" stroke="#1f8a5b" stroke-width="3"/><path d="M26 14v24M14 26h24" stroke="#1f8a5b" stroke-width="5" stroke-linecap="round"/></svg>'},
+ left:{w:'Left over',m:'The money you still have after you pay.',ic:'<svg viewBox="0 0 52 52" aria-hidden="true"><rect x="6" y="16" width="40" height="26" rx="5" fill="#fff" stroke="#1a2133" stroke-width="3"/><rect x="12" y="22" width="18" height="12" rx="2" fill="#cfe3c4" stroke="#4f7a45" stroke-width="2"/><path d="M14 30h28" stroke="#1a2133" stroke-width="2" stroke-dasharray="3 3"/></svg>'},
+ time:{w:'What time',m:'The short hand shows the hour. The long hand shows the minutes.',ic:ICON.clock},
+ until:{w:'Minutes until',m:'Count up from the time now to the start time.',ic:'<svg viewBox="0 0 52 52" aria-hidden="true"><path d="M4 30h44" stroke="#1a2133" stroke-width="3"/><circle cx="8" cy="30" r="5" fill="#2f4eb8"/><path d="M14 22q8-10 16 0M30 22q8-10 16 0" fill="none" stroke="#d9661f" stroke-width="3"/><path d="M40 18l6 4-6 4" fill="none" stroke="#d9661f" stroke-width="3"/><circle cx="46" cy="30" r="5" fill="#b0333b"/></svg>'},
+ plus:{w:'Plus ( + )',m:'Add. Put the numbers together to get more.',ic:'<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="22" fill="#fde6f0" stroke="#c2357a" stroke-width="3"/><path d="M26 14v24M14 26h24" stroke="#c2357a" stroke-width="5" stroke-linecap="round"/></svg>'},
+ minus:{w:'Minus ( − )',m:'Subtract. Take some away. You end up with less.',ic:'<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="22" fill="#fde6f0" stroke="#c2357a" stroke-width="3"/><path d="M14 26h24" stroke="#c2357a" stroke-width="5" stroke-linecap="round"/></svg>'},
+ times:{w:'Times ( × )',m:'Multiply. Equal groups. 3 × 4 means 3 groups of 4.',ic:'<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="22" fill="#fde6f0" stroke="#c2357a" stroke-width="3"/><path d="M17 17l18 18M35 17L17 35" stroke="#c2357a" stroke-width="5" stroke-linecap="round"/></svg>'},
+ leave:{w:'When to leave',m:'Start at the event time. Count BACK the travel time.',ic:'<svg viewBox="0 0 52 52" aria-hidden="true"><path d="M4 30h44" stroke="#1a2133" stroke-width="3"/><circle cx="46" cy="30" r="5" fill="#b0333b"/><path d="M38 22q-8-10-16 0M22 22q-8-10-16 0" fill="none" stroke="#6b4fd0" stroke-width="3"/><path d="M12 18l-6 4 6 4" fill="none" stroke="#6b4fd0" stroke-width="3"/><circle cx="8" cy="30" r="5" fill="#2f4eb8"/></svg>'}
+};
+const wordCard=k=>{const w=WORDS[k];return w?`<div class="word">${w.ic}<div><b>${esc(w.w)}</b><span>${esc(w.m)}</span></div></div>`:''};
+
+/* ---------- money pictures ---------- */
+const COIN={1:{r:19,f:'#c9773d',n:'penny'},5:{r:22,f:'#b9bec6',n:'nickel'},10:{r:17,f:'#d3d7dd',n:'dime'},25:{r:25,f:'#c3c8cf',n:'quarter'}};
+function coinSVG(c,scale){const D=COIN[c],sc=scale||1,s=Math.round((D.r*2+4)*sc),m=s/2,r=D.r*sc;return `<svg width="${s}" height="${s}" viewBox="0 0 ${s} ${s}" role="img" aria-label="${D.n}"><circle cx="${m}" cy="${m}" r="${r}" fill="${D.f}" stroke="#555" stroke-width="2"/><circle cx="${m}" cy="${m}" r="${Math.max(2,r-4*sc)}" fill="none" stroke="rgba(0,0,0,.2)" stroke-width="1.5"/><text x="${m}" y="${m+Math.round(5*sc)}" text-anchor="middle" font-size="${Math.round((D.r>20?14:12)*sc)}" font-weight="700" fill="#222" font-family="Lexend,sans-serif">${c}¢</text></svg>`}
+function coinsFor(c){const out=[];let rem=c;for(const v of [25,10,5,1])while(rem>=v){out.push(v);rem-=v}return out}
+function billSVG(v,w){w=w||104;const h=w*.48;return `<svg width="${w}" height="${h}" viewBox="0 0 104 50" role="img" aria-label="${v} dollar bill"><rect x="2" y="2" width="100" height="46" rx="5" fill="#d3e6c8" stroke="#4f7a45" stroke-width="2.5"/><rect x="8" y="8" width="88" height="34" rx="3" fill="none" stroke="#86a97c" stroke-width="1.5"/><ellipse cx="52" cy="25" rx="13" ry="14" fill="#bcd6ae" stroke="#4f7a45" stroke-width="1.5"/><text x="52" y="31" text-anchor="middle" font-size="17" font-weight="700" fill="#2f5229" font-family="Lexend,sans-serif">$${v}</text><text x="14" y="20" font-size="11" font-weight="700" fill="#2f5229" font-family="Lexend,sans-serif">${v}</text><text x="90" y="42" text-anchor="end" font-size="11" font-weight="700" fill="#2f5229" font-family="Lexend,sans-serif">${v}</text></svg>`}
+function moneyRow(items,fmt){let run=0;return items.map(c=>{run+=c;const isBill=c>=100;return `<div class="mi">${isBill?billSVG(c/100,92):coinSVG(c)}<span class="tag">${isBill?'$'+c/100:COIN[c].n+' '+c+'¢'}</span><span class="run">total ${fmt(run)}</span></div>`}).join('')}
+function billsFor(c){const out=[];let d=c/100;for(const b of [20,10,5,1])while(d>=b){out.push(b);d-=b}return out}
+function opts3(ans,cands,fmt){const set=[...new Set(cands.filter(x=>x>0&&x!==ans))];return shuffle([ans,...shuffle(set).slice(0,2)]).map(fmt)}
+
+/* ---------- missions ---------- */
+function genCount(lv){
+  let items,total;
+  do{items=[];
+    if(lv!==2)for(let i=rnd(lv===1?2:1,lv===1?5:3);i--;)items.push(pick(lv===1?[1,1,1,5]:[1,1,5,10])*100);
+    if(lv!==1)for(let i=rnd(2,lv===2?6:4);i--;)items.push(pick([25,25,10,10,5,1]));
+    items.sort((a,b)=>b-a);total=items.reduce((a,b)=>a+b,0);
+  }while(lv===2&&total>=100);
+  const fmt=lv===2?cents:(lv===1?dol:money),small=items[items.length-1];
+  const options=opts3(total,[total+small,total-small,total+(lv===2?10:100),total-(lv===2?5:100),total+items[0]],fmt);
+  const b=items.filter(c=>c>=100).reduce((a,c)=>a+c,0),co=total-b;
+  return{kind:'choice',prompt:'How much money is this?',say:'How much money is this? Count all of it.',ask:[['Look at all the bills and coins.',0],['How much money is this?',1]],key:'howmuch',
+    steps:lv===3?['Count the bills','Count the coins','Add them']:['Count each one','Add them up'],
+    visual:moneyRow(items,fmt),options,answer:fmt(total),checkTip:'Count every bill and coin one more time.',
+    hints:[lv===3?'Count the <b>bills</b> first. Then count the <b>coins</b>. The value is under each one.':'Look under each one. It shows how much it is worth. Start with the biggest.','Look at the <b>total</b> under the last one. That is your answer.'],
+    explain:lv===3?`That is ${money(total)}. Bills: $${b/100}. Coins: ${co}¢.`:`That is ${fmt(total)}.`};
+}
+const FI={
+cheeseburger:'<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 28c0-10 10-16 22-16s22 6 22 16z" fill="#e3a14f" stroke="#7a4b17" stroke-width="2.5"/><circle cx="24" cy="20" r="1.5" fill="#fff"/><circle cx="34" cy="17" r="1.5" fill="#fff"/><circle cx="42" cy="22" r="1.5" fill="#fff"/><rect x="8" y="29" width="48" height="5" rx="2.5" fill="#6bb04a"/><path d="M9 34h46l-6 6-5-4-6 5-5-5-6 5-5-5-6 4z" fill="#ffc533" stroke="#b37f00" stroke-width="1.5"/><rect x="9" y="38" width="46" height="8" rx="4" fill="#7a3f24"/><path d="M10 48h44c0 5-4 8-9 8H19c-5 0-9-3-9-8z" fill="#e3a14f" stroke="#7a4b17" stroke-width="2.5"/></svg>',
+doubleburger:'<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 22c0-9 10-14 22-14s22 5 22 14z" fill="#e3a14f" stroke="#7a4b17" stroke-width="2.5"/><circle cx="26" cy="15" r="1.5" fill="#fff"/><circle cx="38" cy="14" r="1.5" fill="#fff"/><rect x="8" y="23" width="48" height="4" rx="2" fill="#6bb04a"/><rect x="9" y="27" width="46" height="7" rx="3.5" fill="#7a3f24"/><path d="M9 34h46l-6 5-6-4-6 5-5-5-6 5-5-5-6 4z" fill="#ffc533"/><rect x="9" y="38" width="46" height="7" rx="3.5" fill="#7a3f24"/><path d="M10 47h44c0 5-4 8-9 8H19c-5 0-9-3-9-8z" fill="#e3a14f" stroke="#7a4b17" stroke-width="2.5"/></svg>',
+chicken:'<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 28c0-10 11-16 24-16s24 6 24 16z" fill="#efc27a" stroke="#7a4b17" stroke-width="2.5"/><path d="M8 30c4-3 8 2 12-1s8 2 12-1 8 2 12-1 8 2 12-1v4H8z" fill="#7cc65a"/><path d="M7 34h50c1 4-2 9-6 9H13c-4 0-7-5-6-9z" fill="#d9952f" stroke="#8a5413" stroke-width="2"/><path d="M16 38h3M26 37h3M37 38h3M46 37h3" stroke="#a96a1a" stroke-width="2" stroke-linecap="round"/><path d="M10 45h44c0 5-4 9-9 9H19c-5 0-9-4-9-9z" fill="#efc27a" stroke="#7a4b17" stroke-width="2.5"/></svg>',
+fries:'<svg viewBox="0 0 64 64" aria-hidden="true"><g fill="#ffd23f" stroke="#a87400" stroke-width="2"><rect x="16" y="9" width="6" height="28" rx="2" transform="rotate(-10 19 23)"/><rect x="24" y="6" width="6" height="30" rx="2" transform="rotate(-4 27 21)"/><rect x="32" y="5" width="6" height="31" rx="2"/><rect x="40" y="8" width="6" height="29" rx="2" transform="rotate(8 43 22)"/></g><path d="M13 26h38l-5 32H18z" fill="#fff" stroke="#1d4fb0" stroke-width="2.5" stroke-linejoin="round"/><path d="M21 26l3 32M32 26v32M43 26l-3 32" stroke="#2f7bea" stroke-width="5"/></svg>',
+shake:'<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M38 3l-4 18" stroke="#e3342f" stroke-width="3" stroke-linecap="round"/><path d="M18 22c0-7 6-9 14-9s14 2 14 9z" fill="#fff" stroke="#9aa3b5" stroke-width="2"/><circle cx="32" cy="11" r="4" fill="#d6281b"/><path d="M17 22h30l-4 34H21z" fill="#ff9ec4" stroke="#b44a7a" stroke-width="2.5" stroke-linejoin="round"/><path d="M19 32h26" stroke="#fff" stroke-width="2" opacity=".7"/></svg>',
+soda:'<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M36 13l6-10" stroke="#d9661f" stroke-width="3" stroke-linecap="round"/><rect x="13" y="13" width="38" height="6" rx="3" fill="#fff" stroke="#24467f" stroke-width="2.5"/><path d="M16 18h32l-4 38H20z" fill="#8b5cf6" stroke="#4c2d9e" stroke-width="2.5" stroke-linejoin="round"/><g fill="#fff" opacity=".85"><circle cx="26" cy="30" r="2.5"/><circle cx="36" cy="38" r="3"/><circle cx="30" cy="46" r="2"/><circle cx="38" cy="27" r="1.8"/></g></svg>',
+cheese:'<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 14q24-10 48 0L32 58z" fill="#f7d36a" stroke="#9a5a1a" stroke-width="2.5" stroke-linejoin="round"/><path d="M8 14q24-10 48 0l-3 6q-21-8-42 0z" fill="#c8823a"/><path d="M22 26q4 6 0 10M38 28q-3 5 1 9" stroke="#f0b93a" stroke-width="3" fill="none" stroke-linecap="round"/></svg>',
+pepperoni:'<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 14q24-10 48 0L32 58z" fill="#f2c25a" stroke="#9a5a1a" stroke-width="2.5" stroke-linejoin="round"/><path d="M8 14q24-10 48 0l-3 6q-21-8-42 0z" fill="#c8823a"/><circle cx="26" cy="26" r="4.5" fill="#c23b2e"/><circle cx="38" cy="30" r="4.5" fill="#c23b2e"/><circle cx="31" cy="41" r="4" fill="#c23b2e"/></svg>',
+wholepizza:'<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" fill="#c8823a" stroke="#9a5a1a" stroke-width="2.5"/><circle cx="32" cy="32" r="22" fill="#f2c25a"/><path d="M32 10v44M10 32h44M16 16l32 32M48 16L16 48" stroke="#c8823a" stroke-width="1.5"/><g fill="#c23b2e"><circle cx="24" cy="22" r="3.5"/><circle cx="40" cy="22" r="3.5"/><circle cx="21" cy="38" r="3.5"/><circle cx="42" cy="40" r="3.5"/><circle cx="32" cy="31" r="3.5"/><circle cx="32" cy="46" r="3"/></g></svg>',
+knots:'<svg viewBox="0 0 64 64" aria-hidden="true"><g fill="#efc27a" stroke="#8a5413" stroke-width="2.5"><path d="M10 40c0-8 10-10 14-4s-2 12-8 10 2-10 8-8"/><path d="M26 28c0-8 10-10 14-4s-2 12-8 10 2-10 8-8"/><path d="M38 44c0-8 10-10 14-4s-2 12-8 10 2-10 8-8"/></g><g fill="#3d9b3a"><circle cx="16" cy="38" r="1.3"/><circle cx="33" cy="25" r="1.3"/><circle cx="45" cy="41" r="1.3"/><circle cx="21" cy="44" r="1.3"/></g></svg>',
+hotdog:'<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M6 34c0-6 6-8 12-8h28c6 0 12 2 12 8s-6 10-12 10H18C12 44 6 40 6 34z" fill="#efc27a" stroke="#8a5413" stroke-width="2.5"/><rect x="4" y="26" width="56" height="11" rx="5.5" fill="#c4502e" stroke="#7a2a12" stroke-width="2.5"/><path d="M10 31l5-3 5 3 5-3 5 3 5-3 5 3 5-3 5 3 4-2" fill="none" stroke="#ffd23f" stroke-width="2.5" stroke-linejoin="round"/></svg>',
+nachos:'<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 42h48l-4 12H12z" fill="#2f7bea" stroke="#14213d" stroke-width="2.5" stroke-linejoin="round"/><g fill="#f7c948" stroke="#a87400" stroke-width="2" stroke-linejoin="round"><path d="M12 42L20 18L30 42z"/><path d="M24 42L34 14L42 42z"/><path d="M36 42L46 20L54 42z"/></g><path d="M16 36q6 6 12 0t12 0 12 0" fill="none" stroke="#ff9f1c" stroke-width="4" stroke-linecap="round"/></svg>',
+pretzel:'<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 44C18 56 6 44 12 30s20-14 20 4c0-18 14-18 20-4s-6 26-20 14M20 50l24-18M44 50L20 32" fill="none" stroke="#8a4a1a" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M32 44C18 56 6 44 12 30s20-14 20 4c0-18 14-18 20-4s-6 26-20 14" fill="none" stroke="#c97a3a" stroke-width="4" stroke-linecap="round"/><g fill="#fff"><circle cx="16" cy="32" r="1.4"/><circle cx="46" cy="30" r="1.4"/><circle cx="26" cy="46" r="1.4"/><circle cx="40" cy="44" r="1.4"/></g></svg>',
+candy:'<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M18 32L4 22v20zM46 32l14-10v20z" fill="#ff8fc7" stroke="#b44a7a" stroke-width="2.5" stroke-linejoin="round"/><circle cx="32" cy="32" r="15" fill="#ff4d8d" stroke="#b44a7a" stroke-width="2.5"/><path d="M22 26q10 4 20-2M22 38q10 4 20-2" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg>',
+water:'<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="26" y="3" width="12" height="7" rx="2" fill="#2f7bea" stroke="#14213d" stroke-width="2"/><path d="M24 10h16l4 8v36a4 4 0 01-4 4H24a4 4 0 01-4-4V18z" fill="#d4ecff" stroke="#3b7dc4" stroke-width="2.5"/><rect x="20" y="28" width="24" height="12" fill="#3b7dc4"/><path d="M30 32c-2 3-2 5 2 5s4-2 2-5l-2-3z" fill="#fff"/></svg>',
+sports:'<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="25" y="3" width="14" height="7" rx="2" fill="#ff9f1c" stroke="#14213d" stroke-width="2"/><path d="M22 10h20l3 8v36a4 4 0 01-4 4H23a4 4 0 01-4-4V18z" fill="#56d364" stroke="#1f7a33" stroke-width="2.5"/><rect x="19" y="26" width="26" height="16" fill="#ff9f1c"/><path d="M34 28l-7 8h5l-3 6 8-9h-5z" fill="#fff"/></svg>',
+popcorn:ICON.popcorn
+};
+const FOOD={burger:[['Cheeseburger','cheeseburger',4,7],['Double burger','doubleburger',6,9],['Chicken sandwich','chicken',5,8],['Fries','fries',2,4],['Milkshake','shake',3,6]],pizza:[['Slice of cheese pizza','cheese',2,4],['Pepperoni slice','pepperoni',3,5],['Whole pizza','wholepizza',12,18],['Garlic knots','knots',3,6],['Soda','soda',1,3]]};
+function genPay(lv){
+  const dmin=lv===1?1:lv===2?3:6,dmax=lv===1?6:lv===2?9:19;
+  const fits=[];for(const pl of ['burger','pizza'])for(const f of FOOD[pl])if(f[2]<=dmax&&f[3]>=dmin)fits.push([pl,...f]);
+  const [place,item,ic,lo,hi]=pick(fits);
+  const d=rnd(Math.max(lo,dmin),Math.min(hi,dmax)),c=rnd(1,99),price=d*100+c,need=(d+1)*100,chg=need-price;
+  const wallet=lv===1?[1]:lv===2?[1,5]:[1,5,10],parts=lv===1?[]:billsFor(need);
+  const chgCoins=coinsFor(chg).map(v=>coinSVG(v,0.72)).join('');
+  return{kind:'pay',need,price,wallet,
+    prompt:`The ${item.toLowerCase()} costs <b>${money(price)}</b>.<br>Pay with the next dollar up.`,
+    say:`The ${item} costs ${d} dollars and ${c} cents. Pay with the next dollar up.`,
+    ask:[[`The ${item.toLowerCase()} costs ${money(price)}.`,0],['Pay with the next dollar up.',1]],key:'nextdollar',
+    steps:['Read the price','Look at the dollars','Give one more dollar'],
+    visual:`<div class="receipt">${FI[ic]}<div><div class="nm">${place==='burger'?'Burger Spot':'Pizza Place'} · ${esc(item)}</div><div class="pr">${money(price)}</div></div></div>`,
+    hints:[`The dollars part is <b>$${d}</b>. One more dollar makes <b>$${d+1}</b>.`,`Give <b>$${d+1}</b>.`+(parts.length>1?` That is ${parts.map(p=>'$'+p).join(' + ')}.`:` That is ${d+1} one-dollar bills.`)],
+    demoPay:`<div class="have">You give: ${billsFor(need).map(b=>billSVG(b,78)).join('')}</div>`,
+    explain:`You paid $${d+1}. The cashier gives you <b>${cents(chg)}</b> in change.<div class="chg-coins"><span>Your change:</span>${chgCoins}</div>`};
+}
+const SNACK={game:[['Popcorn','popcorn',4,7],['Hot dog','hotdog',3,6],['Water','water',1,3],['Sports drink','sports',2,4],['Nachos','nachos',4,7],['Pretzel','pretzel',3,6]],show:[['Popcorn','popcorn',4,7],['Candy','candy',2,4],['Water','water',1,3],['Soda','soda',2,4],['Pretzel','pretzel',3,6]]};
+function genSnack(lv){
+  const place=pick(['game','show']),where=place==='game'?'the basketball game':'the theater';
+  const price=(lo,hi)=>lv===1?rnd(lo,hi)*100:lv===2?rnd(lo,hi-1)*100+pick([25,50,75]):rnd(lo,hi-1)*100+rnd(1,19)*5;
+  const type=lv===1?'A':pick(['A','B']),k=type==='A'?(lv===3?2:1):(lv===3?3:2);
+  const items=shuffle(SNACK[place]).slice(0,k).map(([n,ic,lo,hi])=>({n,ic,p:price(lo,hi)})),Pr=items.reduce((a,i)=>a+i.p,0);
+  const menu=`<div class="menu">${items.map(i=>`<div><span class="mi2">${FI[i.ic]}${i.n}</span><b>${money(i.p)}</b></div>`).join('')}</div>`;
+  if(type==='A'){
+    const yes=Math.random()<.5;let W=yes?Math.ceil(Pr/100)*100+rnd(0,3)*100:Math.max(100,Math.floor(Pr/100)*100-rnd(0,2)*100);
+    if(yes&&W===Pr)W+=100;if(!yes&&W>=Pr)W=Math.max(100,W-100);if(!yes&&W>=Pr)return genSnack(lv);
+    const names=items.map(i=>i.n.toLowerCase()).join(' and '),mx=Math.max(W,Pr);
+    return{kind:'choice',two:true,prompt:`You want ${names}.<br>You have <b>$${W/100}</b>. Do you have enough?`,
+      say:`At ${where}. You want ${names}. You have ${W/100} dollars. Do you have enough money?`,
+      ask:[[`You want ${names}.`,0],[`You have $${W/100}.`,0],['Do you have enough?',1]],key:'enough',checkTip:'Compare your money and the cost one more time.',
+      steps:k>1?['Add the prices','Compare to your money','Yes or no']:['Read the price','Compare to your money','Yes or no'],
+      visual:menu+`<div class="have">You have: ${billsFor(W).map(b=>billSVG(b,78)).join('')}</div>`,
+      options:['Yes','No'],answer:yes?'Yes':'No',
+      hints:[`${k>1?`All of it costs <b>${money(Pr)}</b>. `:''}You have <b>$${W/100}</b>. Which is bigger?<div class="cmp"><span>You have $${W/100}</span><i style="width:${W/mx*100}%;background:var(--snack)"></i><span>It costs ${money(Pr)}</span><i style="width:${Pr/mx*100}%;background:var(--court)"></i></div>`,yes?'Your money is bigger. You have enough.':'The cost is bigger. You do not have enough.'],
+      explain:yes?`$${W/100} is more than ${money(Pr)}. You will have <b>${money(W-Pr)}</b> left.`:`$${W/100} is less than ${money(Pr)}. You need <b>${money(Pr-W)}</b> more.`};
+  }
+  return{kind:'choice',calc:true,prompt:`How much for all of it?`,say:`At ${where}. You buy ${items.map(i=>i.n).join(', ')}. How much for all of it?`,
+    ask:[[`You buy ${items.map(i=>i.n.toLowerCase()).join(' and ')}.`,0],['How much for all of it?',1]],key:'total',checkTip:'Add the prices one more time, or use the calculator.',
+    steps:['Add the dollars','Add the cents','Pick the total'],visual:menu,
+    options:opts3(Pr,[Pr+100,Pr-100,Pr+25,Pr-25,Pr+50],money),answer:money(Pr),
+    hints:['Add the dollars first. Then add the cents. You can use the calculator.',`Type it in the calculator: ${items.map(i=>(i.p/100).toFixed(2)).join(' + ')}`],
+    explain:`${items.map(i=>money(i.p)).join(' + ')} = <b>${money(Pr)}</b>.`};
+}
+function clockSVG(h,m,ticks){
+  const c=130,r=100;let o=`<svg class="clock" viewBox="0 0 260 260" role="img" aria-label="Clock"><circle cx="${c}" cy="${c}" r="${r}" fill="#fff" stroke="#1a2133" stroke-width="5"/>`;
+  for(let i=0;i<60;i++){const a=i*6*Math.PI/180,l=i%5?6:12;o+=`<line x1="${c+(r-3)*Math.sin(a)}" y1="${c-(r-3)*Math.cos(a)}" x2="${c+(r-3-l)*Math.sin(a)}" y2="${c-(r-3-l)*Math.cos(a)}" stroke="#1a2133" stroke-width="${i%5?1.5:3}"/>`}
+  for(let n=1;n<=12;n++){const a=n*30*Math.PI/180;o+=`<text x="${c+74*Math.sin(a)}" y="${c-74*Math.cos(a)+8}" text-anchor="middle" font-size="22" font-weight="700" fill="#1a2133" font-family="Lexend,sans-serif">${n}</text>`;
+    if(ticks)o+=`<text x="${c+120*Math.sin(a)}" y="${c-120*Math.cos(a)+5}" text-anchor="middle" font-size="13" font-weight="700" fill="#d9661f" font-family="Lexend,sans-serif">${String(n*5%60).padStart(2,'0')}</text>`}
+  const ha=((h%12)+m/60)*30*Math.PI/180,ma=m*6*Math.PI/180;
+  o+=`<line x1="${c}" y1="${c}" x2="${c+50*Math.sin(ha)}" y2="${c-50*Math.cos(ha)}" stroke="#1a2133" stroke-width="10" stroke-linecap="round"/><line x1="${c}" y1="${c}" x2="${c+84*Math.sin(ma)}" y2="${c-84*Math.cos(ma)}" stroke="#d9661f" stroke-width="6" stroke-linecap="round"/><circle cx="${c}" cy="${c}" r="7" fill="#1a2133"/></svg>`;
+  return o;
+}
+const EVENTS=['Basketball practice','The play','Rehearsal','The pizza delivery','The movie','The game'];
+function genTime(lv){
+  if(lv<3){
+    const h=rnd(1,12),m=lv===1?pick([0,30]):rnd(0,11)*5,t=fmtT(h,m);
+    const c=[fmtT(h%12+1,m),fmtT(h,lv===1?(m?0:30):(m+5)%60),fmtT(h===1?12:h-1,m),fmtT(m/5||12,(h%12)*5)].filter(x=>x!==t);
+    return{kind:'choice',prompt:'What time does the clock show?',say:'What time does the clock show?',ask:[['Look at the clock.',0],['What time does it show?',1]],key:'time',checkTip:'Check the short hand, then the long hand, one more time.',
+      steps:['Find the short hand','Find the long hand','Pick the time'],visual:clockSVG(h,m,false),visualHint:clockSVG(h,m,lv===2),
+      options:shuffle([t,...shuffle([...new Set(c)]).slice(0,2)]),answer:t,
+      hints:[lv===1?'The <b>short</b> hand shows the hour. The <b>long</b> orange hand shows the minutes. Pointing at 12 means :00. Pointing at 6 means :30.':'The <b>short</b> hand shows the hour. The <b>long</b> orange hand shows the minutes. Read the orange number next to it.',`The short hand is ${m>=30?'past':'at'} the ${h}. The long hand means ${String(m).padStart(2,'0')} minutes.`],
+      explain:`The clock says <b>${t}</b>.`};
+  }
+  const h=rnd(1,10),m=pick([0,15,30,45]),diff=pick([15,30,30,45,60,90]),em=m+diff,eh=h+Math.floor(em/60),now=fmtT(h,m),end=fmtT((eh-1)%12+1,em%60),ev=pick(EVENTS);
+  let chips=`<span>${now}</span>`;for(let x=15;x<=diff;x+=15){const mm=m+x;chips+=`<em>+15</em><span>${fmtT((h+Math.floor(mm/60)-1)%12+1,mm%60)}</span>`}
+  return{kind:'choice',prompt:`${ev} starts at <b>${end}</b>.<br>It is <b>${now}</b> now.<br>How many minutes until it starts?`,
+    say:`${ev} starts at ${end}. It is ${now} now. How many minutes until it starts?`,
+    ask:[[`${ev} starts at ${end}.`,0],[`It is ${now} now.`,0],['How many minutes until it starts?',1]],key:'until',checkTip:'Count the 15-minute jumps one more time.',
+    steps:['Find the time now','Count up by 15','Stop at the start time'],
+    visual:`<div class="dig"><small>Now</small><b>${now}</b></div><div class="dig"><small>Starts</small><b>${end}</b></div>`,
+    options:opts3(diff,[diff+15,diff-15,diff+30,em%60||60],x=>x+' min'),answer:diff+' min',
+    hints:[`Start at ${now}. Count up by 15 minutes until you reach ${end}.<div class="tl">${chips}</div>`,`Count the jumps: each one is 15 minutes.`],
+    explain:`From ${now} to ${end} is <b>${diff} minutes</b>.`};
+}
+/* NEW: plan the trip (planning backward + budgeting) */
+const TRIPS=[['The basketball game','the game'],['The play','the theater'],['Rehearsal','rehearsal'],['The movie','the movie theater'],['Basketball practice','the gym']];
+function genPlan(lv){
+  const type=lv===2?'money':lv===1?'leave':pick(['leave','money']);
+  if(type==='leave'){
+    const [ev,place]=pick(TRIPS),start=rnd(3,8)*60+(lv===1?pick([0,30]):pick([0,15,30,45])),travel=lv===1?pick([30,60]):pick([15,30,45]),early=lv===3?pick([15,30]):0,tot=travel+early,leave=start-tot,t=fmtM(start);
+    let chips=`<span>${t}</span>`;for(let x=15;x<=tot;x+=15)chips+=`<em>−15</em><span>${fmtM(start-x)}</span>`;
+    const ask=[[`${ev} starts at ${t}.`,0],[`It takes ${travel} minutes to get to ${place}.`,0]];if(early)ask.push([`You want to get there ${early} minutes early to buy food.`,0]);ask.push(['When should you leave?',1]);
+    return{kind:'choice',prompt:`${ev} starts at <b>${t}</b>.<br>It takes <b>${travel} minutes</b> to get there.${early?`<br>Get there <b>${early} minutes early</b> for food.`:''}<br>When should you leave?`,
+      say:ask.map(a=>a[0]).join(' '),ask,key:'leave',checkTip:'Did you count BACK? Leaving time must be earlier than the start time.',
+      steps:early?['Find the start time','Add travel + early time','Count back']:['Find the start time','Count back the travel time','Pick when to leave'],
+      visual:`<div class="dig"><small>Starts</small><b>${t}</b></div><div class="dig"><small>Travel</small><b>${travel} min</b></div>${early?`<div class="dig"><small>Early</small><b>${early} min</b></div>`:''}`,
+      options:shuffle([fmtM(leave),...shuffle([...new Set([fmtM(start+travel),fmtM(leave+15),fmtM(leave-15),fmtM(start-travel)].filter(x=>x!==fmtM(leave)))]).slice(0,2)]),answer:fmtM(leave),
+      hints:[`Start at ${t} and count <b>back</b> ${tot} minutes${early?` (${travel} to travel + ${early} early)`:''}.<div class="tl">${chips}</div>`,'Each jump back is 15 minutes. The last time is when you leave.'],
+      explain:`Leave at <b>${fmtM(leave)}</b>. ${tot} minutes later it will be ${t}.`};
+  }
+  const W=pick([10,15,20])*100,pool=[['Burger',[450,650],'cheeseburger'],['Pizza slice',[300,425],'pepperoni'],['Fries',[225,350],'fries'],['Soda',[150,275],'soda'],['Popcorn',[400,550],'popcorn']],two=shuffle(pool).slice(0,2).map(([n,[a,b],ic])=>({n,ic,p:Math.round(rnd(a,b)/25)*25}));
+  const tot=two[0].p+two[1].p;if(tot>=W)return genPlan(lv);const left=W-tot;
+  return{kind:'choice',calc:true,prompt:`You have <b>$${W/100}</b>.<br>You buy a ${two[0].n.toLowerCase()} (${money(two[0].p)}) and a ${two[1].n.toLowerCase()} (${money(two[1].p)}).<br>How much money will you have left?`,
+    say:`You have ${W/100} dollars. You buy a ${two[0].n} for ${money(two[0].p)} and a ${two[1].n} for ${money(two[1].p)}. How much money will you have left?`,
+    ask:[[`You have $${W/100}.`,0],[`You buy a ${two[0].n.toLowerCase()} and a ${two[1].n.toLowerCase()}.`,0],['How much money will you have left?',1]],key:'left',checkTip:'Did you add the prices first, then subtract from your money?',
+    steps:['Add the prices','Subtract from your money','Pick what is left'],
+    visual:`<div class="menu">${two.map(i=>`<div><span class="mi2">${FI[i.ic]}${i.n}</span><b>${money(i.p)}</b></div>`).join('')}</div><div class="have">You have: ${billsFor(W).map(b=>billSVG(b,78)).join('')}</div>`,
+    options:opts3(left,[left+100,left-100,tot,left+50],money),answer:money(left),
+    hints:[`First add the prices: ${money(two[0].p)} + ${money(two[1].p)} = <b>${money(tot)}</b>. Then take that away from $${W/100}.`,`In the calculator type: ${W/100} − ${(tot/100).toFixed(2)}`],
+    explain:`$${W/100} − ${money(tot)} = <b>${money(left)}</b> left over.`};
+}
+/* NEW: Number Gym (add, subtract, multiply) */
+const ballS=(c,x)=>`<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5" fill="${c}" stroke="#1a2133" stroke-width="1.5"/>${x?'<path d="M4 4l12 12M16 4L4 16" stroke="#b0333b" stroke-width="2.5" stroke-linecap="round"/>':'<path d="M1.5 10h17M10 1.5v17" stroke="#1a2133" stroke-width="1" opacity=".5"/>'}</svg>`;
+const balls=(n,c,cross)=>Array.from({length:n},(_,i)=>ballS(c,cross&&i>=n-cross)).join('');
+const rod=()=>`<svg width="16" height="100" viewBox="0 0 16 100" aria-hidden="true"><rect x="1" y="1" width="14" height="98" rx="3" fill="#2f4eb8" stroke="#1a2133" stroke-width="1.5"/>${Array.from({length:9},(_,i)=>`<path d="M1 ${10+i*10}h14" stroke="#fff" stroke-width="1" opacity=".6"/>`).join('')}</svg>`;
+const blocks=n=>`<div class="blk10">${Array.from({length:Math.floor(n/10)},rod).join('')}<div class="ones">${balls(n%10,'#e8772e')}</div></div>`;
+function genMath(lv){
+  const ops=['add','sub','mul'].filter(o=>S.ops[o]),op=pick(ops.length?ops:['add']);let a,b,ans;
+  if(op==='add'){if(lv===1){a=rnd(1,8);b=rnd(1,10-a)}else if(lv===2){a=rnd(5,14);b=rnd(2,20-a)}else{a=rnd(12,68);b=rnd(11,99-a)}ans=a+b}
+  if(op==='sub'){if(lv===1){a=rnd(3,10);b=rnd(1,a-1)}else if(lv===2){a=rnd(11,20);b=rnd(2,Math.min(10,a-1))}else{a=rnd(30,99);b=rnd(11,a-10)}ans=a-b}
+  if(op==='mul'){if(lv===1){a=rnd(1,5);b=pick([2,10])}else if(lv===2){a=rnd(2,10);b=pick([2,5,10])}else{a=rnd(2,10);b=rnd(2,10)}ans=a*b}
+  const sym={add:'+',sub:'−',mul:'×'}[op],word={add:'plus',sub:'minus',mul:'times'}[op],big=lv===3&&op!=='mul';
+  let vis,h1,chips='';
+  if(op==='mul'){vis=Array.from({length:a},()=>`<div class="grpb">${balls(b,'#e8772e')}</div>`).join('');for(let i=1;i<=a;i++)chips+=(i>1?'<em>+'+b+'</em>':'')+`<span>${i*b}</span>`;
+    h1=`${a} ${a===1?'group':'groups'} of ${b}. Count by ${b}s, one number for each group.<div class="tl">${chips}</div>`}
+  else if(!big){vis=op==='add'?`<div class="grpb">${balls(a,'#e8772e')}</div><div class="eqs">+</div><div class="grpb">${balls(b,'#2f7bea')}</div>`:`<div class="grpb wide">${balls(a,'#e8772e',b)}</div>`;
+    if(op==='add'){chips=`<span>${a}</span>`;for(let i=1;i<=b;i++)chips+=`<em>+1</em><span>${a+i}</span>`;h1=`Start at ${a}. Count up ${b} more.<div class="tl">${chips}</div>`}
+    else{chips=`<span>${a}</span>`;for(let i=1;i<=b;i++)chips+=`<em>−1</em><span>${a-i}</span>`;h1=`Start at ${a}. Count back ${b}. The crossed-out balls are taken away.<div class="tl">${chips}</div>`}}
+  else{const t=Math.floor(b/10),o=b%10,sg=op==='add'?1:-1;let v=a;chips=`<span>${a}</span>`;for(let i=0;i<t;i++){v+=10*sg;chips+=`<em>${sg>0?'+':'−'}10</em><span>${v}</span>`}if(o){v+=o*sg;chips+=`<em>${sg>0?'+':'−'}${o}</em><span>${v}</span>`}
+    vis=op==='add'?`${blocks(a)}<div class="eqs">+</div>${blocks(b)}`:`${blocks(a)}<div class="eqs">take away ${b}</div>`;
+    h1=`Jump by tens${o?', then by ones':''}. ${b} is ${t} ${t===1?'ten':'tens'}${o?` and ${o} ${o===1?'one':'ones'}`:''}.<div class="tl">${chips}</div>`}
+  const opts=opts3(ans,[ans+1,ans-1,ans+2,ans-2,op==='add'?Math.abs(a-b):op==='sub'?a+b:a+b,op==='mul'?ans+b:ans+10,op==='mul'?ans-b:ans-10],String);
+  return{kind:'choice',prompt:`<span class="eq">${a} ${sym} ${b} = ?</span>`,say:`What is ${a} ${word} ${b}?`,
+    ask:[[`The numbers are ${a} and ${b}.`,0],[op==='add'?`Put them together: what is ${a} + ${b}?`:op==='sub'?`Take ${b} away from ${a}: what is left?`:`${a} groups of ${b}: how many in all?`,1]],key:word,
+    checkTip:op==='add'?'Check it the other way: take the second number away from your answer. Do you get the first number?':op==='sub'?'Check it the other way: add the number you took away to your answer. Do you get the first number?':'Skip count one more time and touch each group.',
+    steps:op==='mul'?['Find the groups','Count by '+b+'s','Pick the answer']:op==='add'?['Start at '+a,'Count up '+b,'Pick the answer']:['Start at '+a,'Count back '+b,'Pick the answer'],
+    visual:vis,options:opts,answer:String(ans),
+    hints:[h1,`The last number you land on is the answer.`],
+    explain:op==='add'?`${a} + ${b} = <b>${ans}</b>. Check: ${ans} − ${b} = ${a}.`:op==='sub'?`${a} − ${b} = <b>${ans}</b>. Check: ${ans} + ${b} = ${a}.`:`${a} × ${b} = <b>${ans}</b>. That's ${a} ${a===1?'group':'groups'} of ${b}.`};
+}
+const MODS={
+  count:{name:'Count the Cash',sub:'Count bills and coins.',skill:'Counting money',use:'You use this to know how much is in your wallet.',col:'var(--hero)',ic:'bill',levels:['Bills only','Coins only','Bills and coins'],gen:genCount,
+    tasks:['Count the money in your wallet or backpack. Tell an adult the total.','Count the coins in a jar or cup at home.']},
+  pay:{name:'Burger & Pizza Counter',sub:'Pay with the next dollar up.',skill:'Paying with the next dollar up',use:'You use this at the burger counter, the pizza place, and the snack bar.',col:'var(--court)',ic:'burger',levels:['$1 bills, up to $7','Add $5 bills, up to $10','Add $10 bills, up to $20'],gen:genPay,
+    tasks:['The next time you buy something, pay with the next dollar up.','At lunch or a snack bar, tell the cashier how much change you expect.']},
+  snack:{name:'Snack Stand',sub:'At the game or the show. Do you have enough?',skill:'Checking if you have enough money',use:'You use this before you buy food at a game or a show.',col:'var(--snack)',ic:'popcorn',levels:['Whole dollars','Dollars and cents','Two or three items'],gen:genSnack,
+    tasks:['Before you buy a snack, stop and check: do I have enough?','Add up two prices on a real menu.']},
+  time:{name:'Showtime Clock',sub:'Read the clock. How long until it starts?',skill:'Reading the clock',use:'You use this to be on time for practice, rehearsal, and the bus.',col:'var(--stage)',ic:'clock',levels:['Hour and half hour','Every 5 minutes','How long until?'],gen:genTime,
+    tasks:['Read the time on a wall clock 3 times today.','Find out when your next practice or show starts. How many minutes until then?']},
+  plan:{name:'Plan the Trip',sub:'When do you leave? Will your money last?',skill:'Planning ahead',use:'You use this to get to the game on time with enough money for food.',col:'var(--plan)',ic:'plan',levels:['When to leave','Money left over','Leave early + money'],gen:genPlan,
+    tasks:['Plan when to leave for your next game, practice, or rehearsal.','Before a trip to the store, plan how much money you will have left.']},
+  math:{name:'Number Gym',sub:'Add, subtract, and multiply.',skill:'Adding, subtracting, and multiplying',use:'You use this to keep score, count money, and share things in equal groups.',col:'var(--math)',ic:'math',levels:['Small numbers (to 10)','Bigger numbers (to 20)','Two-digit numbers + all times tables'],gen:genMath,
+    tasks:['At a basketball game, add the two teams\' scores together.','Count how many shoes are in 4 pairs. That\'s 4 × 2!','You have 10 snacks and share 3. How many are left?']}
+};
+
+/* ---------- top bar pieces ---------- */
+const meter=()=>`<div class="meter" aria-label="Hero power ${tokens} of 10"><span>Hero power</span><span class="pips">${Array.from({length:10},(_,i)=>`<i class="${i<tokens?'on':''}"></i>`).join('')}</span></div>`;
+const firstThen=n=>`<div class="ft"><div><small>FIRST</small><b>${n} ${n===1?'question':'questions'}</b></div><span class="arr" aria-hidden="true">→</span><div><small>THEN</small><b>${esc(S.then)}</b></div></div>`;
+
+/* ---------- home ---------- */
+function home(){
+  play=null;try{speechSynthesis.cancel()}catch(e){}
+  app.innerHTML=`<div class="top"><div class="brand">${ICON.ball}<h1>Game Day Math</h1></div>${meter()}</div>
+  <p class="hello">${S.name?'Hi, '+esc(S.name)+'! ':''}Pick a mission.</p><p class="sub">Each right answer adds to your Hero power. Fill it up to earn: <b>${esc(S.reward)}</b>.</p>
+  <div class="mods">${Object.entries(MODS).map(([k,m])=>`<button class="mod" data-a="start" data-v="${k}" style="--mc:${m.col}">${ICON[m.ic]}<h3>${m.name}</h3><p>${m.sub}</p><small>Level ${S.lv[k]}: ${m.levels[S.lv[k]-1]}</small></button>`).join('')}</div>
+  <div class="homebtns"><button class="ghost" data-a="words">Word help</button><button class="ghost" data-a="adult">For teachers and parents</button></div>`;
+}
+function words(){app.innerHTML=`<div class="top"><button class="ghost" data-a="home">‹ Home</button></div><div class="card adult"><h2>Word help</h2><p class="small">These words show up in the questions. Tap Read it to hear one.</p><div class="words">${Object.keys(WORDS).map(k=>`<div>${wordCard(k)}<button class="ghost" data-a="sayw" data-v="${k}">${ICON.speaker.replace('<svg','<svg width="18" height="18"')} Read it</button></div>`).join('')}</div></div>`}
+
+/* ---------- 1. NAME IT ---------- */
+function start(k){play={mod:k,i:0,total:S.n,first:0,st:{ind:0,hint:0,shown:0,br:0,hp:0,ck:0}};intro()}
+function intro(){const m=MODS[play.mod];
+  app.innerHTML=`<div class="top" style="--mc:${m.col}"><button class="ghost" data-a="home">‹ Home</button>${meter()}</div>
+  <div class="card q" style="--mc:${m.col}"><p class="lead">Today's skill</p><div class="skill">${esc(m.skill)}</div><p style="margin:0">${esc(m.use)}</p>
+  ${firstThen(play.total)}
+  <div class="row l">${S.demo?`<button class="big" data-a="demo">Show me how</button><button class="ghost" data-a="go">I know how. Start</button>`:`<button class="big" data-a="go">Start</button>`}</div></div>`;
+  if(S.read)say(`Today's skill: ${m.skill}. First, ${play.total} questions. Then, ${S.then}.`);
+}
+
+/* ---------- 2. SHOW IT (worked example) ---------- */
+let demoQ=null,demoI=0;
+function demoFrames(q){const vh=q.visualHint||q.visual;
+  const opts=q.kind==='pay'?q.demoPay:`<div class="opts${q.two?' two':''}">${q.options.map(o=>`<span class="opt ${o===q.answer?'glow':''}" style="display:grid;place-items:center">${esc(o)}</span>`).join('')}</div>`;
+  const frames=[
+    {t:'Here is a question. Watch how to solve it.',b:`<h2 style="font-size:22px">${q.prompt}</h2><div class="vis">${q.visual}</div>`},
+    {t:'First, find what it is asking.',b:`<div class="chunks">${q.ask.map(([x,g])=>`<div class="chunk ${g?'found':'nope'}">${esc(x)}</div>`).join('')}</div>${wordCard(q.key)}`},
+    {t:`Step 1: ${q.steps[0]}`,b:`<div class="vis h1">${vh}</div><div class="hint">${q.hints[0]}</div>`},
+    {t:`Step 2: ${q.steps[1]}`,b:`<div class="vis h1 h2">${vh}</div><div class="hint">${q.hints[1]}</div>`}
+  ];
+  if(q.steps[2]){
+    frames.push({t:`Step 3: ${q.steps[2]}`,b:`<div class="vis h1 h2">${vh}</div>${opts}`});
+  }else{
+    frames[frames.length-1].b+=opts;
+  }
+  frames.push({t:'The answer',b:`${q.kind==='pay'?'':`<div class="ansc">${esc(q.answer)}</div>`}<p style="font-size:20px">${q.explain}</p><p class="small">Now it's your turn.</p>`});
+  return frames;
+}
+function demo(){demoQ=MODS[play.mod].gen(S.lv[play.mod]);demoI=0;demoRender()}
+function demoRender(){const m=MODS[play.mod],F=demoFrames(demoQ),f=F[demoI];
+  app.innerHTML=`<div class="top" style="--mc:${m.col}"><button class="ghost" data-a="home">‹ Home</button><div class="prog">Watch me: step ${demoI+1} of ${F.length}<div class="bar"><i style="width:${(demoI+1)/F.length*100}%"></i></div></div></div>
+  <div class="card q demo" style="--mc:${m.col}"><div class="qhead"><h2>${esc(f.t)}</h2><button class="say" data-a="sayd" aria-label="Read it to me">${ICON.speaker}<span>Read it</span></button></div>${f.b}
+  <div class="row l" style="justify-content:space-between"><button class="ghost" data-a="dback" ${demoI?'':'disabled'}>‹ Back</button>${demoI<F.length-1?`<button class="big" data-a="dnext">Next step ›</button>`:`<button class="big" data-a="go">I'm ready</button>`}</div></div>`;
+  if(S.read)say(f.t+'. '+plain(f.b))}
+
+/* ---------- 3. PRACTICE ---------- */
+function nextQ(){
+  if(play.i>=play.total)return play.place?placeNext():realTask();
+  play.i++;if(play.place)play.place.count++;Object.assign(play,{q:MODS[play.mod].gen(play.place?play.place.lv:S.lv[play.mod]),miss:0,hint:0,solved:false,given:[],sel:null,checking:false,helped:false,calmShown:false,caughtNow:false,askDone:false});
+  const askOn=!play.place&&(S.ask==='all'||(S.ask==='first3'&&play.i<=3));if(!askOn)play.askDone=true;
+  render();if(play.askDone&&S.help==='start'&&!play.place)showHint(1);if(S.read)say(play.askDone?play.q.say:'What is the question asking you to do?');
+}
+function topQ(m){const left=play.total-play.i;
+  return `<div class="top" style="--mc:${m.col}"><button class="ghost" data-a="home">‹ Home</button><div class="prog">${play.place?`Quick check: question ${play.place.count} · ${MODS[play.mod].name}`:`Question ${play.i} of ${play.total}`}<div class="bar"><i style="width:${play.place?(play.place.mi/ORDER.length*100):((play.i-1)/play.total*100)}%"></i></div></div>${play.place?'':`<div class="qtools"><button class="ghost" data-a="brk">Take a break</button><button class="ghost" data-a="help">I need help</button></div>`}${meter()}</div>
+  ${!play.place&&left===2?'<div class="trans">2 more questions after this one, then all done!</div>':''}${!play.place&&left===0?`<div class="trans">Last question! Then: ${esc(S.then)}.</div>`:''}`}
+function render(){
+  const m=MODS[play.mod],q=play.q;
+  if(!play.askDone){
+    app.innerHTML=`${topQ(m)}<div class="card q" style="--mc:${m.col}"><div class="qhead"><h2>What is it asking?</h2><button class="say" data-a="sayq" aria-label="Read it to me">${ICON.speaker}<span>Read it</span></button></div>
+    <p class="askp">Read each part. Tap the part that tells you what to <b>do</b> or <b>find</b>.</p>
+    <div class="chunks">${q.ask.map(([x],i)=>`<button class="chunk" data-a="chunk" data-v="${i}">${esc(x)}</button>`).join('')}</div><div class="fb" id="fb" aria-live="polite"></div></div>`;
+    return}
+  let ans;
+  if(q.kind==='pay')ans=`<div class="tray"><div class="tray-head"><div class="trayl">You are giving: <b id="giv">$0</b></div><div class="tray-target">Price: ${money(q.price)}</div></div><div class="bills" id="tray"></div></div><div class="wallet"><span>Your wallet. Tap a bill to give it. Tap it again on the counter to take it back.</span>${q.wallet.map(v=>`<button class="wb" data-a="add" data-v="${v}" aria-label="Give a ${v} dollar bill">${billSVG(v,92)}</button>`).join('')}</div><button class="big" data-a="pay" id="paybtn" disabled>Pay</button>`;
+  else ans=`<div class="opts${q.two?' two':''}">${q.options.map((o,idx)=>`<button class="opt" data-a="opt" data-v="${esc(o)}"><span class="kbadge" aria-hidden="true">${idx+1}</span>${esc(o)}</button>`).join('')}</div>`;
+  const askShown=!play.place&&(S.ask==='all'||(S.ask==='first3'&&play.i<=3));
+  app.innerHTML=`${topQ(m)}
+  <div class="card q" style="--mc:${m.col}">
+   <div class="qhead"><h2>${q.prompt}</h2><button class="say" data-a="say" aria-label="Read it to me">${ICON.speaker}<span>Read it</span></button></div>
+   ${askShown?wordCard(q.key):''}
+   <ol class="steps">${q.steps.map(s=>`<li>${s}</li>`).join('')}</ol>
+   <div class="vis" id="vis">${q.visual}</div>
+   ${ans}
+   <div id="checkp"></div>
+   <div class="hint" id="hint" hidden></div>
+   <div class="fb" id="fb" aria-live="polite"></div>
+   <div id="calm"></div>
+   <div class="nextwrap" id="nx" hidden><button class="big" data-a="next" id="nextbtn">Next ›</button></div>
+  </div>
+  ${q.calc?`<div class="card calc" style="--mc:${m.col}"><output id="cout">0</output><div>${['7','8','9','+','4','5','6','−','1','2','3','.','0','C','='].map(k=>`<button data-a="calc" data-v="${k}"${k==='='?' style="grid-column:span 2;background:var(--snack);color:#fff;border-color:var(--snack)"':''}>${k}</button>`).join('')}</div></div>`:''}`;
+  calcStr='';justEval=false;
+  if(q.kind==='pay')trayRender();
+  if(play.hint)showHint(play.hint,true);
+}
+function chunkTap(i){const q=play.q,g=q.ask[i][1],f=$('fb');
+  if(g){app.querySelectorAll('.chunk')[i].classList.add('found');f.className='fb ok';f.innerHTML=`<b>Yes!</b> That part tells you what to do.`;
+    setTimeout(()=>{play.askDone=true;render();if(S.help==='start')showHint(1);if(S.read)say(plain(WORDS[q.key]?WORDS[q.key].w+'. '+WORDS[q.key].m:'')+' '+q.say)},700)}
+  else{app.querySelectorAll('.chunk')[i].classList.add('nope');f.className='fb';f.textContent='That part gives you information. Find the part that asks you to do something.'}}
+function showHint(lv,quiet){
+  const q=play.q;play.hint=Math.max(play.hint,lv);const h=$('hint'),v=$('vis');if(!h)return;
+  h.hidden=false;h.innerHTML=q.hints[0]+(play.hint>1&&q.hints[1]?`<br><br>${q.hints[1]}`:'');
+  v.classList.add('h1');if(play.hint>1)v.classList.add('h2');
+  if(q.visualHint&&!v.dataset.h){v.innerHTML=q.visualHint;v.dataset.h=1}
+  if(play.hint>1)document.querySelectorAll('.opt').forEach(b=>{if(b.dataset.v===q.answer)b.classList.add('glow')});
+  if(S.read&&!quiet)say(plain(h.innerHTML));
+}
+/* stop and check */
+function askCheck(val){const q=play.q;play.checking=true;play.sel=val;
+  const msg=q.kind==='pay'?`You are giving <b>${dol(val*100)}</b>. The price is <b>${money(q.price)}</b>. Is that the next dollar up?`:`You picked <b>${esc(val)}</b>. ${esc(q.checkTip||'Look one more time.')}`;
+  $('checkp').innerHTML=`<div class="checkp"><p><b>Stop and check.</b> ${msg}</p><div class="row l"><button class="big" data-a="sure">Yes, I'm sure</button><button class="ghost" data-a="change">Let me change it</button></div></div>`;
+  if(S.read)say('Stop and check. '+plain(msg))}
+function isRight(val){return play.q.kind==='pay'?val*100===play.q.need:val===play.q.answer}
+function grade(val){const q=play.q;play.checking=false;$('checkp').innerHTML='';
+  if(q.kind==='pay')return payCheck();
+  const b=[...app.querySelectorAll('.opt')].find(x=>x.dataset.v===val);app.querySelectorAll('.opt').forEach(x=>x.classList.remove('pick'));
+  if(val===q.answer){b.classList.add('yes');correct()}else{b.disabled=true;b.classList.add('no');miss('Not yet. Look at the hint, then try again.')}}
+function miss(msg){play.miss++;const f=$('fb');f.className='fb';f.textContent=msg;
+  if(play.place){play.place.res.push(false);play.solved=true;document.querySelectorAll('.opt,.wb,#paybtn').forEach(b=>b.disabled=true);f.textContent='Okay! On to the next one.';$('nx').hidden=false;return}if(!play.place){showHint(Math.min(2,play.miss+(S.help==='start'?1:0)))}
+  if(play.miss>=2&&!play.calmShown&&!play.place){play.calmShown=true;$('calm').innerHTML=`<div class="calm"><p>This one is tricky. That's okay. What would help?</p><div class="row l"><button class="ghost" data-a="brk">Take a break</button><button class="ghost" data-a="help">I need help</button><button class="ghost" data-a="calmx">Keep trying</button></div></div>`}}
+function correct(){
+  play.solved=true;const st=P[play.mod];st.n++;if(play.miss===0){st.first++;play.first++}
+  if(play.caughtNow)play.st.ck++;
+  const pl=play.helped||play.hint>=2?2:play.hint>=1?1:0;
+  if(!play.place){play.st[['ind','hint','shown'][pl]]++;P.ans.push({t:Date.now(),m:play.mod,lv:S.lv[play.mod],p:pl,c:play.caughtNow?1:0});if(P.ans.length>800)P.ans.splice(0,P.ans.length-800)}
+  else play.place.res.push(pl===0&&play.miss===0);
+  saveP();
+  tokens=Math.min(10,tokens+1);store.set('tokens',tokens);
+  document.querySelectorAll('.opt,.wb,#paybtn').forEach(b=>b.disabled=true);$('calm').innerHTML='';
+  const f=$('fb');f.className='fb ok';f.innerHTML=`<b>Yes!</b> ${play.q.explain}${play.caughtNow?' <br>Checking again helped you catch a mistake. Nice work!':''}`;
+  document.querySelector('.meter').outerHTML=meter();
+  if(!play.place)document.querySelector('.bar i').style.width=play.i/play.total*100+'%';
+  $('nx').hidden=false;$('nextbtn').focus({preventScroll:true});
+  if(S.read)say('Yes! '+plain(play.q.explain));
+}
+function trayRender(){const g=play.given.reduce((a,b)=>a+b,0);$('giv').textContent='$'+g;$('tray').innerHTML=play.given.map((v,i)=>`<button data-a="take" data-v="${i}" aria-label="Take back ${v} dollar bill">${billSVG(v,78)}</button>`).join('');$('paybtn').disabled=!play.given.length||play.solved}
+function payCheck(){const q=play.q,g=play.given.reduce((a,b)=>a+b,0)*100;
+  if(g===q.need)return correct();
+  if(g<q.price)return miss(`Not enough. ${dol(g)} is less than ${money(q.price)}. Look at the hint.`);
+  miss(`That works, but it is more than you need. Use the next dollar up. Look at the hint.`);}
+function needHelp(){if(play.solved)return;if(!play.askDone){play.askDone=true;render()}play.helped=true;play.st.hp++;showHint(2);$('calm').innerHTML=''}
+
+/* ---------- break ---------- */
+let brkTimer=null;
+function takeBreak(){play.st.br++;let s=30,phase=0;
+  const draw=()=>{app.innerHTML=`<div class="card center"><h2>Break time</h2><p class="bigtxt" id="bp">Breathe in…</p><div class="ballbox"><div class="floor"></div>${ICON.ball}</div><p>Watch the ball. Breathe in as it goes up. Breathe out as it comes down.</p><p class="small" id="bs">${s} seconds</p><div class="row"><button class="big" data-a="back">I'm ready to go back</button></div></div>`};
+  draw();if(S.read)say('Break time. Breathe in as the ball goes up. Breathe out as it comes down.');
+  clearInterval(brkTimer);brkTimer=setInterval(()=>{s--;const bs=$('bs'),bp=$('bp');if(!bs){clearInterval(brkTimer);return}bs.textContent=s>0?s+' seconds':'Ready when you are.';if(s%4===0){phase^=1;bp.textContent=phase?'Breathe out…':'Breathe in…'}if(s<=0)clearInterval(brkTimer)},1000)}
+function backFromBreak(){clearInterval(brkTimer);render();if(S.read)say(play.askDone?play.q.say:'What is the question asking you to do?')}
+
+/* ---------- 4. USE IT FOR REAL + 5. REFLECT ---------- */
+function realTask(){const m=MODS[play.mod];play.task=pick(m.tasks);
+  app.innerHTML=`<div class="top" style="--mc:${m.col}">${meter()}</div><div class="card q" style="--mc:${m.col}"><p class="lead">Use it for real</p><h2 style="font-size:28px">Try this for real this week:</h2><div class="task">${esc(play.task)}</div><div class="row l"><button class="big" data-a="taskyes">I'll try it</button><button class="ghost" data-a="taskno">Not this week</button></div></div>`;
+  if(S.read)say('Use it for real. Try this this week: '+play.task)}
+function reflect(){const m=MODS[play.mod];play.feel=null;play.helps=new Set();
+  const HELPS=['Reading it out loud','The steps','The hints','Checking again','Taking a break','Watching the example'];
+  app.innerHTML=`<div class="top" style="--mc:${m.col}">${meter()}</div><div class="card q" style="--mc:${m.col}"><p class="lead">Think about it</p><h2 style="font-size:28px">How did that feel?</h2>
+  <div class="faces">${[['easy','Easy'],['okay','Okay'],['hard','Hard']].map(([k,l])=>`<button class="face" data-a="feel" data-v="${k}" aria-pressed="false">${face(k)}${l}</button>`).join('')}</div>
+  <h2 style="font-size:22px;margin-bottom:10px">What helped you? <span class="small">(pick any)</span></h2><div class="chips">${HELPS.map(h=>`<button class="chip" data-a="helpd" data-v="${esc(h)}" aria-pressed="false">${esc(h)}</button>`).join('')}</div>
+  <div class="row"><button class="big" data-a="refdone">Done</button></div></div>`;
+  if(S.read)say('How did that feel? Easy, okay, or hard? What helped you?')}
+
+/* ---------- done + automatic levels ---------- */
+function done(){
+  const m=MODS[play.mod],st=play.st,rate=st.ind/play.total,lv=S.lv[play.mod];
+  const prev=P.log.find(r=>r.m===play.mod&&!r.place);const prate=prev?(prev.ind??prev.f)/prev.n:null;let lvc='',msg='';
+  if(S.auto){if(rate>=.8&&prate!==null&&prate>=.8&&lv<3){S.lv[play.mod]=lv+1;lvc='+1';msg=`Level up! Two great sessions in a row. Next time: Level ${lv+1}, ${m.levels[lv]}.`}
+    else if(rate<.5&&prate!==null&&prate<.5&&lv>1){S.lv[play.mod]=lv-1;lvc='-1';msg=`Next time we'll practice at Level ${lv-1} to build up your skills.`}saveS()}
+  P.log.unshift({d:new Date().toLocaleDateString(),ts:Date.now(),m:play.mod,lv,n:play.total,ind:st.ind,hint:st.hint,shown:st.shown,br:st.br,hp:st.hp,ck:st.ck,feel:play.feel,helped:[...(play.helps||[])],lvc});P.log=P.log.slice(0,60);saveP();
+  app.innerHTML=`<div class="top"><div class="brand">${ICON.ball}<h1>Game Day Math</h1></div>${meter()}</div><div class="card center" style="--mc:${m.col}">${ICON[m.ic]}<h2>All done!</h2><p>You finished ${play.total} questions in ${m.name}.</p><p><b>${st.ind}</b> on your own${st.ck?` · <b>${st.ck}</b> ${st.ck===1?'mistake':'mistakes'} caught by checking`:''}</p>
+  <p>Now: <b>${esc(S.then)}</b></p>${msg?`<div class="lvup">${esc(msg)}</div>`:''}<div class="row"><button class="big" data-a="start" data-v="${play.mod}">Play again</button><button class="ghost" data-a="home">Pick a different mission</button></div></div>`;
+  if(S.read)say(`All done! ${st.ind} on your own. Now: ${S.then}. ${msg}`);
+}
+function reward(){app.innerHTML=`<div class="top">${meter()}</div><div class="card center">${ICON.shield}<h2>Hero power is full!</h2><p>You earned:</p><p><b>${esc(S.reward)}</b></p><div class="row"><button class="big" data-a="newmeter">Start a new Hero power meter</button></div></div>`;if(S.read)say('Hero power is full! You earned '+S.reward)}
+
+/* ---------- placement check ---------- */
+const ORDER=Object.keys(MODS);
+function placeStart(){play={mod:ORDER[0],i:0,total:1,first:0,st:{ind:0,hint:0,shown:0,br:0,hp:0,ck:0},place:{mi:0,lv:1,res:[],out:{},count:0}};
+  app.innerHTML=`<div class="top"><button class="ghost" data-a="adult">‹ Back</button></div><div class="card q"><p class="lead">Placement check</p><div class="skill">A quick check</div><p>About 12 to 18 questions, a few from each mission. It's okay not to know some. This helps pick the right level.</p>${firstThen('12–18')}<div class="row l"><button class="big" data-a="pgo">Start</button></div></div>`}
+function placeNext(){const pl=play.place,passed=pl.res[pl.res.length-1];
+  if(passed&&pl.lv<3){pl.lv++;play.i=0;return nextQ()}
+  pl.out[play.mod]=passed?pl.lv:Math.max(1,pl.lv-1);
+  pl.mi++;if(pl.mi>=ORDER.length)return placeDone();
+  play.mod=ORDER[pl.mi];pl.lv=1;pl.res=[];play.i=0;nextQ()}
+function placeDone(){const o=play.place.out;P.log.unshift({d:new Date().toLocaleDateString(),ts:Date.now(),m:'place',place:o,n:0});saveP();
+  app.innerHTML=`<div class="top"></div><div class="card adult"><h2>Placement results</h2><table><thead><tr><th>Mission</th><th>Suggested level</th></tr></thead><tbody>${ORDER.map(k=>`<tr><td>${MODS[k].name}</td><td>Level ${o[k]}: ${MODS[k].levels[o[k]-1]}</td></tr>`).join('')}</tbody></table><div class="row l"><button class="big" data-a="papply">Use these levels</button><button class="ghost" data-a="adult">Keep current levels</button></div></div>`}
+
+/* ---------- adult screen ---------- */
+const pct=(a,b)=>b?Math.round(a/b*100)+'%':'–';
+function skillStats(k){const a=P.ans.filter(x=>x.m===k),n=a.length;return{n,p0:a.filter(x=>x.p===0).length,p1:a.filter(x=>x.p===1).length,p2:a.filter(x=>x.p===2).length,c:a.filter(x=>x.c).length}}
+function adult(){
+  const sess=P.log.filter(r=>r.m!=='place');
+  app.innerHTML=`<div class="top"><button class="ghost" data-a="home">‹ Back to missions</button></div><div class="card adult">
+  <h2>For teachers and parents</h2><p class="small">Settings and progress are saved on this device and browser only.</p>
+  <div class="row l"><button class="big" data-a="place">Run placement check</button><button class="ghost" data-a="copy">Copy progress summary</button><button class="ghost" data-a="backup">Save backup file</button><button class="ghost" data-a="restore">Load backup file</button></div><div id="copyout"></div>
+  <h3>Progress by skill (how much help was needed)</h3>
+  <table><thead><tr><th>Mission</th><th>Level</th><th class="n">Answered</th><th class="n">On own</th><th class="n">After a hint</th><th class="n">Answer shown</th><th>Last 6 sessions (on own)</th></tr></thead><tbody>${ORDER.map(k=>{const s=skillStats(k),tr=sess.filter(r=>r.m===k).slice(0,6).reverse();return `<tr><td>${MODS[k].name}</td><td>${S.lv[k]}</td><td class="n">${s.n}</td><td class="n">${pct(s.p0,s.n)}</td><td class="n">${pct(s.p1,s.n)}</td><td class="n">${pct(s.p2,s.n)}</td><td><div class="trend" aria-label="trend">${tr.map(r=>`<i style="height:${Math.max(4,((r.ind??r.f)/r.n)*34)}px" title="${esc(r.d)}: ${r.ind??r.f} of ${r.n}"></i>`).join('')||'<span class="small">–</span>'}</div></td></tr>`}).join('')}</tbody></table>
+  <h3>Recent sessions</h3>
+  ${sess.length?`<table><thead><tr><th>Date</th><th>Mission</th><th class="n">Lvl</th><th class="n">On own</th><th class="n">Caught</th><th class="n">Breaks</th><th class="n">Help</th><th>Felt</th></tr></thead><tbody>${sess.slice(0,15).map(r=>`<tr><td>${esc(r.d)}</td><td>${MODS[r.m]?MODS[r.m].name:''}${r.lvc?` <b>(${r.lvc==='+1'?'level up':'level down'})</b>`:''}</td><td class="n">${r.lv}</td><td class="n">${r.ind??r.f} of ${r.n}</td><td class="n">${r.ck??'–'}</td><td class="n">${r.br??'–'}</td><td class="n">${r.hp??'–'}</td><td>${esc(r.feel||'–')}</td></tr>`).join('')}</tbody></table>`:'<p class="small">No finished sessions yet.</p>'}
+  <h3>Real-world practice</h3>
+  ${P.tasks.length?P.tasks.slice(0,12).map((t,i)=>`<label class="tk"><input type="checkbox" data-task="${i}" ${t.done?'checked':''}><span>${esc(t.text)} <span class="small">(${esc(t.d)})</span></span></label>`).join(''):'<p class="small">No real-world tasks yet. They appear here when the student says "I\'ll try it" at the end of a session.</p>'}
+  <h3>Settings</h3>
+  <label class="fld">Student's first name (optional)<input type="text" id="s-name" value="${esc(S.name)}" maxlength="20"></label>
+  <label class="fld">"Then" activity after each session<input type="text" id="s-then" value="${esc(S.then)}" maxlength="40"></label>
+  <label class="fld">Reward for a full Hero power meter<input type="text" id="s-reward" value="${esc(S.reward)}" maxlength="60"></label>
+  <label class="fld">Questions per mission<select id="s-n">${[5,8,10].map(n=>`<option ${S.n===n?'selected':''}>${n}</option>`).join('')}</select></label>
+  <label class="fld">Read every question out loud<input type="checkbox" id="s-read" ${S.read?'checked':''}></label>
+  <label class="fld">Voice reading speed<select id="s-rate"><option value="0.75" ${Number(S.rate)===0.75?'selected':''}>Slower (0.75×)</option><option value="0.9" ${Number(S.rate)===0.9?'selected':''}>Normal (0.9×)</option><option value="1.05" ${Number(S.rate)===1.05?'selected':''}>Faster (1.05×)</option></select></label>
+  <label class="fld">Show the "watch me" example first<input type="checkbox" id="s-demo" ${S.demo?'checked':''}></label>
+  <label class="fld">"What is it asking?" step<select id="s-ask"><option value="first3" ${S.ask==='first3'?'selected':''}>First 3 questions</option><option value="all" ${S.ask==='all'?'selected':''}>Every question</option><option value="off" ${S.ask==='off'?'selected':''}>Off</option></select></label>
+  <label class="fld">"Stop and check" before answers count<input type="checkbox" id="s-check" ${S.check?'checked':''}></label>
+  <label class="fld">When to show help<select id="s-help"><option value="after" ${S.help==='after'?'selected':''}>After a wrong answer (hints get stronger)</option><option value="start" ${S.help==='start'?'selected':''}>Right away (errorless: answer shown after one miss)</option></select></label>
+  <label class="fld">Adjust levels automatically<input type="checkbox" id="s-auto" ${S.auto?'checked':''}></label>
+  <p class="small">Automatic levels: move up after two sessions in a row with 80% or more on their own; move down after two in a row under 50%.</p>
+  <div class="fld"><span>Number Gym: which kinds of problems</span><span style="display:flex;flex-wrap:wrap;gap:14px">${[['add','Addition'],['sub','Subtraction'],['mul','Multiplication']].map(([k,l])=>`<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-op="${k}" ${S.ops[k]?'checked':''} style="width:22px;height:22px;accent-color:var(--hero)">${l}</label>`).join('')}</span></div>
+  ${ORDER.map(k=>`<label class="fld">${MODS[k].name} level<select data-lv="${k}">${MODS[k].levels.map((l,i)=>`<option value="${i+1}" ${S.lv[k]===i+1?'selected':''}>Level ${i+1}: ${l}</option>`).join('')}</select></label>`).join('')}
+  <div class="row l"><button class="ghost" data-a="clear">Clear progress</button><button class="ghost" data-a="newmeter0">Empty the Hero power meter</button></div></div>`;
+}
+function summary(){const sess=P.log.filter(r=>r.m!=='place'),L=[];
+  L.push(`Game Day Math progress summary${S.name?' for '+S.name:''}`,`Created ${new Date().toLocaleDateString()}`,'');
+  L.push('Skills (help level across all answers):');
+  ORDER.forEach(k=>{const s=skillStats(k);L.push(`- ${MODS[k].name} (Level ${S.lv[k]}: ${MODS[k].levels[S.lv[k]-1]}): ${s.n} answered; independent ${pct(s.p0,s.n)}, after a hint ${pct(s.p1,s.n)}, answer shown ${pct(s.p2,s.n)}`)});
+  L.push('','Recent sessions:');sess.slice(0,8).forEach(r=>L.push(`- ${r.d}: ${MODS[r.m]?MODS[r.m].name:''} L${r.lv}, ${r.ind??r.f}/${r.n} independent${r.ck?`, ${r.ck} self-corrected`:''}${r.br?`, ${r.br} break(s)`:''}${r.hp?`, ${r.hp} help request(s)`:''}${r.feel?`, felt ${r.feel}`:''}${r.lvc?` (level ${r.lvc==='+1'?'up':'down'})`:''}`));
+  const ck=sess.reduce((a,r)=>a+(r.ck||0),0),br=sess.reduce((a,r)=>a+(r.br||0),0),hp=sess.reduce((a,r)=>a+(r.hp||0),0);
+  L.push('',`Self-monitoring: ${ck} mistake(s) caught with "stop and check". Self-advocacy: ${br} break(s), ${hp} help request(s).`);
+  const td=P.tasks.filter(t=>t.done).length;L.push(`Real-world practice: ${td} of ${P.tasks.length} task(s) completed.`);P.tasks.slice(0,6).forEach(t=>L.push(`- [${t.done?'x':' '}] ${t.text} (${t.d})`));
+  return L.join('\n')}
+
+/* ---------- calculator ---------- */
+let calcStr='',justEval=false;
+function calcKey(k){
+  if(k==='C'){calcStr='';justEval=false}
+  else if(k==='='){
+    const parts=calcStr.replace(/−/g,'-').match(/[+-]?[0-9.]+/g)||[];
+    const v=parts.reduce((a,p)=>a+(parseFloat(p)||0),0);
+    calcStr=String(Math.round(v*100)/100);
+    justEval=true;
+  }else if(/[+−]/.test(k)){
+    justEval=false;
+    if(calcStr&&!/[+−.]$/.test(calcStr))calcStr+=k;
+  }else if(k==='.'){
+    if(justEval){calcStr='0.';justEval=false}
+    else{
+      const lastSeg=calcStr.split(/[+−]/).pop();
+      if(!lastSeg.includes('.')&&calcStr.length<18){
+        calcStr+=(lastSeg===''?'0.':'.');
+      }
+    }
+  }else{
+    if(justEval){calcStr='';justEval=false}
+    if(calcStr.length<18)calcStr+=k;
+  }
+  $('cout').textContent=calcStr||'0';
+}
+
+/* ---------- keyboard shortcuts ---------- */
+document.addEventListener('keydown',e=>{
+  if(!play||e.target.matches('input,select,textarea'))return;
+  if(e.key==='Enter'){
+    const sure=app.querySelector('[data-a="sure"]');
+    if(sure){e.preventDefault();sure.click();return}
+    const nx=$('nextbtn');
+    if(nx&&!$('nx').hidden){e.preventDefault();nx.click();return}
+    const pay=$('paybtn');
+    if(pay&&!pay.disabled&&!play.solved&&!play.checking){e.preventDefault();pay.click();return}
+  }
+  if(['1','2','3'].includes(e.key)){
+    const idx=+e.key-1;
+    if(!play.askDone){
+      const ch=app.querySelectorAll('.chunk')[idx];
+      if(ch&&!ch.disabled){e.preventDefault();ch.click()}
+    }else if(play.q.kind==='choice'&&!play.solved&&!play.checking){
+      const opt=app.querySelectorAll('.opt')[idx];
+      if(opt&&!opt.disabled){e.preventDefault();opt.click()}
+    }
+  }
+  if(e.key==='Backspace'&&play.askDone&&play.q.kind==='pay'&&!play.solved&&!play.checking&&play.given.length){
+    e.preventDefault();
+    play.given.pop();
+    trayRender();
+  }
+});
+
+/* ---------- backup & restore ---------- */
+$('restore-file').addEventListener('change',e=>{
+  const file=e.target.files[0];
+  if(!file)return;
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const data=JSON.parse(r.result);
+      if(data.settings){Object.assign(S,data.settings);saveS()}
+      if(data.progress){Object.assign(P,data.progress);saveP()}
+      if(typeof data.tokens==='number'){tokens=data.tokens;store.set('tokens',tokens)}
+      adult();
+      $('copyout').innerHTML='<p class="lvup">Backup loaded! Settings and progress restored.</p>';
+    }catch(err){
+      $('copyout').innerHTML='<p class="small" style="color:var(--stage);font-weight:700">Could not read backup file. Please pick a valid Game Day Math JSON file.</p>';
+    }
+    e.target.value='';
+  };
+  r.readAsText(file);
+});
+
+/* ---------- events ---------- */
+app.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,v=b.dataset.v;
+  switch(a){
+  case'home':clearInterval(brkTimer);home();break;case'start':start(v);break;case'adult':adult();break;case'words':words();break;
+  case'sayw':say(WORDS[v].w+'. '+WORDS[v].m);break;
+  case'demo':demo();break;case'dnext':demoI++;demoRender();break;case'dback':demoI--;demoRender();break;case'sayd':say(plain(app.querySelector('.demo').innerText));break;
+  case'go':nextQ();break;
+  case'say':say(play.q.say||plain(play.q.prompt));break;case'sayq':say(play.q.ask.map(x=>x[0]).join(' '));break;
+  case'chunk':chunkTap(+v);break;
+  case'opt':if(play.solved||play.checking)return;if(S.check&&!play.place){app.querySelectorAll('.opt').forEach(x=>x.classList.toggle('pick',x===b));askCheck(v)}else grade(v);break;
+  case'sure':grade(play.sel);break;
+  case'change':{const was=play.sel;if(!isRight(play.q.kind==='pay'?play.given.reduce((x,y)=>x+y,0):was)){play.caughtNow=true}play.checking=false;play.sel=null;$('checkp').innerHTML='';app.querySelectorAll('.opt').forEach(x=>x.classList.remove('pick'));if(S.read)say('Okay. Take another look.');break}
+  case'add':if(!play.solved&&!play.checking&&play.given.length<20){play.given.push(+v);trayRender()}break;
+  case'take':if(!play.solved&&!play.checking){play.given.splice(+v,1);trayRender()}break;
+  case'pay':if(play.solved||play.checking)return;if(S.check&&!play.place)askCheck(play.given.reduce((x,y)=>x+y,0));else payCheck();break;
+  case'help':needHelp();break;case'brk':takeBreak();break;case'back':backFromBreak();break;case'calmx':$('calm').innerHTML='';break;
+  case'next':if(tokens>=10&&!play.place)reward();else nextQ();break;
+  case'newmeter':tokens=0;store.set('tokens',0);play&&play.i<play.total?nextQ():play?realTask():home();break;
+  case'taskyes':P.tasks.unshift({d:new Date().toLocaleDateString(),m:play.mod,text:play.task,done:false});P.tasks=P.tasks.slice(0,40);saveP();reflect();break;
+  case'taskno':reflect();break;
+  case'feel':play.feel=v;app.querySelectorAll('.face').forEach(x=>x.setAttribute('aria-pressed',x===b));break;
+  case'helpd':{const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);on?play.helps.add(v):play.helps.delete(v);break}
+  case'refdone':done();break;
+  case'place':placeStart();break;case'pgo':nextQ();break;
+  case'papply':Object.assign(S.lv,play.place.out);saveS();adult();break;
+  case'newmeter0':tokens=0;store.set('tokens',0);adult();break;
+  case'clear':for(const k in MODS)P[k]={n:0,first:0};P.log=[];P.ans=[];P.tasks=[];saveP();adult();break;
+  case'copy':{const t=summary();const box=$('copyout');const show=()=>{box.innerHTML=`<p class="small">Select all and copy:</p><textarea class="copyt" readonly>${esc(t)}</textarea>`;const ta=box.querySelector('textarea');ta.focus();ta.select()};
+    try{navigator.clipboard.writeText(t).then(()=>{box.innerHTML='<p class="lvup">Copied! Paste it into a progress report or email.</p>'},show)}catch(err){show()}break}
+  case'backup':{const blob=new Blob([JSON.stringify({settings:S,progress:P,tokens},null,2)],{type:'application/json'});const aEl=document.createElement('a');aEl.href=URL.createObjectURL(blob);aEl.download=`gameday-math-backup-${new Date().toISOString().slice(0,10)}.json`;aEl.click();URL.revokeObjectURL(aEl.href);break}
+  case'restore':$('restore-file').click();break;
+  case'calc':calcKey(v);break;
+  }
+});
+app.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.dataset.task!==undefined){P.tasks[+t.dataset.task].done=t.checked;saveP();return}
+  if(t.dataset.op){S.ops[t.dataset.op]=t.checked;if(!S.ops.add&&!S.ops.sub&&!S.ops.mul){S.ops[t.dataset.op]=true;t.checked=true}saveS();return}
+  if(t.id==='s-read')S.read=t.checked;else if(t.id==='s-rate')S.rate=parseFloat(t.value);else if(t.id==='s-n')S.n=+t.value;else if(t.id==='s-help')S.help=t.value;else if(t.id==='s-check')S.check=t.checked;else if(t.id==='s-auto')S.auto=t.checked;else if(t.id==='s-demo')S.demo=t.checked;else if(t.id==='s-ask')S.ask=t.value;
+  else if(t.dataset.lv)S.lv[t.dataset.lv]=+t.value;else return;saveS();
+});
+app.addEventListener('input',e=>{const t=e.target;if(t.id==='s-name'){S.name=t.value.trim();saveS()}else if(t.id==='s-reward'){S.reward=t.value.trim()||'a reward';saveS()}else if(t.id==='s-then'){S.then=t.value.trim()||'a short break';saveS()}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){try{window.speechSynthesis&&window.speechSynthesis.resume()}catch(e){}}});
+window.__gdm={MODS,get play(){return play},S,P};
+home();
+}
+</script>
+</body>
+</html>
