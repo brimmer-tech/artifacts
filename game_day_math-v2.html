@@ -228,7 +228,7 @@ const fmtT=(h,m)=>h+':'+String(m).padStart(2,'0');
 const fmtM=x=>{x=((x%720)+720)%720;const h=Math.floor(x/60),m=x%60;return fmtT(h===0?12:h,m)};
 
 const store={get(k,d){try{const v=localStorage.getItem('gdm-'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('gdm-'+k,JSON.stringify(v))}catch(e){}}};
-const S=Object.assign({read:false,rate:0.9,n:8,help:'after',reward:'10 minutes of free time',then:'a 2-minute break',name:'',check:true,ask:'first3',auto:true,demo:true,lv:{}},store.get('settings',{}));
+const S=Object.assign({read:false,sfx:true,rate:0.9,n:8,help:'after',reward:'10 minutes of free time',then:'a 2-minute break',name:'',check:true,ask:'first3',auto:true,demo:true,lv:{}},store.get('settings',{}));
 S.lv=Object.assign({count:1,pay:1,snack:1,time:1,plan:1,math:1},S.lv);S.ops=Object.assign({add:true,sub:true,mul:true},S.ops||{});
 const P=Object.assign({count:{n:0,first:0},pay:{n:0,first:0},snack:{n:0,first:0},time:{n:0,first:0},plan:{n:0,first:0},math:{n:0,first:0},log:[],ans:[],tasks:[]},store.get('progress',{}));
 ['ans','tasks','log'].forEach(k=>{if(!Array.isArray(P[k]))P[k]=[]});if(!P.plan)P.plan={n:0,first:0};if(!P.math)P.math={n:0,first:0};
@@ -236,6 +236,30 @@ let tokens=store.get('tokens',0),play=null;
 const saveP=()=>store.set('progress',P),saveS=()=>store.set('settings',S);
 
 function say(t){try{const s=window.speechSynthesis;if(!s)return;s.cancel();s.resume();const u=new SpeechSynthesisUtterance(t);u.rate=Number(S.rate)||0.9;s.speak(u)}catch(e){}}
+let audioCtx=null;
+function sfx(type){
+  if(!S.sfx)return;
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC)return;
+    if(!audioCtx)audioCtx=new AC();
+    if(audioCtx.state==='suspended')audioCtx.resume();
+    const now=audioCtx.currentTime;
+    const tone=(freq,start,dur,vol)=>{
+      const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+      o.type='triangle';
+      o.frequency.setValueAtTime(freq,now+start);
+      g.gain.setValueAtTime(0.001,now+start);
+      g.gain.linearRampToValueAtTime(vol,now+start+0.015);
+      g.gain.exponentialRampToValueAtTime(0.001,now+start+dur);
+      o.connect(g);g.connect(audioCtx.destination);
+      o.start(now+start);o.stop(now+start+dur+0.02);
+    };
+    if(type==='ok'){tone(523.25,0,0.16,0.12);tone(659.25,0.09,0.28,0.14)}
+    else if(type==='full'){tone(523.25,0,0.22,0.12);tone(659.25,0.09,0.25,0.12);tone(783.99,0.18,0.35,0.13);tone(1046.5,0.28,0.5,0.14)}
+  }catch(e){}
+}
+
 
 /* ---------- word help (picture glossary) ---------- */
 const WORDS={
@@ -567,6 +591,7 @@ function correct(){
   else play.place.res.push(pl===0&&play.miss===0);
   saveP();
   tokens=Math.min(10,tokens+1);store.set('tokens',tokens);
+  sfx('ok');
   document.querySelectorAll('.opt,.wb,#paybtn').forEach(b=>b.disabled=true);$('calm').innerHTML='';
   const f=$('fb');f.className='fb ok';f.innerHTML=`<b>Yes!</b> ${play.q.explain}${play.caughtNow?' <br>Checking again helped you catch a mistake. Nice work!':''}`;
   document.querySelector('.meter').outerHTML=meter();
@@ -612,7 +637,7 @@ function done(){
   <p>Now: <b>${esc(S.then)}</b></p>${msg?`<div class="lvup">${esc(msg)}</div>`:''}<div class="row"><button class="big" data-a="start" data-v="${play.mod}">Play again</button><button class="ghost" data-a="home">Pick a different mission</button></div></div>`;
   if(S.read)say(`All done! ${st.ind} on your own. Now: ${S.then}. ${msg}`);
 }
-function reward(){app.innerHTML=`<div class="top">${meter()}</div><div class="card center">${ICON.shield}<h2>Hero power is full!</h2><p>You earned:</p><p><b>${esc(S.reward)}</b></p><div class="row"><button class="big" data-a="newmeter">Start a new Hero power meter</button></div></div>`;if(S.read)say('Hero power is full! You earned '+S.reward)}
+function reward(){sfx('full');app.innerHTML=`<div class="top">${meter()}</div><div class="card center">${ICON.shield}<h2>Hero power is full!</h2><p>You earned:</p><p><b>${esc(S.reward)}</b></p><div class="row"><button class="big" data-a="newmeter">Start a new Hero power meter</button></div></div>`;if(S.read)say('Hero power is full! You earned '+S.reward)}
 
 /* ---------- placement check ---------- */
 const ORDER=Object.keys(MODS);
@@ -645,6 +670,7 @@ function adult(){
   <label class="fld">"Then" activity after each session<input type="text" id="s-then" value="${esc(S.then)}" maxlength="40"></label>
   <label class="fld">Reward for a full Hero power meter<input type="text" id="s-reward" value="${esc(S.reward)}" maxlength="60"></label>
   <label class="fld">Questions per mission<select id="s-n">${[5,8,10].map(n=>`<option ${S.n===n?'selected':''}>${n}</option>`).join('')}</select></label>
+  <label class="fld">Sound effects (chimes)<input type="checkbox" id="s-sfx" ${S.sfx?'checked':''}></label>
   <label class="fld">Read every question out loud<input type="checkbox" id="s-read" ${S.read?'checked':''}></label>
   <label class="fld">Voice reading speed<select id="s-rate"><option value="0.75" ${Number(S.rate)===0.75?'selected':''}>Slower (0.75×)</option><option value="0.9" ${Number(S.rate)===0.9?'selected':''}>Normal (0.9×)</option><option value="1.05" ${Number(S.rate)===1.05?'selected':''}>Faster (1.05×)</option></select></label>
   <label class="fld">Show the "watch me" example first<input type="checkbox" id="s-demo" ${S.demo?'checked':''}></label>
@@ -782,7 +808,7 @@ app.addEventListener('change',e=>{
   const t=e.target;
   if(t.dataset.task!==undefined){P.tasks[+t.dataset.task].done=t.checked;saveP();return}
   if(t.dataset.op){S.ops[t.dataset.op]=t.checked;if(!S.ops.add&&!S.ops.sub&&!S.ops.mul){S.ops[t.dataset.op]=true;t.checked=true}saveS();return}
-  if(t.id==='s-read')S.read=t.checked;else if(t.id==='s-rate')S.rate=parseFloat(t.value);else if(t.id==='s-n')S.n=+t.value;else if(t.id==='s-help')S.help=t.value;else if(t.id==='s-check')S.check=t.checked;else if(t.id==='s-auto')S.auto=t.checked;else if(t.id==='s-demo')S.demo=t.checked;else if(t.id==='s-ask')S.ask=t.value;
+  if(t.id==='s-sfx')S.sfx=t.checked;else if(t.id==='s-read')S.read=t.checked;else if(t.id==='s-rate')S.rate=parseFloat(t.value);else if(t.id==='s-n')S.n=+t.value;else if(t.id==='s-help')S.help=t.value;else if(t.id==='s-check')S.check=t.checked;else if(t.id==='s-auto')S.auto=t.checked;else if(t.id==='s-demo')S.demo=t.checked;else if(t.id==='s-ask')S.ask=t.value;
   else if(t.dataset.lv)S.lv[t.dataset.lv]=+t.value;else return;saveS();
 });
 app.addEventListener('input',e=>{const t=e.target;if(t.id==='s-name'){S.name=t.value.trim();saveS()}else if(t.id==='s-reward'){S.reward=t.value.trim()||'a reward';saveS()}else if(t.id==='s-then'){S.then=t.value.trim()||'a short break';saveS()}});
