@@ -20,7 +20,7 @@
     --key-fg: #ffffff;
     --key-sh: #381400;
     --label-fg: rgba(0, 0, 0, 0.52);
-    --stage-bg: #f3e4d8;
+    --stage-bg: #08090c;
   }
   @media (prefers-color-scheme: dark) {
     :root {
@@ -28,7 +28,7 @@
       --ink: #eceef2;
       --soft: #a3a7b0;
       --card: #1c1e24;
-      --stage-bg: #261b14;
+      --stage-bg: #08090c;
     }
   }
   * { box-sizing: border-box; min-width: 0; }
@@ -90,12 +90,31 @@
     box-shadow:
       inset 0 2px 1px rgba(255, 255, 255, 0.5),
       inset 0 -8px 16px rgba(0, 0, 0, 0.22),
-      0 26px 48px -16px rgba(0, 0, 0, 0.52),
-      0 4px 12px rgba(0, 0, 0, 0.16);
+      0 0 0 1px rgba(255, 255, 255, 0.14),
+      0 28px 56px -14px rgba(0, 0, 0, 0.85),
+      0 6px 18px rgba(0, 0, 0, 0.55);
     user-select: none;
     -webkit-user-select: none;
     touch-action: none;
     transition: background 0.25s ease, box-shadow 0.2s ease;
+  }
+  .dev.dragover {
+    outline: 3px dashed rgba(255, 255, 255, 0.85);
+    outline-offset: 8px;
+  }
+
+  /* Top Hardware: Lock Switch & 3.5mm Jack */
+  .lockw {
+    position: absolute;
+    left: 42px;
+    top: -13px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font: 700 11px 'Outfit', sans-serif;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.72);
   }
   .dev.dragover {
     outline: 4px dashed var(--ink);
@@ -449,65 +468,78 @@
     box-shadow: 0 0 9px #7dff6a;
   }
 
-  /* Quick-Tap 5 Shell Color Swatches */
-  .swatches {
+  /* White Control Tabs Below Device on Black Stage */
+  .stage-tabs {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     justify-content: center;
-    gap: 10px;
-    margin: 22px auto 0;
-    max-width: 420px;
+    gap: 12px;
+    margin: 26px auto 0;
+    max-width: 520px;
   }
-  .swatch {
+  .color-tab {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
-    padding: 7px 12px;
+    gap: 10px;
+    padding: 8px 14px;
     border-radius: 999px;
-    border: 2px solid transparent;
-    background: var(--card);
-    color: var(--ink);
-    font: 600 12px/1 'Outfit', sans-serif;
-    cursor: pointer;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
-    transition: transform 0.12s ease, border-color 0.15s ease;
+    background: #ffffff;
+    color: #16171b;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
   }
-  .swatch:hover { transform: translateY(-1px); }
-  .swatch.active { border-color: var(--ink); }
-  .swatch i {
-    width: 14px;
-    height: 14px;
+  .color-tab-label {
+    font: 700 12px/1 'Outfit', sans-serif;
+    letter-spacing: 0.03em;
+    color: #5a5d66;
+    text-transform: uppercase;
+  }
+  .swatches {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .swatch {
+    width: 22px;
+    height: 22px;
+    padding: 0;
     border-radius: 50%;
-    display: block;
-    border: 1px solid rgba(0, 0, 0, 0.25);
+    border: 2px solid rgba(22, 23, 27, 0.22);
+    background: transparent;
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.12s ease, box-shadow 0.15s ease, border-color 0.15s ease;
   }
+  .swatch:hover { transform: scale(1.12); }
+  .swatch.active {
+    border-color: #16171b;
+    box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #16171b;
+  }
+  .swatch[data-color="White"] {
+    border-color: rgba(22, 23, 27, 0.48);
+  }
+  .swatch:focus-visible { outline: 2px solid #16171b; outline-offset: 3px; }
 
-  /* Local Music Loader */
-  .stage-actions {
-    display: flex;
-    justify-content: center;
-    margin: 14px auto 0;
-  }
   .load-btn {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 9px 18px;
+    padding: 11px 18px;
     border-radius: 999px;
-    border: 2px solid var(--body);
-    background: var(--card);
-    color: var(--ink);
+    border: 0;
+    background: #ffffff;
+    color: #16171b;
     font: 700 13px/1 'Outfit', sans-serif;
     cursor: pointer;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
-    transition: transform 0.12s ease, background-color 0.15s ease, color 0.15s ease;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+    transition: transform 0.12s ease, background-color 0.15s ease;
   }
   .load-btn:hover {
     transform: translateY(-1px);
-    background: var(--body);
-    color: #ffffff;
+    background: #f0f2f5;
   }
   .load-btn:active { transform: translateY(1px); }
+  .load-btn:focus-visible { outline: 2px solid #ffffff; outline-offset: 3px; }
 
   /* How To Use Section */
   .help {
@@ -578,9 +610,11 @@
     </div>
   </div>
 
-  <div class="swatches" id="swatches" role="group" aria-label="Pocket Deck shell color"></div>
-
-  <div class="stage-actions">
+  <div class="stage-tabs">
+    <div class="color-tab" role="group" aria-label="Pocket Deck shell color">
+      <span class="color-tab-label">Color</span>
+      <div class="swatches" id="swatches"></div>
+    </div>
     <button type="button" class="load-btn" id="loadMusicBtn">+ Load My Music</button>
     <input type="file" id="musicInput" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac" multiple hidden>
     <audio id="localAudio" crossorigin="anonymous" playsinline></audio>
@@ -1588,7 +1622,6 @@
 
   function apply() {
     const th = THEMES[S.color] || THEMES['Burnt Orange'];
-    const dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
     const rs = document.documentElement.style;
     rs.setProperty('--body', th.body);
     rs.setProperty('--body-hi', th.hi);
@@ -1597,7 +1630,6 @@
     rs.setProperty('--key-fg', th.keyFg);
     rs.setProperty('--key-sh', th.keySh);
     rs.setProperty('--label-fg', th.label);
-    rs.setProperty('--stage-bg', dark ? th.stageD : th.stageL);
 
     const l = $('lcd');
     l.classList.toggle('green', S.tint === 'Green');
@@ -1609,7 +1641,7 @@
   function renderSwatches() {
     const box = $('swatches');
     box.innerHTML = Object.entries(THEMES).map(([name, th]) =>
-      `<button type="button" class="swatch${S.color === name ? ' active' : ''}" data-color="${esc(name)}"><i style="background:${th.body}"></i>${esc(name)}</button>`
+      `<button type="button" class="swatch${S.color === name ? ' active' : ''}" data-color="${esc(name)}" title="${esc(name)}" aria-label="${esc(name)}" style="background:${th.body}"></button>`
     ).join('');
   }
 
