@@ -962,14 +962,53 @@
   // =========================================================================
   // 3. WEB AUDIO SYNTHESIS ENGINE + LOCAL <audio> ROUTING
   // =========================================================================
-  const localAudio = $('localAudio');
-  let ac = null, master = null, an = null, noiseBuf = null, mediaSrc = null;
+  let localAudio = $('localAudio');
+  let ac = null, master = null, an = null, noiseBuf = null, mediaSrc = null, silentBuf = null;
 
-  function audio() {
-    if (ac) {
-      if (ac.state === 'suspended') ac.resume();
-      return;
+  function bindLocalAudio(el) {
+    el.addEventListener('ended', () => {
+      if (cur() && cur().engine === 'local' && P.playing) ended();
+    });
+    el.addEventListener('loadedmetadata', () => {
+      const tr = cur();
+      if (tr && tr.engine === 'local' && Number.isFinite(el.duration) && el.duration > 0) {
+        tr.g.len = el.duration;
+      }
+    });
+  }
+  bindLocalAudio(localAudio);
+
+  function playSilentTick() {
+    if (!ac || ac.state === 'closed') return;
+    try {
+      if (!silentBuf) silentBuf = ac.createBuffer(1, 1, ac.sampleRate || 44100);
+      const src = ac.createBufferSource();
+      src.buffer = silentBuf;
+      src.connect(ac.destination);
+      src.start(0);
+    } catch (e) {}
+  }
+
+  function handleSleepInterruption() {
+    let changed = false;
+    if (P.playing) {
+      P.off = elapsed();
+      P.playing = false;
+      clearInterval(P.timer);
+      stopBus();
+      if (localAudio && !localAudio.paused) {
+        try { localAudio.pause(); } catch (e) {}
+      }
+      changed = true;
     }
+    if (BL.playing) {
+      blStop();
+      changed = true;
+    }
+    if (changed) render();
+  }
+
+  function initAudioContext(forceFreshLocal) {
     const Ctx = window.AudioContext || window.webkitAudioContext;
     ac = new Ctx();
     master = ac.createGain();
@@ -979,18 +1018,108 @@
     an.connect(ac.destination);
     setVol();
 
+    if (forceFreshLocal && localAudio && localAudio.parentNode) {
+      const prevSrc = localAudio.src;
+      const fresh = document.createElement('audio');
+      fresh.id = 'localAudio';
+      fresh.crossOrigin = 'anonymous';
+      fresh.playsInline = true;
+      if (prevSrc) fresh.src = prevSrc;
+      localAudio.pause();
+      localAudio.parentNode.replaceChild(fresh, localAudio);
+      localAudio = fresh;
+      bindLocalAudio(localAudio);
+      mediaSrc = null;
+    }
+
     if (localAudio && !mediaSrc) {
       try {
         mediaSrc = ac.createMediaElementSource(localAudio);
         mediaSrc.connect(master);
       } catch (e) {}
     }
+
+    silentBuf = ac.createBuffer(1, 1, ac.sampleRate || 44100);
     noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
     const d = noiseBuf.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+
+    ac.onstatechange = () => {
+      if (ac && ac.state === 'interrupted') handleSleepInterruption();
+    };
   }
 
-  const setVol = () => master && master.gain.setTargetAtTime(S.vol * S.vol * 0.9, ac.currentTime, 0.02);
+  function rebuildAudioContext() {
+    if (ac) {
+      const old = ac;
+      ac.onstatechange = null;
+      ac = null; master = null; an = null; noiseBuf = null; silentBuf = null; mediaSrc = null;
+      try { old.close(); } catch (e) {}
+    }
+    initAudioContext(true);
+  }
+
+  function ensureAudioRunning() {
+    if (!ac || ac.state === 'closed') {
+      initAudioContext(!!mediaSrc);
+    }
+    if (ac.state !== 'running') {
+      playSilentTick();
+      let p;
+      try {
+        p = ac.resume();
+      } catch (e) {
+        rebuildAudioContext();
+        playSilentTick();
+        try { p = ac.resume(); } catch (err) { return Promise.resolve(); }
+      }
+      if (p && typeof p.then === 'function') {
+        return p.then(() => {
+          if (!ac || ac.state === 'interrupted' || ac.state === 'closed') {
+            rebuildAudioContext();
+            playSilentTick();
+            return ac.resume().catch(() => {});
+          }
+          playSilentTick();
+        }).catch(() => {
+          rebuildAudioContext();
+          playSilentTick();
+          return ac.resume().catch(() => {});
+        });
+      }
+    }
+    return Promise.resolve();
+  }
+
+  function unlockAudio() {
+    if (ac && ac.state !== 'running') {
+      ensureAudioRunning();
+    }
+  }
+
+  function audio() {
+    return ensureAudioRunning();
+  }
+
+  // Wake iOS CoreAudio synchronously on any user gesture
+  ['pointerdown', 'touchstart', 'click', 'keydown'].forEach(ev => {
+    window.addEventListener(ev, unlockAudio, { capture: true, passive: true });
+  });
+
+  // Cleanly pause on iPhone sleep/lock and attempt resume on wake
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      handleSleepInterruption();
+    } else if (ac && ac.state !== 'running') {
+      ac.resume().catch(() => {});
+    }
+  });
+  window.addEventListener('pagehide', handleSleepInterruption);
+  window.addEventListener('pageshow', () => {
+    if (ac && ac.state !== 'running') ac.resume().catch(() => {});
+  });
+
+  const setVol = () => master && ac && ac.state !== 'closed' && master.gain.setTargetAtTime(S.vol * S.vol * 0.9, ac.currentTime, 0.02);
   const hz = m => 440 * Math.pow(2, (m - 69) / 12);
 
   function tone(bus, type, midi, t, dur, v, lp) {
@@ -1145,7 +1274,7 @@
 
   function start(off) {
     blStop();
-    audio();
+    const resumeP = ensureAudioRunning();
     clearInterval(P.timer);
     stopBus();
     const tr = cur();
@@ -1157,7 +1286,13 @@
       try { localAudio.currentTime = safeOff; } catch (e) {}
       P.off = safeOff;
       P.playing = true;
-      localAudio.play().catch(() => { P.playing = false; toast('Tap Play again'); render(); });
+      localAudio.play().catch(() => {
+        ensureAudioRunning().then(() => {
+          if (P.playing && cur() === tr) {
+            localAudio.play().catch(() => { P.playing = false; toast('Tap Play again'); render(); });
+          }
+        });
+      });
       render();
       return;
     }
@@ -1166,10 +1301,27 @@
     P.bus = ac.createGain();
     P.bus.connect(master);
     const sd = tr.g.sd;
-    P.t0 = ac.currentTime + 0.05 - safeOff;
+    const startTimeAtCall = ac.currentTime;
+    P.t0 = startTimeAtCall + 0.05 - safeOff;
     P.i = Math.ceil(safeOff / sd - 1e-6);
     P.playing = true;
+
+    if (resumeP && typeof resumeP.then === 'function') {
+      resumeP.then(() => {
+        if (!P.playing || cur() !== tr || !ac) return;
+        if (!P.bus || P.bus.context !== ac) {
+          P.bus = ac.createGain();
+          P.bus.connect(master);
+        }
+        if (ac.currentTime <= startTimeAtCall + 0.001) {
+          P.t0 = ac.currentTime + 0.05 - safeOff;
+          P.i = Math.ceil(safeOff / sd - 1e-6);
+        }
+      });
+    }
+
     P.timer = setInterval(() => {
+      if (!ac || ac.state !== 'running') return;
       const total = tr.g.totalSteps;
       while (P.i < total && P.t0 + P.i * sd < ac.currentTime + 0.15) {
         const st = P.t0 + P.i * sd;
@@ -1227,12 +1379,6 @@
     P.q = q; P.qi = i; P.off = 0; start(0); openNow();
   }
 
-  localAudio.addEventListener('ended', () => { if (cur() && cur().engine === 'local' && P.playing) ended(); });
-  localAudio.addEventListener('loadedmetadata', () => {
-    const tr = cur();
-    if (tr && tr.engine === 'local' && Number.isFinite(localAudio.duration) && localAudio.duration > 0) tr.g.len = localAudio.duration;
-  });
-
   // =========================================================================
   // 5. ON-DEVICE 16-STEP BEAT LAB
   // =========================================================================
@@ -1262,15 +1408,31 @@
 
   function blStart() {
     pause();
-    audio();
+    const resumeP = ensureAudioRunning();
     blStop();
     BL.bus = ac.createGain();
     BL.bus.connect(master);
     BL.playing = true;
     BL.playStep = 0;
-    BL.nextT = ac.currentTime + 0.04;
+    const startTimeAtCall = ac.currentTime;
+    BL.nextT = startTimeAtCall + 0.04;
     let curStep = 0;
+
+    if (resumeP && typeof resumeP.then === 'function') {
+      resumeP.then(() => {
+        if (!BL.playing || !ac) return;
+        if (!BL.bus || BL.bus.context !== ac) {
+          BL.bus = ac.createGain();
+          BL.bus.connect(master);
+        }
+        if (ac.currentTime <= startTimeAtCall + 0.001) {
+          BL.nextT = ac.currentTime + 0.04;
+        }
+      });
+    }
+
     BL.timer = setInterval(() => {
+      if (!ac || ac.state !== 'running') return;
       const sd = 60 / BL.bpm / 4;
       const kit = KIT_MAP[BL.kit] || 'boombap';
       const sw = SWING_MAP[BL.swingName] ?? 0.2;
