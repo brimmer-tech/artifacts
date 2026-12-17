@@ -252,7 +252,7 @@ td:first-child{font-weight:600}
 <g class="part cooler" data-id="cooler" filter="url(#lift)">
 <rect x="258" y="58" width="134" height="134" rx="8" fill="url(#fins)"/>
 <path d="M270 186C246 186 246 64 270 64M380 186C404 186 404 64 380 64" fill="none" stroke="url(#gCopper)" stroke-width="7" stroke-linecap="round"/>
-<g transform="translate(325 125) scale(1.1)"><use href="#fanF"/><use href="#fanB" class="blades cf"/></g>
+<g transform="translate(325 125) scale(1.1)"><use href="#fanF"/><g class="blades cf"><use href="#fanB"/></g></g>
 <rect class="hit" x="254" y="54" width="142" height="142" rx="9"/>
 <text class="lbl" x="262" y="214">CPU cooler</text>
 </g>
@@ -283,8 +283,8 @@ td:first-child{font-weight:600}
 <rect x="160" y="286" width="252" height="80" rx="10" fill="url(#gDark)" stroke="#5a6771" stroke-width="1.5"/>
 <path d="M160 300L196 286H240L200 366H170ZM378 286H412V320Z" fill="#3a4651"/>
 <rect class="rgb" x="170" y="289" width="232" height="4" rx="2"/>
-<g transform="translate(232 328) scale(.64)"><use href="#fanF"/><use href="#fanB" class="blades"/></g>
-<g transform="translate(332 328) scale(.64)"><use href="#fanF"/><use href="#fanB" class="blades"/></g>
+<g transform="translate(232 328) scale(.64)"><use href="#fanF"/><g class="blades"><use href="#fanB"/></g></g>
+<g transform="translate(332 328) scale(.64)"><use href="#fanF"/><g class="blades"><use href="#fanB"/></g></g>
 <rect x="148" y="300" width="12" height="60" rx="2" fill="url(#gMetal)"/>
 <rect class="hit" x="146" y="282" width="270" height="94" rx="10"/>
 <text class="lbl" x="200" y="398">GPU (graphics card)</text>
@@ -296,9 +296,9 @@ td:first-child{font-weight:600}
 <text class="lbl" x="440" y="440">BIOS chip + battery</text>
 </g>
 <g class="part" data-id="fans" filter="url(#lift)">
-<g transform="translate(80 120)"><use href="#fanF"/><use href="#fanB" class="blades cf"/></g>
-<g transform="translate(680 100)"><use href="#fanF"/><use href="#fanB" class="blades cf"/></g>
-<g transform="translate(680 215)"><use href="#fanF"/><use href="#fanB" class="blades cf"/></g>
+<g transform="translate(80 120)"><use href="#fanF"/><g class="blades cf"><use href="#fanB"/></g></g>
+<g transform="translate(680 100)"><use href="#fanF"/><g class="blades cf"><use href="#fanB"/></g></g>
+<g transform="translate(680 215)"><use href="#fanF"/><g class="blades cf"><use href="#fanB"/></g></g>
 <rect class="hit" x="28" y="68" width="104" height="104" rx="12"/><rect class="hit" x="628" y="48" width="104" height="219" rx="12"/>
 <text class="lbl" x="34" y="194">Exhaust fan</text><text class="lbl" x="632" y="288">Intake fans</text>
 </g>
@@ -315,7 +315,7 @@ td:first-child{font-weight:600}
 <path d="M330 452C330 430 560 440 552 228" fill="none" stroke="#0b0d0f" stroke-width="10" stroke-linecap="round"/>
 <path d="M300 452C300 400 380 330 398 300" fill="none" stroke="#0b0d0f" stroke-width="6" stroke-linecap="round"/>
 <rect x="20" y="450" width="330" height="92" rx="8" fill="url(#gDark)" stroke="#4b5963" stroke-width="2"/>
-<g transform="translate(112 496) scale(.78)"><use href="#fanB" class="blades"/></g>
+<g transform="translate(112 496) scale(.78)"><g class="blades"><use href="#fanB"/></g></g>
 <circle cx="112" cy="496" r="40" fill="url(#grille)" stroke="#6b7a84" stroke-width="3"/>
 <rect x="196" y="466" width="138" height="60" rx="4" fill="#e8edf0"/>
 <text x="206" y="490" font-family="Space Grotesk,sans-serif" font-weight="700" font-size="15" fill="#06222e">POWER SUPPLY</text>
@@ -376,7 +376,7 @@ td:first-child{font-weight:600}
 <rect x="318" y="98" width="104" height="104" rx="8" fill="url(#gCopper)"/>
 <rect x="598" y="56" width="98" height="26" rx="3" fill="url(#fins)"/>
 <circle cx="645" cy="145" r="60" fill="url(#gDark)" stroke="#5b6a74" stroke-width="2"/>
-<g transform="translate(645 145) scale(1.02)"><use href="#fanB" class="blades cf"/></g>
+<g transform="translate(645 145) scale(1.02)"><g class="blades cf"><use href="#fanB"/></g></g>
 <rect class="hit" x="314" y="52" width="400" height="156" rx="10"/>
 <text class="lbl" x="440" y="60">Heat pipe + blower fan</text>
 </g>
@@ -496,7 +496,7 @@ td:first-child{font-weight:600}
 <g font-family="Space Grotesk,sans-serif" font-weight="700" font-size="16" fill="#9cc0cc" text-anchor="middle"><text x="200" y="552">FRONT</text><text x="560" y="552">BACK</text></g>
 <rect x="70" y="20" width="260" height="510" rx="16" fill="url(#gDark)" stroke="#5b6a74" stroke-width="2" filter="url(#lift)"/>
 <g class="part" data-id="fans">
-<g opacity=".55"><g transform="translate(200 250) scale(.95)"><use href="#fanF"/><use href="#fanB" class="blades cf"/></g><g transform="translate(200 400) scale(.95)"><use href="#fanF"/><use href="#fanB" class="blades cf"/></g></g>
+<g opacity=".55"><g transform="translate(200 250) scale(.95)"><use href="#fanF"/><g class="blades cf"><use href="#fanB"/></g></g><g transform="translate(200 400) scale(.95)"><use href="#fanF"/><g class="blades cf"><use href="#fanB"/></g></g></g>
 <rect x="90" y="130" width="220" height="380" rx="10" fill="url(#grille)" stroke="#3d4b55" stroke-width="2"/>
 <rect class="hit" x="86" y="126" width="228" height="388" rx="11"/>
 <text class="lbl" x="150" y="330">Intake fans</text>
@@ -522,7 +522,7 @@ td:first-child{font-weight:600}
 <text class="lbl" x="440" y="258">Back ports</text>
 </g>
 <g class="part" data-id="fans">
-<g transform="translate(600 120) scale(.95)"><use href="#fanF"/><use href="#fanB" class="blades cf"/></g>
+<g transform="translate(600 120) scale(.95)"><use href="#fanF"/><g class="blades cf"><use href="#fanB"/></g></g>
 <rect class="hit" x="548" y="68" width="104" height="104" rx="12"/>
 <text class="lbl" x="560" y="190">Exhaust fan</text>
 </g>
@@ -536,7 +536,7 @@ td:first-child{font-weight:600}
 </g>
 <g class="part" data-id="psu" filter="url(#liftS)">
 <rect x="442" y="420" width="236" height="96" rx="6" fill="#1a2025" stroke="#4b5963"/>
-<g transform="translate(610 468) scale(.72)"><use href="#fanB" class="blades"/></g><circle cx="610" cy="468" r="36" fill="url(#grille)" stroke="#6b7a84" stroke-width="3"/>
+<g transform="translate(610 468) scale(.72)"><g class="blades"><use href="#fanB"/></g></g><circle cx="610" cy="468" r="36" fill="url(#grille)" stroke="#6b7a84" stroke-width="3"/>
 <rect x="458" y="448" width="44" height="34" rx="4" fill="#0b0d0f" stroke="#6b7a84"/><g fill="#6b7a84"><rect x="468" y="460" width="4" height="10"/><rect x="478" y="460" width="4" height="10"/><rect x="488" y="460" width="4" height="10"/></g>
 <rect x="512" y="452" width="18" height="26" rx="3" fill="#0b0d0f"/><rect x="515" y="455" width="12" height="11" rx="2" fill="#d33"/>
 <rect class="hit" x="438" y="416" width="244" height="104" rx="7"/>
