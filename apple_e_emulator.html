@@ -1,0 +1,2787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Apple //e Emulator — Instant-Boot Clean-Room Edition</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=VT323&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --apple-beige: #d8d1c2;
+      --apple-beige-dark: #bfb6a3;
+      --apple-beige-light: #eae4d7;
+      --apple-charcoal: #222326;
+      --crt-bezel: #16171a;
+      --led-power: #38e54d;
+      --led-disk: #ff3b30;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 50% 0%, #2b2d33 0%, #16171b 70%, #0e0f12 100%);
+      color: #e5e7eb;
+      min-height: 100vh;
+      margin: 0;
+      overflow-x: hidden;
+    }
+
+    /* Authentic Apple //e Platinum/Beige Hardware Frame */
+    .apple-chassis {
+      background: linear-gradient(165deg, var(--apple-beige-light) 0%, var(--apple-beige) 45%, var(--apple-beige-dark) 100%);
+      box-shadow:
+        0 25px 60px rgba(0, 0, 0, 0.65),
+        inset 0 2px 3px rgba(255, 255, 255, 0.75),
+        inset 0 -3px 6px rgba(0, 0, 0, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+    }
+
+    .crt-recess {
+      background: linear-gradient(145deg, #0d0e10 0%, #1d1f24 100%);
+      box-shadow:
+        inset 0 6px 18px rgba(0, 0, 0, 0.9),
+        0 2px 1px rgba(255, 255, 255, 0.45);
+    }
+
+    .crt-wrapper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #050805;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow:
+        inset 0 0 40px rgba(0, 0, 0, 0.85),
+        0 0 0 2px #0a0a0c;
+      cursor: text;
+    }
+
+    #crtCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+    }
+
+    /* Optional Scanlines & CRT Glass Overlay */
+    .crt-scanlines {
+      pointer-events: none;
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        rgba(18, 16, 16, 0) 50%,
+        rgba(0, 0, 0, 0.28) 50%
+      );
+      background-size: 100% 4px;
+      opacity: 0.85;
+      transition: opacity 0.2s ease;
+    }
+
+    .crt-scanlines.off {
+      opacity: 0;
+    }
+
+    .crt-vignette {
+      pointer-events: none;
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        circle at 50% 50%,
+        rgba(255, 255, 255, 0.03) 0%,
+        rgba(0, 0, 0, 0.08) 70%,
+        rgba(0, 0, 0, 0.48) 100%
+      );
+      border-radius: 14px;
+    }
+
+    /* Hardware Buttons */
+    .hw-btn {
+      background: linear-gradient(180deg, #3a3d45 0%, #26282e 100%);
+      color: #e4e6eb;
+      border: 1px solid #4c505b;
+      box-shadow:
+        0 2px 4px rgba(0, 0, 0, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.15);
+      transition: all 0.12s ease;
+      user-select: none;
+    }
+    .hw-btn:hover {
+      background: linear-gradient(180deg, #454953 0%, #2f3239 100%);
+      color: #ffffff;
+    }
+    .hw-btn:active {
+      transform: translateY(1px);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+    }
+    .hw-btn.active {
+      background: linear-gradient(180deg, #1f6f43 0%, #154d2e 100%);
+      border-color: #34d399;
+      color: #ecfdf5;
+      box-shadow: 0 0 10px rgba(52, 211, 153, 0.3);
+    }
+    .hw-btn.active-amber {
+      background: linear-gradient(180deg, #8a5314 0%, #63390a 100%);
+      border-color: #fbbf24;
+      color: #fffbeb;
+      box-shadow: 0 0 10px rgba(251, 191, 36, 0.3);
+    }
+    .hw-btn.active-color {
+      background: linear-gradient(180deg, #2b4c8c 0%, #1d3563 100%);
+      border-color: #60a5fa;
+      color: #eff6ff;
+      box-shadow: 0 0 10px rgba(96, 165, 250, 0.3);
+    }
+
+    /* LEDs */
+    .led-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 9999px;
+      transition: all 0.1s ease;
+    }
+    .led-power-on {
+      background: var(--led-power);
+      box-shadow: 0 0 8px var(--led-power), inset 0 1px 2px rgba(255,255,255,0.6);
+    }
+    .led-disk-off {
+      background: #4a1c1a;
+      box-shadow: inset 0 1px 2px rgba(0,0,0,0.8);
+    }
+    .led-disk-on {
+      background: var(--led-disk);
+      box-shadow: 0 0 10px var(--led-disk), 0 0 18px rgba(255, 59, 48, 0.6);
+    }
+
+    /* Rainbow Apple Stripe Badge */
+    .apple-rainbow {
+      display: flex;
+      flex-direction: column;
+      width: 16px;
+      height: 18px;
+      border-radius: 3px;
+      overflow: hidden;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.3);
+    }
+    .apple-rainbow span {
+      flex: 1;
+      display: block;
+    }
+
+    /* Hidden input for mobile/iPad keyboard focus */
+    #mobileKeyInput {
+      position: fixed;
+      top: -100px;
+      left: -100px;
+      opacity: 0;
+      pointer-events: none;
+      font-size: 16px; /* Prevents iOS zoom */
+    }
+
+    /* Custom scrollbar for Disk II drawer & Cheat Sheet */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #181a1f;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #3d424d;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #525866;
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+  <!-- Hidden input to reliably summon mobile/iPad virtual keyboards -->
+  <input id="mobileKeyInput" type="text" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" aria-label="Apple IIe Keyboard Input" />
+
+  <!-- Top Studio Header -->
+  <header class="w-full max-w-6xl mx-auto px-3 sm:px-6 pt-3 pb-2 flex flex-wrap items-center justify-between gap-2">
+    <div class="flex items-center gap-2.5">
+      <div class="apple-rainbow" aria-hidden="true">
+        <span style="background:#61bb46"></span>
+        <span style="background:#fdb827"></span>
+        <span style="background:#f5821f"></span>
+        <span style="background:#e03a3e"></span>
+        <span style="background:#963d97"></span>
+        <span style="background:#009ddc"></span>
+      </div>
+      <div>
+        <h1 class="text-sm sm:text-base font-bold tracking-wide text-stone-100 leading-tight">
+          APPLE <span class="font-mono text-emerald-400">//e</span> <span class="font-normal text-stone-400 text-xs hidden sm:inline">CLEAN-ROOM EMULATOR</span>
+        </h1>
+        <p class="text-[11px] text-stone-400 leading-tight">65C02 CPU • Applesoft BASIC • Lo-Res / Hi-Res • 1-Bit Audio</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1.5 sm:gap-2">
+      <button id="btnCheatSheet" class="hw-btn px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5" title="BASIC & Monitor Reference">
+        <span>?</span><span class="hidden sm:inline">Cheat Sheet</span>
+      </button>
+      <button id="btnToggleDisk" class="hw-btn px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5" title="Toggle Virtual Disk II Library">
+        <span>💾</span><span>Disk II</span>
+      </button>
+      <button id="btnToggleKeypad" class="hw-btn px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5" title="Toggle Quick-Key Bar">
+        <span>⌨️</span><span class="hidden sm:inline">Keys</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 w-full max-w-6xl mx-auto px-3 sm:px-6 pb-6 flex flex-col lg:flex-row gap-4 items-start justify-center">
+
+    <!-- Left / Center: Apple //e Hardware Unit -->
+    <section class="w-full lg:flex-1 flex flex-col gap-3">
+      <!-- Vintage Beige Hardware Chassis -->
+      <div id="appleChassis" class="apple-chassis rounded-2xl p-3 sm:p-5">
+        <!-- Chassis Top Bezel Strip -->
+        <div class="flex items-center justify-between mb-2.5 px-1">
+          <div class="flex items-center gap-3">
+            <div class="flex items-center gap-1.5 bg-stone-800/85 px-2.5 py-1 rounded-md border border-stone-600/50 shadow-inner">
+              <div id="ledPower" class="led-dot led-power-on"></div>
+              <span class="text-[10px] font-bold tracking-widest text-stone-300 uppercase">Power</span>
+            </div>
+            <div class="flex items-center gap-1.5 bg-stone-800/85 px-2.5 py-1 rounded-md border border-stone-600/50 shadow-inner">
+              <div id="ledDisk" class="led-dot led-disk-off"></div>
+              <span class="text-[10px] font-bold tracking-widest text-stone-300 uppercase">Disk II</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="statusBadge" class="text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-stone-800/80 text-emerald-400 border border-stone-600/50">
+              BASIC READY
+            </span>
+          </div>
+        </div>
+
+        <!-- Recessed CRT Screen -->
+        <div class="crt-recess rounded-2xl p-2 sm:p-3">
+          <div id="crtWrapper" class="crt-wrapper" tabindex="0" role="application" aria-label="Apple IIe CRT Display. Click or tap to type.">
+            <canvas id="crtCanvas" width="560" height="384"></canvas>
+            <div id="crtScanlines" class="crt-scanlines"></div>
+            <div class="crt-vignette"></div>
+          </div>
+        </div>
+
+        <!-- Chassis Bottom Hardware Controls -->
+        <div class="mt-3 flex flex-wrap items-center justify-between gap-2 px-1">
+          <!-- Display Mode Selector -->
+          <div class="flex items-center gap-1 bg-stone-900/20 p-1 rounded-xl border border-stone-600/25">
+            <button id="modeGreen" class="hw-btn active px-2.5 py-1 rounded-lg text-[11px] font-semibold">Green</button>
+            <button id="modeAmber" class="hw-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold">Amber</button>
+            <button id="modeColor" class="hw-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold">Color</button>
+          </div>
+
+          <!-- Utility Toggles -->
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="btnScanlines" class="hw-btn active px-2.5 py-1 rounded-lg text-[11px] font-medium" title="Toggle CRT Scanlines">Scanlines</button>
+            <button id="btnSound" class="hw-btn active px-2.5 py-1 rounded-lg text-[11px] font-medium" title="Toggle 1-Bit Speaker">🔊 Sound</button>
+            <button id="btnTurbo" class="hw-btn px-2.5 py-1 rounded-lg text-[11px] font-medium" title="Toggle Turbo Execution Speed">⚡ Turbo</button>
+            <button id="btnMonitor" class="hw-btn px-2.5 py-1 rounded-lg text-[11px] font-medium" title="Enter 65C02 Machine Language Monitor (CALL -151)">* Monitor</button>
+            <button id="btnReset" class="hw-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-amber-300" title="Cold Reset Apple //e">↺ Reset</button>
+            <button id="btnFullscreen" class="hw-btn px-2.5 py-1 rounded-lg text-[11px] font-medium" title="Fullscreen CRT">⛶</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Compact Mobile / iPad Quick-Key Bar -->
+      <div id="quickKeyBar" class="bg-stone-900/90 border border-stone-700/70 rounded-xl p-2 flex flex-wrap items-center justify-between gap-1.5 shadow-lg">
+        <div class="flex flex-wrap items-center gap-1">
+          <button data-key="ESC" class="hw-btn px-2.5 py-1.5 rounded-lg text-xs font-mono font-bold">ESC</button>
+          <button data-key="CTRLC" class="hw-btn px-2.5 py-1.5 rounded-lg text-xs font-mono font-bold text-rose-300">CTRL+C</button>
+          <button data-cmd="RUN" class="hw-btn px-2.5 py-1.5 rounded-lg text-xs font-mono font-bold text-emerald-300">RUN</button>
+          <button data-cmd="LIST" class="hw-btn px-2.5 py-1.5 rounded-lg text-xs font-mono font-bold">LIST</button>
+          <button data-cmd="HOME" class="hw-btn px-2.5 py-1.5 rounded-lg text-xs font-mono font-bold">HOME</button>
+          <button data-cmd="CATALOG" class="hw-btn px-2.5 py-1.5 rounded-lg text-xs font-mono font-bold">CATALOG</button>
+        </div>
+        <div class="flex items-center gap-1">
+          <button data-key="ArrowLeft" class="hw-btn px-3 py-1.5 rounded-lg text-xs font-bold">◀</button>
+          <button data-key="ArrowUp" class="hw-btn px-3 py-1.5 rounded-lg text-xs font-bold">▲</button>
+          <button data-key="ArrowDown" class="hw-btn px-3 py-1.5 rounded-lg text-xs font-bold">▼</button>
+          <button data-key="ArrowRight" class="hw-btn px-3 py-1.5 rounded-lg text-xs font-bold">▶</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right / Collapsible: Virtual Disk II Library Drawer -->
+    <aside id="diskDrawer" class="w-full lg:w-80 bg-stone-900/90 border border-stone-700/70 rounded-2xl p-4 shadow-2xl flex flex-col gap-3">
+      <div class="flex items-center justify-between border-b border-stone-800 pb-2.5">
+        <div>
+          <h2 class="text-sm font-bold text-stone-100 flex items-center gap-2">
+            <span>💾</span> Virtual Disk II
+          </h2>
+          <p class="text-[11px] text-stone-400">Click any program to load &amp; run</p>
+        </div>
+        <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-stone-800 text-stone-400 border border-stone-700">SLOT 6, D1</span>
+      </div>
+
+      <!-- Pre-loaded & Saved Programs List -->
+      <div id="diskProgramList" class="flex flex-col gap-2 max-h-[380px] overflow-y-auto pr-1">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Import / Export .BAS Controls -->
+      <div class="border-t border-stone-800 pt-3 flex flex-col gap-2">
+        <div class="flex items-center gap-2">
+          <button id="btnExportBas" class="hw-btn flex-1 py-1.5 px-2.5 rounded-lg text-xs font-medium">⬇ Export .BAS</button>
+          <label class="hw-btn flex-1 py-1.5 px-2.5 rounded-lg text-xs font-medium text-center cursor-pointer">
+            ⬆ Import .BAS
+            <input id="fileImportBas" type="file" accept=".bas,.txt" class="hidden" />
+          </label>
+        </div>
+        <p class="text-[10px] text-stone-500 text-center">
+          Tip: Use <code class="text-stone-300">SAVE "NAME"</code> &amp; <code class="text-stone-300">LOAD "NAME"</code> in BASIC.
+        </p>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Toast Notification Banner (replaces alert/confirm) -->
+  <div id="toastBox" class="fixed bottom-4 right-4 z-50 pointer-events-none opacity-0 transition-opacity duration-200 bg-stone-900/95 border border-emerald-500/50 text-stone-100 text-xs font-medium px-3.5 py-2.5 rounded-xl shadow-2xl">
+  </div>
+
+  <!-- BASIC & Monitor Cheat Sheet Modal -->
+  <div id="cheatModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="bg-stone-900 border border-stone-700 rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-stone-800 bg-stone-950/60">
+        <h3 class="text-sm font-bold text-emerald-400 font-mono">APPLE //e — BASIC &amp; 65C02 MONITOR CHEAT SHEET</h3>
+        <button id="btnCloseCheat" class="hw-btn px-2.5 py-1 rounded-lg text-xs font-bold">✕</button>
+      </div>
+      <div class="p-5 overflow-y-auto text-xs text-stone-300 space-y-4 font-mono">
+        <div>
+          <h4 class="text-amber-300 font-bold mb-1.5">APPLESOFT BASIC COMMANDS</h4>
+          <p class="leading-relaxed">
+            <span class="text-white">LIST</span> [a,b] • <span class="text-white">RUN</span> [line] • <span class="text-white">NEW</span> • <span class="text-white">HOME</span> • <span class="text-white">CLEAR</span> • <span class="text-white">DEL</span> a,b<br>
+            <span class="text-white">CATALOG</span> • <span class="text-white">LOAD "NAME"</span> • <span class="text-white">SAVE "NAME"</span> • <span class="text-white">Ctrl+C</span> (Break)
+          </p>
+        </div>
+        <div>
+          <h4 class="text-amber-300 font-bold mb-1.5">STATEMENTS &amp; TEXT</h4>
+          <p class="leading-relaxed">
+            <span class="text-white">PRINT</span> / <span class="text-white">?</span> (supports <code>;</code> <code>,</code> <code>TAB()</code> <code>SPC()</code>) • <span class="text-white">INPUT</span> • <span class="text-white">GET</span> • <span class="text-white">LET</span><br>
+            <span class="text-white">IF ... THEN ...</span> • <span class="text-white">FOR/TO/STEP/NEXT</span> • <span class="text-white">GOTO</span> • <span class="text-white">GOSUB/RETURN</span><br>
+            <span class="text-white">DIM</span> • <span class="text-white">DATA/READ/RESTORE</span> • <span class="text-white">HTAB</span> 1-40 • <span class="text-white">VTAB</span> 1-24<br>
+            <span class="text-white">NORMAL</span> • <span class="text-white">INVERSE</span> • <span class="text-white">FLASH</span> • <span class="text-white">POKE</span> addr,val • <span class="text-white">CALL</span> addr
+          </p>
+        </div>
+        <div>
+          <h4 class="text-amber-300 font-bold mb-1.5">LO-RES &amp; HI-RES GRAPHICS</h4>
+          <p class="leading-relaxed">
+            <span class="text-white">TEXT</span> — 40×24 text screen<br>
+            <span class="text-white">GR</span> — 40×40 16-color Lo-Res + 4 text lines: <code>COLOR=0..15</code>, <code>PLOT x,y</code>, <code>HLIN x1,x2 AT y</code>, <code>VLIN y1,y2 AT x</code>, <code>SCRN(x,y)</code><br>
+            <span class="text-white">HGR</span> / <span class="text-white">HGR2</span> — 280×160 / 280×192 Hi-Res: <code>HCOLOR=0..7</code>, <code>HPLOT x,y</code>, <code>HPLOT x1,y1 TO x2,y2</code>, <code>HPLOT TO x,y</code>
+          </p>
+        </div>
+        <div>
+          <h4 class="text-amber-300 font-bold mb-1.5">SOUND &amp; HARDWARE</h4>
+          <p class="leading-relaxed">
+            <span class="text-white">PRINT CHR$(7)</span> or <span class="text-white">CALL -198</span> — Classic 1000Hz Apple //e Beep<br>
+            <span class="text-white">PEEK(-16336)</span> — Toggle 1-bit speaker click<br>
+            <span class="text-white">PDL(0)</span> — Game paddle (Mouse/Touch X position 0–255)<br>
+            <span class="text-white">PEEK(-16384)</span> — Read keyboard strobe (&gt;=128 if key pressed)
+          </p>
+        </div>
+        <div>
+          <h4 class="text-amber-300 font-bold mb-1.5">65C02 MACHINE LANGUAGE MONITOR (<code>CALL -151</code>)</h4>
+          <p class="leading-relaxed">
+            <span class="text-white">300</span> or <span class="text-white">300.31F</span> — Dump memory hex<br>
+            <span class="text-white">300: A9 C1 20 ED FD 60</span> — Write bytes to RAM<br>
+            <span class="text-white">300L</span> — Disassemble 65C02 instructions<br>
+            <span class="text-white">300G</span> — Execute machine code at $0300<br>
+            <span class="text-white">R</span> — Show CPU registers (A, X, Y, SP, PC, Flags)<br>
+            <span class="text-white">3D0G</span> or <span class="text-white">EXIT</span> — Return to Applesoft BASIC<br>
+            ROM Hooks: <code>$FDED</code> (COUT), <code>$FC58</code> (HOME), <code>$FBDD</code> (BELL), <code>$FD8E</code> (CROUT)
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       APPLE //e EMULATOR — SINGLE-FILE CLEAN-ROOM ENGINE
+       Subsystems:
+       1. Web Audio 1-Bit Speaker (Beep + Speaker Click Toggle)
+       2. CRT Video Engine (40x24 Text, Lo-Res GR, Hi-Res HGR/HGR2)
+       3. 65C02 CPU Core & 64KB RAM + Monitor ROM Hooks + Disassembler
+       4. Machine Language Monitor (* prompt)
+       5. Applesoft BASIC Interpreter (Time-sliced non-blocking execution)
+       6. Virtual Disk II Library + LocalStorage Persistence
+       ========================================================================= */
+
+    (function () {
+      'use strict';
+
+      /* -----------------------------------------------------------------------
+         UTILITY: TOAST NOTIFICATION (No alert/confirm)
+         ----------------------------------------------------------------------- */
+      const toastBox = document.getElementById('toastBox');
+      let toastTimer = null;
+      function showToast(msg) {
+        toastBox.textContent = msg;
+        toastBox.classList.remove('opacity-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastBox.classList.add('opacity-0');
+        }, 2400);
+      }
+
+      /* -----------------------------------------------------------------------
+         1. WEB AUDIO 1-BIT SPEAKER SUBSYSTEM
+         ----------------------------------------------------------------------- */
+      class AppleSpeaker {
+        constructor() {
+          this.ctx = null;
+          this.muted = false;
+          this.lastClickTime = 0;
+          this.polarity = 1;
+        }
+
+        unlock() {
+          try {
+            if (!this.ctx) {
+              const AudioCtx = window.AudioContext || window.webkitAudioContext;
+              if (AudioCtx) this.ctx = new AudioCtx();
+            }
+            if (this.ctx && this.ctx.state === 'suspended') {
+              this.ctx.resume();
+            }
+          } catch (e) {
+            // Gracefully ignore audio errors on restricted devices
+          }
+        }
+
+        // Classic Apple //e 1000Hz Beep (~100ms)
+        beep(freq = 1000, duration = 0.11) {
+          if (this.muted) return;
+          this.unlock();
+          if (!this.ctx) return;
+          try {
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(freq, now);
+            gain.gain.setValueAtTime(0.11, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + duration);
+          } catch (e) {}
+        }
+
+        // Authentic 1-bit speaker diaphragm toggle ($C030 / PEEK(-16336))
+        toggle() {
+          if (this.muted) return;
+          this.unlock();
+          if (!this.ctx) return;
+          try {
+            const now = this.ctx.currentTime;
+            if (now - this.lastClickTime < 0.0008) return; // Prevent audio overload
+            this.lastClickTime = now;
+            this.polarity = -this.polarity;
+
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(this.polarity > 0 ? 1800 : 1200, now);
+            gain.gain.setValueAtTime(0.07, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.006);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.007);
+          } catch (e) {}
+        }
+      }
+
+      const speaker = new AppleSpeaker();
+
+      /* -----------------------------------------------------------------------
+         2. CRT VIDEO ENGINE (40x24 TEXT, GR 40x40, HGR 280x160, HGR2 280x192)
+         ----------------------------------------------------------------------- */
+      const LORES_PALETTE = [
+        '#000000', // 0 Black
+        '#901740', // 1 Magenta
+        '#402ca5', // 2 Dark Blue
+        '#d043e5', // 3 Purple
+        '#006940', // 4 Dark Green
+        '#808080', // 5 Grey 1
+        '#2f95e5', // 6 Medium Blue
+        '#bfabff', // 7 Light Blue
+        '#405400', // 8 Brown
+        '#d06a1a', // 9 Orange
+        '#808080', // 10 Grey 2
+        '#ff96bf', // 11 Pink
+        '#2fbc1a', // 12 Light Green
+        '#bfd35a', // 13 Yellow
+        '#6fe8bf', // 14 Aquamarine
+        '#ffffff'  // 15 White
+      ];
+
+      const HIRES_PALETTE = [
+        '#000000', // 0 Black 1
+        '#14f53c', // 1 Green
+        '#d043e5', // 2 Violet
+        '#ffffff', // 3 White 1
+        '#000000', // 4 Black 2
+        '#ff6a00', // 5 Orange
+        '#1e90ff', // 6 Blue
+        '#ffffff'  // 7 White 2
+      ];
+
+      class CRTDisplay {
+        constructor(canvas) {
+          this.canvas = canvas;
+          this.ctx = canvas.getContext('2d');
+          this.width = 560;  // 40 cols * 14px = 560px (280 * 2)
+          this.height = 384; // 24 rows * 16px = 384px (192 * 2)
+          this.canvas.width = this.width;
+          this.canvas.height = this.height;
+
+          // Display mode: 'TEXT' | 'GR' | 'HGR' | 'HGR2'
+          this.videoMode = 'TEXT';
+          // Phosphor: 'green' | 'amber' | 'color'
+          this.phosphor = 'green';
+
+          // 40x24 Text Buffer
+          this.cols = 40;
+          this.rows = 24;
+          this.textChars = new Array(this.rows).fill(null).map(() => new Array(this.cols).fill(' '));
+          this.textAttrs = new Array(this.rows).fill(null).map(() => new Array(this.cols).fill('NORMAL'));
+          this.cursorX = 0;
+          this.cursorY = 0;
+          this.textAttr = 'NORMAL'; // 'NORMAL' | 'INVERSE' | 'FLASH'
+          this.showCursor = true;
+
+          // Lo-Res 40x48 buffer (top 40 rows visible in GR)
+          this.lores = new Uint8Array(40 * 48);
+          this.loresColor = 0;
+
+          // Hi-Res 280x192 buffer (stores color index 0-7)
+          this.hires = new Uint8Array(280 * 192);
+          this.hiresColor = 3; // White
+          this.lastHplotX = 0;
+          this.lastHplotY = 0;
+
+          this.flashState = false;
+          this.cursorBlink = true;
+        }
+
+        getPhosphorColors() {
+          if (this.phosphor === 'amber') {
+            return { fg: '#ffb000', bg: '#110a00', glow: 'rgba(255, 176, 0, 0.35)' };
+          }
+          if (this.phosphor === 'color') {
+            return { fg: '#f0f4f8', bg: '#05070a', glow: 'rgba(200, 225, 255, 0.2)' };
+          }
+          // Default: Classic Green Phosphor
+          return { fg: '#33ff66', bg: '#041006', glow: 'rgba(51, 255, 102, 0.35)' };
+        }
+
+        clearText() {
+          for (let r = 0; r < this.rows; r++) {
+            for (let c = 0; c < this.cols; c++) {
+              this.textChars[r][c] = ' ';
+              this.textAttrs[r][c] = 'NORMAL';
+            }
+          }
+          this.cursorX = 0;
+          this.cursorY = (this.videoMode === 'GR' || this.videoMode === 'HGR') ? 20 : 0;
+        }
+
+        clearLoRes() {
+          this.lores.fill(0);
+        }
+
+        clearHiRes() {
+          this.hires.fill(0);
+        }
+
+        setMode(mode) {
+          this.videoMode = mode;
+          if (mode === 'GR') {
+            this.clearLoRes();
+            if (this.cursorY < 20) this.cursorY = 20;
+          } else if (mode === 'HGR') {
+            this.clearHiRes();
+            if (this.cursorY < 20) this.cursorY = 20;
+          } else if (mode === 'HGR2') {
+            this.clearHiRes();
+          }
+        }
+
+        scrollText() {
+          const topRow = (this.videoMode === 'GR' || this.videoMode === 'HGR') ? 20 : 0;
+          for (let r = topRow; r < this.rows - 1; r++) {
+            this.textChars[r] = this.textChars[r + 1].slice();
+            this.textAttrs[r] = this.textAttrs[r + 1].slice();
+          }
+          this.textChars[this.rows - 1] = new Array(this.cols).fill(' ');
+          this.textAttrs[this.rows - 1] = new Array(this.cols).fill('NORMAL');
+        }
+
+        newline() {
+          this.cursorX = 0;
+          this.cursorY++;
+          if (this.cursorY >= this.rows) {
+            this.scrollText();
+            this.cursorY = this.rows - 1;
+          }
+        }
+
+        putChar(ch) {
+          const code = ch.charCodeAt(0);
+          if (code === 7) {
+            speaker.beep();
+            return;
+          }
+          if (code === 13 || code === 10) {
+            this.newline();
+            return;
+          }
+          if (code === 8) {
+            if (this.cursorX > 0) {
+              this.cursorX--;
+              this.textChars[this.cursorY][this.cursorX] = ' ';
+              this.textAttrs[this.cursorY][this.cursorX] = 'NORMAL';
+            }
+            return;
+          }
+          if (code < 32) return;
+
+          if (this.cursorY >= this.rows) {
+            this.scrollText();
+            this.cursorY = this.rows - 1;
+          }
+          this.textChars[this.cursorY][this.cursorX] = ch.toUpperCase();
+          this.textAttrs[this.cursorY][this.cursorX] = this.textAttr;
+          this.cursorX++;
+          if (this.cursorX >= this.cols) {
+            this.newline();
+          }
+        }
+
+        print(str) {
+          for (let i = 0; i < str.length; i++) {
+            this.putChar(str[i]);
+          }
+        }
+
+        println(str = '') {
+          this.print(str);
+          this.newline();
+        }
+
+        // Lo-Res drawing primitives
+        plotLoRes(x, y, color = this.loresColor) {
+          x = Math.floor(x);
+          y = Math.floor(y);
+          if (x < 0 || x >= 40 || y < 0 || y >= 48) return;
+          this.lores[y * 40 + x] = color & 0x0F;
+        }
+
+        getLoRes(x, y) {
+          x = Math.floor(x);
+          y = Math.floor(y);
+          if (x < 0 || x >= 40 || y < 0 || y >= 48) return 0;
+          return this.lores[y * 40 + x];
+        }
+
+        // Hi-Res drawing primitives (Bresenham line)
+        plotHiRes(x, y, color = this.hiresColor) {
+          x = Math.floor(x);
+          y = Math.floor(y);
+          if (x < 0 || x >= 280 || y < 0 || y >= 192) return;
+          this.hires[y * 280 + x] = color & 0x07;
+          this.lastHplotX = x;
+          this.lastHplotY = y;
+        }
+
+        lineHiRes(x0, y0, x1, y1, color = this.hiresColor) {
+          x0 = Math.floor(x0); y0 = Math.floor(y0);
+          x1 = Math.floor(x1); y1 = Math.floor(y1);
+          let dx = Math.abs(x1 - x0);
+          let dy = Math.abs(y1 - y0);
+          let sx = x0 < x1 ? 1 : -1;
+          let sy = y0 < y1 ? 1 : -1;
+          let err = dx - dy;
+
+          while (true) {
+            this.plotHiRes(x0, y0, color);
+            if (x0 === x1 && y0 === y1) break;
+            let e2 = 2 * err;
+            if (e2 > -dy) { err -= dy; x0 += sx; }
+            if (e2 < dx) { err += dx; y0 += sy; }
+          }
+        }
+
+        render(timestamp) {
+          const ctx = this.ctx;
+          const colors = this.getPhosphorColors();
+          this.flashState = Math.floor(timestamp / 360) % 2 === 0;
+          this.cursorBlink = Math.floor(timestamp / 420) % 2 === 0;
+
+          // Clear screen
+          ctx.fillStyle = colors.bg;
+          ctx.fillRect(0, 0, this.width, this.height);
+
+          // Render Graphics Layer if active
+          if (this.videoMode === 'GR') {
+            const cellW = 14;
+            const cellH = 8; // 40 rows * 8 = 320px (leaving 64px = 4 text rows)
+            for (let y = 0; y < 40; y++) {
+              for (let x = 0; x < 40; x++) {
+                const cIdx = this.lores[y * 40 + x];
+                if (cIdx !== 0) {
+                  ctx.fillStyle = LORES_PALETTE[cIdx];
+                  ctx.fillRect(x * cellW, y * cellH, cellW, cellH);
+                }
+              }
+            }
+          } else if (this.videoMode === 'HGR' || this.videoMode === 'HGR2') {
+            const maxY = this.videoMode === 'HGR' ? 160 : 192;
+            for (let y = 0; y < maxY; y++) {
+              const rowOffset = y * 280;
+              for (let x = 0; x < 280; x++) {
+                const cIdx = this.hires[rowOffset + x];
+                if (cIdx !== 0 && cIdx !== 4) {
+                  ctx.fillStyle = HIRES_PALETTE[cIdx];
+                  ctx.fillRect(x * 2, y * 2, 2, 2);
+                }
+              }
+            }
+          }
+
+          // Render Text Layer
+          if (this.videoMode !== 'HGR2') {
+            const startRow = (this.videoMode === 'GR' || this.videoMode === 'HGR') ? 20 : 0;
+            const cellW = 14;
+            const cellH = 16;
+
+            ctx.font = 'bold 15px "JetBrains Mono", "VT323", monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+
+            for (let r = startRow; r < this.rows; r++) {
+              for (let c = 0; c < this.cols; c++) {
+                const ch = this.textChars[r][c];
+                const attr = this.textAttrs[r][c];
+                const isCursorHere = this.showCursor && this.cursorBlink && r === this.cursorY && c === this.cursorX;
+
+                let invert = false;
+                if (attr === 'INVERSE') invert = true;
+                else if (attr === 'FLASH') invert = this.flashState;
+                if (isCursorHere) invert = !invert;
+
+                const px = c * cellW;
+                const py = r * cellH;
+
+                if (invert) {
+                  ctx.fillStyle = colors.fg;
+                  ctx.fillRect(px, py, cellW, cellH);
+                  if (ch !== ' ') {
+                    ctx.fillStyle = colors.bg;
+                    ctx.fillText(ch, px + cellW / 2, py + cellH / 2 + 1);
+                  }
+                } else if (ch !== ' ') {
+                  ctx.fillStyle = colors.fg;
+                  ctx.fillText(ch, px + cellW / 2, py + cellH / 2 + 1);
+                }
+              }
+            }
+          }
+        }
+      }
+
+      const crt = new CRTDisplay(document.getElementById('crtCanvas'));
+
+      /* -----------------------------------------------------------------------
+         3. 65C02 CPU CORE & 64KB RAM + MONITOR ROM HOOKS
+         ----------------------------------------------------------------------- */
+      class CPU65C02 {
+        constructor(crtRef, speakerRef) {
+          this.ram = new Uint8Array(65536);
+          this.crt = crtRef;
+          this.speaker = speakerRef;
+          this.reset();
+        }
+
+        reset() {
+          this.A = 0x00;
+          this.X = 0x00;
+          this.Y = 0x00;
+          this.SP = 0xFD;
+          this.PC = 0x0300;
+          // Flags: N V 1 B D I Z C
+          this.P = 0x24;
+          this.halted = false;
+          this.exitToBasic = false;
+        }
+
+        // Flag helpers
+        getFlag(mask) { return (this.P & mask) ? 1 : 0; }
+        setFlag(mask, val) {
+          if (val) this.P |= mask;
+          else this.P &= ~mask;
+        }
+        updateZN(val) {
+          val &= 0xFF;
+          this.setFlag(0x02, val === 0);       // Z
+          this.setFlag(0x80, (val & 0x80) !== 0); // N
+          return val;
+        }
+
+        read(addr) {
+          addr &= 0xFFFF;
+          if (addr === 0xC030) {
+            this.speaker.toggle();
+            return 0x00;
+          }
+          if (addr === 0xC000) {
+            return keyboardStrobe;
+          }
+          if (addr === 0xC010) {
+            keyboardStrobe &= 0x7F;
+            return 0x00;
+          }
+          return this.ram[addr];
+        }
+
+        write(addr, val) {
+          addr &= 0xFFFF;
+          val &= 0xFF;
+          if (addr === 0xC030) {
+            this.speaker.toggle();
+            return;
+          }
+          if (addr === 0xC010) {
+            keyboardStrobe &= 0x7F;
+            return;
+          }
+          this.ram[addr] = val;
+        }
+
+        read16(addr) {
+          const lo = this.read(addr);
+          const hi = this.read((addr + 1) & 0xFFFF);
+          return lo | (hi << 8);
+        }
+
+        push(val) {
+          this.write(0x0100 | this.SP, val & 0xFF);
+          this.SP = (this.SP - 1) & 0xFF;
+        }
+
+        pop() {
+          this.SP = (this.SP + 1) & 0xFF;
+          return this.read(0x0100 | this.SP);
+        }
+
+        // Monitor ROM subroutine hooks
+        handleROMHook(addr) {
+          if (addr === 0xFDED) { // COUT
+            const ch = String.fromCharCode(this.A & 0x7F);
+            this.crt.putChar(ch);
+            return true;
+          }
+          if (addr === 0xFC58) { // HOME
+            this.crt.clearText();
+            return true;
+          }
+          if (addr === 0xFBDD) { // BELL
+            this.speaker.beep();
+            return true;
+          }
+          if (addr === 0xFD8E) { // CROUT
+            this.crt.newline();
+            return true;
+          }
+          if (addr === 0x03D0) { // Warm start BASIC
+            this.exitToBasic = true;
+            this.halted = true;
+            return true;
+          }
+          return false;
+        }
+
+        // Addressing modes
+        imm() { return this.PC++; }
+        zp() { return this.read(this.PC++); }
+        zpx() { return (this.read(this.PC++) + this.X) & 0xFF; }
+        zpy() { return (this.read(this.PC++) + this.Y) & 0xFF; }
+        abs() { const a = this.read16(this.PC); this.PC = (this.PC + 2) & 0xFFFF; return a; }
+        absx() { return (this.abs() + this.X) & 0xFFFF; }
+        absy() { return (this.abs() + this.Y) & 0xFFFF; }
+        indx() {
+          const zpAddr = (this.read(this.PC++) + this.X) & 0xFF;
+          return this.read(zpAddr) | (this.read((zpAddr + 1) & 0xFF) << 8);
+        }
+        indy() {
+          const zpAddr = this.read(this.PC++);
+          const base = this.read(zpAddr) | (this.read((zpAddr + 1) & 0xFF) << 8);
+          return (base + this.Y) & 0xFFFF;
+        }
+
+        branch(cond) {
+          let offset = this.read(this.PC++);
+          if (offset >= 0x80) offset -= 0x100;
+          if (cond) this.PC = (this.PC + offset) & 0xFFFF;
+        }
+
+        adc(val) {
+          const carry = this.getFlag(0x01);
+          const sum = this.A + val + carry;
+          this.setFlag(0x01, sum > 0xFF);
+          this.setFlag(0x40, (~(this.A ^ val) & (this.A ^ sum) & 0x80) !== 0);
+          this.A = this.updateZN(sum);
+        }
+
+        sbc(val) {
+          this.adc(val ^ 0xFF);
+        }
+
+        cmp(reg, val) {
+          const diff = reg - val;
+          this.setFlag(0x01, reg >= val);
+          this.updateZN(diff);
+        }
+
+        step() {
+          if (this.handleROMHook(this.PC)) {
+            const lo = this.pop();
+            const hi = this.pop();
+            this.PC = ((hi << 8) | lo) + 1;
+            return;
+          }
+
+          const op = this.read(this.PC++);
+          this.PC &= 0xFFFF;
+
+          switch (op) {
+            // LDA
+            case 0xA9: this.A = this.updateZN(this.read(this.imm())); break;
+            case 0xA5: this.A = this.updateZN(this.read(this.zp())); break;
+            case 0xB5: this.A = this.updateZN(this.read(this.zpx())); break;
+            case 0xAD: this.A = this.updateZN(this.read(this.abs())); break;
+            case 0xBD: this.A = this.updateZN(this.read(this.absx())); break;
+            case 0xB9: this.A = this.updateZN(this.read(this.absy())); break;
+            case 0xA1: this.A = this.updateZN(this.read(this.indx())); break;
+            case 0xB1: this.A = this.updateZN(this.read(this.indy())); break;
+            // LDX
+            case 0xA2: this.X = this.updateZN(this.read(this.imm())); break;
+            case 0xA6: this.X = this.updateZN(this.read(this.zp())); break;
+            case 0xB6: this.X = this.updateZN(this.read(this.zpy())); break;
+            case 0xAE: this.X = this.updateZN(this.read(this.abs())); break;
+            case 0xBE: this.X = this.updateZN(this.read(this.absy())); break;
+            // LDY
+            case 0xA0: this.Y = this.updateZN(this.read(this.imm())); break;
+            case 0xA4: this.Y = this.updateZN(this.read(this.zp())); break;
+            case 0xB4: this.Y = this.updateZN(this.read(this.zpx())); break;
+            case 0xAC: this.Y = this.updateZN(this.read(this.abs())); break;
+            case 0xBC: this.Y = this.updateZN(this.read(this.absx())); break;
+            // STA
+            case 0x85: this.write(this.zp(), this.A); break;
+            case 0x95: this.write(this.zpx(), this.A); break;
+            case 0x8D: this.write(this.abs(), this.A); break;
+            case 0x9D: this.write(this.absx(), this.A); break;
+            case 0x99: this.write(this.absy(), this.A); break;
+            case 0x81: this.write(this.indx(), this.A); break;
+            case 0x91: this.write(this.indy(), this.A); break;
+            // STX
+            case 0x86: this.write(this.zp(), this.X); break;
+            case 0x96: this.write(this.zpy(), this.X); break;
+            case 0x8E: this.write(this.abs(), this.X); break;
+            // STY
+            case 0x84: this.write(this.zp(), this.Y); break;
+            case 0x94: this.write(this.zpx(), this.Y); break;
+            case 0x8C: this.write(this.abs(), this.Y); break;
+            // Transfers
+            case 0xAA: this.X = this.updateZN(this.A); break;
+            case 0x8A: this.A = this.updateZN(this.X); break;
+            case 0xA8: this.Y = this.updateZN(this.A); break;
+            case 0x98: this.A = this.updateZN(this.Y); break;
+            case 0xBA: this.X = this.updateZN(this.SP); break;
+            case 0x9A: this.SP = this.X; break;
+            // Stack
+            case 0x48: this.push(this.A); break;
+            case 0x68: this.A = this.updateZN(this.pop()); break;
+            case 0x08: this.push(this.P | 0x30); break;
+            case 0x28: this.P = (this.pop() & 0xEF) | 0x20; break;
+            // Logical AND
+            case 0x29: this.A = this.updateZN(this.A & this.read(this.imm())); break;
+            case 0x25: this.A = this.updateZN(this.A & this.read(this.zp())); break;
+            case 0x35: this.A = this.updateZN(this.A & this.read(this.zpx())); break;
+            case 0x2D: this.A = this.updateZN(this.A & this.read(this.abs())); break;
+            case 0x3D: this.A = this.updateZN(this.A & this.read(this.absx())); break;
+            case 0x39: this.A = this.updateZN(this.A & this.read(this.absy())); break;
+            // Logical ORA
+            case 0x09: this.A = this.updateZN(this.A | this.read(this.imm())); break;
+            case 0x05: this.A = this.updateZN(this.A | this.read(this.zp())); break;
+            case 0x15: this.A = this.updateZN(this.A | this.read(this.zpx())); break;
+            case 0x0D: this.A = this.updateZN(this.A | this.read(this.abs())); break;
+            // Logical EOR
+            case 0x49: this.A = this.updateZN(this.A ^ this.read(this.imm())); break;
+            case 0x45: this.A = this.updateZN(this.A ^ this.read(this.zp())); break;
+            case 0x55: this.A = this.updateZN(this.A ^ this.read(this.zpx())); break;
+            case 0x4D: this.A = this.updateZN(this.A ^ this.read(this.abs())); break;
+            // ADC
+            case 0x69: this.adc(this.read(this.imm())); break;
+            case 0x65: this.adc(this.read(this.zp())); break;
+            case 0x75: this.adc(this.read(this.zpx())); break;
+            case 0x6D: this.adc(this.read(this.abs())); break;
+            case 0x7D: this.adc(this.read(this.absx())); break;
+            case 0x79: this.adc(this.read(this.absy())); break;
+            // SBC
+            case 0xE9: this.sbc(this.read(this.imm())); break;
+            case 0xE5: this.sbc(this.read(this.zp())); break;
+            case 0xF5: this.sbc(this.read(this.zpx())); break;
+            case 0xED: this.sbc(this.read(this.abs())); break;
+            case 0xFD: this.sbc(this.read(this.absx())); break;
+            case 0xF9: this.sbc(this.read(this.absy())); break;
+            // INC / DEC
+            case 0xE8: this.X = this.updateZN(this.X + 1); break;
+            case 0xC8: this.Y = this.updateZN(this.Y + 1); break;
+            case 0xCA: this.X = this.updateZN(this.X - 1); break;
+            case 0x88: this.Y = this.updateZN(this.Y - 1); break;
+            case 0xE6: { const a = this.zp(); this.write(a, this.updateZN(this.read(a) + 1)); break; }
+            case 0xEE: { const a = this.abs(); this.write(a, this.updateZN(this.read(a) + 1)); break; }
+            case 0xC6: { const a = this.zp(); this.write(a, this.updateZN(this.read(a) - 1)); break; }
+            case 0xCE: { const a = this.abs(); this.write(a, this.updateZN(this.read(a) - 1)); break; }
+            // Shifts & Rotates
+            case 0x0A: this.setFlag(0x01, (this.A & 0x80) !== 0); this.A = this.updateZN(this.A << 1); break;
+            case 0x4A: this.setFlag(0x01, (this.A & 0x01) !== 0); this.A = this.updateZN(this.A >> 1); break;
+            case 0x2A: { const c = this.getFlag(0x01); this.setFlag(0x01, (this.A & 0x80) !== 0); this.A = this.updateZN((this.A << 1) | c); break; }
+            case 0x6A: { const c = this.getFlag(0x01); this.setFlag(0x01, (this.A & 0x01) !== 0); this.A = this.updateZN((this.A >> 1) | (c << 7)); break; }
+            // Compare
+            case 0xC9: this.cmp(this.A, this.read(this.imm())); break;
+            case 0xC5: this.cmp(this.A, this.read(this.zp())); break;
+            case 0xCD: this.cmp(this.A, this.read(this.abs())); break;
+            case 0xE0: this.cmp(this.X, this.read(this.imm())); break;
+            case 0xE4: this.cmp(this.X, this.read(this.zp())); break;
+            case 0xEC: this.cmp(this.X, this.read(this.abs())); break;
+            case 0xC0: this.cmp(this.Y, this.read(this.imm())); break;
+            case 0xC4: this.cmp(this.Y, this.read(this.zp())); break;
+            case 0xCC: this.cmp(this.Y, this.read(this.abs())); break;
+            // Branches
+            case 0x90: this.branch(!this.getFlag(0x01)); break; // BCC
+            case 0xB0: this.branch(this.getFlag(0x01)); break;  // BCS
+            case 0xF0: this.branch(this.getFlag(0x02)); break;  // BEQ
+            case 0xD0: this.branch(!this.getFlag(0x02)); break; // BNE
+            case 0x30: this.branch(this.getFlag(0x80)); break;  // BMI
+            case 0x10: this.branch(!this.getFlag(0x80)); break; // BPL
+            // Jumps & Subroutines
+            case 0x4C: this.PC = this.abs(); break;
+            case 0x6C: { const ptr = this.abs(); this.PC = this.read16(ptr); break; }
+            case 0x20: {
+              const target = this.abs();
+              if (this.handleROMHook(target)) break;
+              const ret = (this.PC - 1) & 0xFFFF;
+              this.push((ret >> 8) & 0xFF);
+              this.push(ret & 0xFF);
+              this.PC = target;
+              break;
+            }
+            case 0x60: {
+              if (this.SP >= 0xFD) {
+                this.halted = true;
+                break;
+              }
+              const lo = this.pop();
+              const hi = this.pop();
+              this.PC = (((hi << 8) | lo) + 1) & 0xFFFF;
+              break;
+            }
+            // Flags
+            case 0x18: this.setFlag(0x01, 0); break; // CLC
+            case 0x38: this.setFlag(0x01, 1); break; // SEC
+            case 0x58: this.setFlag(0x04, 0); break; // CLI
+            case 0x78: this.setFlag(0x04, 1); break; // SEI
+            case 0xB8: this.setFlag(0x40, 0); break; // CLV
+            case 0xD8: this.setFlag(0x08, 0); break; // CLD
+            case 0xF8: this.setFlag(0x08, 1); break; // SED
+            // System
+            case 0xEA: break; // NOP
+            case 0x00: this.halted = true; break; // BRK
+            default:
+              this.halted = true;
+              break;
+          }
+        }
+
+        executeAt(addr, maxSteps = 50000) {
+          this.PC = addr & 0xFFFF;
+          this.SP = 0xFD;
+          this.halted = false;
+          this.exitToBasic = false;
+          let steps = 0;
+          while (!this.halted && steps < maxSteps) {
+            this.step();
+            steps++;
+          }
+        }
+      }
+
+      const cpu = new CPU65C02(crt, speaker);
+
+      // Compact 65C02 Disassembler Table
+      const DISASM_TABLE = {
+        0xA9: ['LDA', 'imm'], 0xA5: ['LDA', 'zp'], 0xB5: ['LDA', 'zpx'], 0xAD: ['LDA', 'abs'], 0xBD: ['LDA', 'absx'], 0xB9: ['LDA', 'absy'],
+        0xA2: ['LDX', 'imm'], 0xA6: ['LDX', 'zp'], 0xAE: ['LDX', 'abs'],
+        0xA0: ['LDY', 'imm'], 0xA4: ['LDY', 'zp'], 0xAC: ['LDY', 'abs'],
+        0x85: ['STA', 'zp'], 0x95: ['STA', 'zpx'], 0x8D: ['STA', 'abs'], 0x9D: ['STA', 'absx'], 0x99: ['STA', 'absy'],
+        0x86: ['STX', 'zp'], 0x8E: ['STX', 'abs'], 0x84: ['STY', 'zp'], 0x8C: ['STY', 'abs'],
+        0xAA: ['TAX', 'imp'], 0x8A: ['TXA', 'imp'], 0xA8: ['TAY', 'imp'], 0x98: ['TYA', 'imp'],
+        0x48: ['PHA', 'imp'], 0x68: ['PLA', 'imp'], 0x18: ['CLC', 'imp'], 0x38: ['SEC', 'imp'],
+        0x69: ['ADC', 'imm'], 0x65: ['ADC', 'zp'], 0x6D: ['ADC', 'abs'],
+        0xE9: ['SBC', 'imm'], 0xE5: ['SBC', 'zp'], 0xED: ['SBC', 'abs'],
+        0xE8: ['INX', 'imp'], 0xC8: ['INY', 'imp'], 0xCA: ['DEX', 'imp'], 0x88: ['DEY', 'imp'],
+        0xE6: ['INC', 'zp'], 0xEE: ['INC', 'abs'], 0xC6: ['DEC', 'zp'], 0xCE: ['DEC', 'abs'],
+        0xC9: ['CMP', 'imm'], 0xC5: ['CMP', 'zp'], 0xCD: ['CMP', 'abs'],
+        0xE0: ['CPX', 'imm'], 0xC0: ['CPY', 'imm'],
+        0x90: ['BCC', 'rel'], 0xB0: ['BCS', 'rel'], 0xF0: ['BEQ', 'rel'], 0xD0: ['BNE', 'rel'], 0x30: ['BMI', 'rel'], 0x10: ['BPL', 'rel'],
+        0x4C: ['JMP', 'abs'], 0x20: ['JSR', 'abs'], 0x60: ['RTS', 'imp'], 0xEA: ['NOP', 'imp'], 0x00: ['BRK', 'imp'],
+        0x29: ['AND', 'imm'], 0x09: ['ORA', 'imm'], 0x49: ['EOR', 'imm'],
+        0x0A: ['ASL', 'imp'], 0x4A: ['LSR', 'imp'], 0x2A: ['ROL', 'imp'], 0x6A: ['ROR', 'imp']
+      };
+
+      function hex2(n) { return (n & 0xFF).toString(16).toUpperCase().padStart(2, '0'); }
+      function hex4(n) { return (n & 0xFFFF).toString(16).toUpperCase().padStart(4, '0'); }
+
+      /* -----------------------------------------------------------------------
+         4. MACHINE LANGUAGE MONITOR (* PROMPT)
+         ----------------------------------------------------------------------- */
+      let systemMode = 'BASIC'; // 'BASIC' | 'MONITOR'
+      const statusBadge = document.getElementById('statusBadge');
+
+      function setSystemMode(mode) {
+        systemMode = mode;
+        if (mode === 'MONITOR') {
+          statusBadge.textContent = '65C02 MONITOR';
+          statusBadge.className = 'text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-stone-800/80 text-amber-400 border border-amber-500/40';
+        } else {
+          statusBadge.textContent = basic.running ? 'RUNNING' : 'BASIC READY';
+          statusBadge.className = 'text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-stone-800/80 text-emerald-400 border border-stone-600/50';
+        }
+      }
+
+      function enterMonitor() {
+        basic.stop();
+        setSystemMode('MONITOR');
+        crt.println('');
+        crt.print('*');
+      }
+
+      function exitMonitor() {
+        setSystemMode('BASIC');
+        crt.println('');
+        crt.print(']');
+      }
+
+      function handleMonitorCommand(rawLine) {
+        const line = rawLine.trim().toUpperCase();
+        if (!line) {
+          crt.print('*');
+          return;
+        }
+        if (line === 'EXIT' || line === '3D0G') {
+          exitMonitor();
+          return;
+        }
+
+        // Register view: R
+        if (line === 'R') {
+          crt.println(`PC=${hex4(cpu.PC)} A=${hex2(cpu.A)} X=${hex2(cpu.X)} Y=${hex2(cpu.Y)} SP=${hex2(cpu.SP)} P=${hex2(cpu.P)}`);
+          crt.print('*');
+          return;
+        }
+
+        // Memory write: 300: A9 C1 20 ED FD 60
+        if (line.includes(':')) {
+          const [addrStr, bytesStr] = line.split(':');
+          let addr = parseInt(addrStr.trim(), 16);
+          if (isNaN(addr)) { crt.println('?SYNTAX'); crt.print('*'); return; }
+          const tokens = bytesStr.trim().split(/\s+/).filter(Boolean);
+          for (const t of tokens) {
+            const val = parseInt(t, 16);
+            if (!isNaN(val)) {
+              cpu.write(addr++, val);
+            }
+          }
+          crt.print('*');
+          return;
+        }
+
+        // Execute: 300G
+        if (line.endsWith('G')) {
+          const addr = parseInt(line.slice(0, -1), 16);
+          if (isNaN(addr)) { crt.println('?ADDR'); crt.print('*'); return; }
+          cpu.executeAt(addr);
+          if (cpu.exitToBasic) {
+            exitMonitor();
+          } else {
+            crt.println('');
+            crt.print('*');
+          }
+          return;
+        }
+
+        // Disassemble: 300L
+        if (line.endsWith('L')) {
+          let addr = parseInt(line.slice(0, -1), 16);
+          if (isNaN(addr)) { crt.println('?ADDR'); crt.print('*'); return; }
+          for (let i = 0; i < 12; i++) {
+            const op = cpu.read(addr);
+            const info = DISASM_TABLE[op];
+            if (!info) {
+              crt.println(`${hex4(addr)}- ${hex2(op)}        ???`);
+              addr = (addr + 1) & 0xFFFF;
+              continue;
+            }
+            const [mnem, mode] = info;
+            let bytesStr = hex2(op);
+            let operStr = '';
+            let len = 1;
+            if (mode === 'imm') {
+              const b1 = cpu.read(addr + 1);
+              bytesStr += ' ' + hex2(b1);
+              operStr = '#$' + hex2(b1);
+              len = 2;
+            } else if (mode === 'zp' || mode === 'zpx') {
+              const b1 = cpu.read(addr + 1);
+              bytesStr += ' ' + hex2(b1);
+              operStr = '$' + hex2(b1) + (mode === 'zpx' ? ',X' : '');
+              len = 2;
+            } else if (mode === 'rel') {
+              let off = cpu.read(addr + 1);
+              bytesStr += ' ' + hex2(off);
+              if (off >= 0x80) off -= 0x100;
+              operStr = '$' + hex4((addr + 2 + off) & 0xFFFF);
+              len = 2;
+            } else if (mode === 'abs' || mode === 'absx' || mode === 'absy') {
+              const b1 = cpu.read(addr + 1);
+              const b2 = cpu.read(addr + 2);
+              bytesStr += ' ' + hex2(b1) + ' ' + hex2(b2);
+              operStr = '$' + hex4(b1 | (b2 << 8)) + (mode === 'absx' ? ',X' : mode === 'absy' ? ',Y' : '');
+              len = 3;
+            }
+            crt.println(`${hex4(addr)}- ${bytesStr.padEnd(9)} ${mnem} ${operStr}`);
+            addr = (addr + len) & 0xFFFF;
+          }
+          crt.print('*');
+          return;
+        }
+
+        // Memory dump: 300 or 300.31F
+        if (line.includes('.')) {
+          const [sStr, eStr] = line.split('.');
+          const start = parseInt(sStr, 16);
+          const end = parseInt(eStr, 16);
+          if (isNaN(start) || isNaN(end)) { crt.println('?ADDR'); crt.print('*'); return; }
+          for (let a = start; a <= end; a += 8) {
+            let row = `${hex4(a)}-`;
+            for (let b = 0; b < 8 && a + b <= end; b++) {
+              row += ' ' + hex2(cpu.read(a + b));
+            }
+            crt.println(row);
+          }
+          crt.print('*');
+          return;
+        }
+
+        // Single address dump
+        const singleAddr = parseInt(line, 16);
+        if (!isNaN(singleAddr)) {
+          crt.println(`${hex4(singleAddr)}- ${hex2(cpu.read(singleAddr))}`);
+          crt.print('*');
+          return;
+        }
+
+        crt.println('?SYNTAX');
+        crt.print('*');
+      }
+
+      /* -----------------------------------------------------------------------
+         5. VIRTUAL DISK II LIBRARY & PRE-LOADED PROGRAMS
+         ----------------------------------------------------------------------- */
+      const BUILTIN_PROGRAMS = {
+        HELLO: {
+          desc: 'Classic Apple //e greeting & diagnostics',
+          code: `10 HOME : NORMAL
+20 HTAB 14 : INVERSE : PRINT " APPLE //E " : NORMAL
+30 PRINT
+40 PRINT "WELCOME TO THE APPLE //E EMULATOR!"
+50 PRINT "64K RAM  |  65C02 CPU  |  APPLESOFT"
+60 PRINT
+70 INPUT "WHAT IS YOUR NAME? "; N$
+80 IF N$ = "" THEN N$ = "FRIEND"
+90 PRINT
+100 PRINT "HELLO, "; N$; "! READY TO CODE?"
+110 PRINT CHR$(7)
+120 PRINT "TYPE CATALOG TO SEE DISK PROGRAMS."
+130 END`
+        },
+        BRICKOUT: {
+          desc: 'Playable Lo-Res paddle & ball game (Mouse / Arrows)',
+          code: `10 GR : HOME : SC = 0 : LV = 3
+20 FOR Y = 2 TO 6
+30 COLOR = Y * 2 + 1
+40 HLIN 1,38 AT Y
+50 NEXT Y
+60 BX = 20 : BY = 20 : DX = 1 : DY = 1 : PX = 17
+70 REM MAIN GAME LOOP
+80 COLOR = 0 : HLIN PX, PX + 6 AT 37
+90 P = INT(PDL(0) / 256 * 33)
+100 IF P < 1 THEN P = 1
+110 IF P > 32 THEN P = 32
+120 PX = P
+130 COLOR = 15 : HLIN PX, PX + 6 AT 37
+140 COLOR = 0 : PLOT BX, BY
+150 NX = BX + DX : NY = BY + DY
+160 IF NX <= 0 OR NX >= 39 THEN DX = -DX : NX = BX + DX : Z = PEEK(-16336)
+170 IF NY <= 0 THEN DY = -DY : NY = BY + DY : Z = PEEK(-16336)
+180 IF NY = 37 AND NX >= PX AND NX <= PX + 6 THEN DY = -1 : NY = 36 : Z = PEEK(-16336)
+190 IF NY > 38 THEN GOTO 260
+200 C = SCRN(NX, NY)
+210 IF C > 0 AND NY < 10 THEN COLOR = 0 : PLOT NX, NY : DY = -DY : SC = SC + 10 : Z = PEEK(-16336)
+220 BX = NX : BY = NY
+230 COLOR = 13 : PLOT BX, BY
+240 VTAB 22 : HTAB 1 : PRINT "SCORE: "; SC; "   LIVES: "; LV; "   (MOVE MOUSE)"
+250 GOTO 80
+260 LV = LV - 1 : PRINT CHR$(7)
+270 IF LV > 0 THEN BX = 20 : BY = 18 : DY = 1 : GOTO 80
+280 VTAB 23 : HTAB 12 : INVERSE : PRINT " GAME OVER! " : NORMAL : END`
+        },
+        SPIROGRAPH: {
+          desc: 'Hi-Res (HGR) mathematical curve plotter',
+          code: `10 HGR : HOME
+20 VTAB 22 : PRINT "HI-RES SPIROGRAPH — CTRL+C TO STOP"
+30 CX = 140 : CY = 80
+40 R1 = 55 : R2 = 21 : D = 36
+50 HCOLOR = 3
+60 FOR T = 0 TO 250 STEP 0.15
+70 X = CX + (R1 - R2) * COS(T) + D * COS((R1 - R2) / R2 * T)
+80 Y = CY + (R1 - R2) * SIN(T) - D * SIN((R1 - R2) / R2 * T)
+90 C = INT(T / 35) MOD 6 + 1
+100 IF C = 4 THEN C = 5
+110 HCOLOR = C
+120 IF T = 0 THEN HPLOT X, Y : GOTO 140
+130 HPLOT TO X, Y
+140 NEXT T
+150 VTAB 23 : PRINT "COMPLETE!" : END`
+        },
+        RAINBOW: {
+          desc: 'Animated Lo-Res 16-color cascade demo',
+          code: `10 GR : HOME
+20 VTAB 22 : PRINT "APPLE //E 16-COLOR LO-RES CASCADE"
+30 VTAB 23 : PRINT "PRESS CTRL+C TO STOP"
+40 S = 0
+50 FOR Y = 0 TO 39
+60 COLOR = (Y + S) - INT((Y + S) / 16) * 16
+70 HLIN 0, 39 AT Y
+80 NEXT Y
+90 S = S + 1 : IF S > 15 THEN S = 0
+100 GOTO 50`
+        },
+        SOUNDFX: {
+          desc: '1-Bit speaker beeps, sirens & laser FX',
+          code: `10 HOME : PRINT "APPLE //E 1-BIT SPEAKER DEMO"
+20 PRINT
+30 PRINT "1. CLASSIC STARTUP BEEP..."
+40 CALL -198
+50 FOR W = 1 TO 60 : NEXT W
+60 PRINT "2. RETRO LASER PULSE..."
+70 FOR I = 1 TO 35
+80 Z = PEEK(-16336)
+90 FOR D = 1 TO I : NEXT D
+100 NEXT I
+110 PRINT "3. ALIEN SIREN..."
+120 FOR J = 1 TO 40
+130 Z = PEEK(-16336)
+140 FOR D = 1 TO 45 - J : NEXT D
+150 NEXT J
+160 PRINT : PRINT "DONE!" : END`
+        },
+        ASM6502: {
+          desc: 'POKEs real 6502 machine code to $0300 & runs it',
+          code: `10 HOME : PRINT "LOADING 65C02 MACHINE CODE AT $0300..."
+20 REM LDA #$C1; LOOP: JSR $FDED; ADC #1; CMP #$DB; BNE LOOP; RTS
+30 DATA 169, 193, 32, 237, 253, 24, 105, 1, 201, 219, 208, 245, 96
+40 FOR I = 0 TO 12
+50 READ B : POKE 768 + I, B
+60 NEXT I
+70 PRINT "EXECUTING CALL 768 ($0300):"
+80 PRINT
+90 CALL 768
+100 PRINT : PRINT
+110 PRINT "SUCCESS! TRY CALL -151 THEN 300L"
+120 END`
+        }
+      };
+
+      const STORAGE_KEY = 'apple2e_user_disk_v1';
+      function getUserPrograms() {
+        try {
+          return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        } catch {
+          return {};
+        }
+      }
+      function saveUserProgram(name, code) {
+        const userProgs = getUserPrograms();
+        userProgs[name.toUpperCase()] = { desc: 'Saved user BASIC program', code };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(userProgs));
+        renderDiskLibrary();
+      }
+      function getAllPrograms() {
+        return { ...BUILTIN_PROGRAMS, ...getUserPrograms() };
+      }
+
+      const ledDisk = document.getElementById('ledDisk');
+      let diskLedTimer = null;
+      function flashDiskLED(ms = 420) {
+        ledDisk.classList.remove('led-disk-off');
+        ledDisk.classList.add('led-disk-on');
+        clearTimeout(diskLedTimer);
+        diskLedTimer = setTimeout(() => {
+          ledDisk.classList.remove('led-disk-on');
+          ledDisk.classList.add('led-disk-off');
+        }, ms);
+      }
+
+      /* -----------------------------------------------------------------------
+         6. APPLESOFT BASIC INTERPRETER (NON-BLOCKING TIME-SLICED)
+         ----------------------------------------------------------------------- */
+      let paddleX = 128; // 0..255 mapped to mouse/touch X or arrows
+      let keyboardStrobe = 0;
+
+      class ApplesoftBASIC {
+        constructor(crtRef, cpuRef, speakerRef) {
+          this.crt = crtRef;
+          this.cpu = cpuRef;
+          this.speaker = speakerRef;
+          this.program = new Map(); // lineNum -> source string
+          this.resetState();
+        }
+
+        resetState() {
+          this.vars = {};
+          this.arrays = {};
+          this.forStack = [];
+          this.gosubStack = [];
+          this.dataItems = [];
+          this.dataPtr = 0;
+          this.running = false;
+          this.waitingForInput = false;
+          this.waitingForGet = false;
+          this.inputCallback = null;
+          this.sortedLines = [];
+          this.pcLineIdx = 0;
+          this.pcStmtIdx = 0;
+          this.currentStmts = [];
+          this.turbo = false;
+        }
+
+        stop(showBreak = false) {
+          this.running = false;
+          this.waitingForInput = false;
+          this.waitingForGet = false;
+          if (showBreak) {
+            this.crt.println('');
+            this.crt.println('BREAK');
+          }
+          setSystemMode('BASIC');
+        }
+
+        loadProgramText(text) {
+          this.program.clear();
+          const lines = text.split(/\r?\n/);
+          for (const raw of lines) {
+            const trimmed = raw.trim();
+            if (!trimmed) continue;
+            const m = trimmed.match(/^(\d+)\s*(.*)$/);
+            if (m) {
+              const num = parseInt(m[1], 10);
+              if (num >= 0 && num <= 63999) {
+                this.program.set(num, m[2]);
+              }
+            }
+          }
+        }
+
+        exportProgramText() {
+          const nums = Array.from(this.program.keys()).sort((a, b) => a - b);
+          return nums.map(n => `${n} ${this.program.get(n)}`).join('\n');
+        }
+
+        // Split colon-separated statements while respecting quotes and REM
+        splitStatements(lineStr) {
+          const stmts = [];
+          let cur = '';
+          let inQuote = false;
+          for (let i = 0; i < lineStr.length; i++) {
+            const ch = lineStr[i];
+            if (ch === '"') inQuote = !inQuote;
+            if (!inQuote && ch === ':') {
+              stmts.push(cur.trim());
+              cur = '';
+              continue;
+            }
+            cur += ch;
+            if (!inQuote && cur.trim().toUpperCase() === 'REM' && (i + 1 === lineStr.length || lineStr[i + 1] === ' ')) {
+              stmts.push(cur.trim() + lineStr.slice(i + 1));
+              return stmts;
+            }
+          }
+          if (cur.trim()) stmts.push(cur.trim());
+          return stmts;
+        }
+
+        collectData() {
+          this.dataItems = [];
+          this.dataPtr = 0;
+          const nums = Array.from(this.program.keys()).sort((a, b) => a - b);
+          for (const n of nums) {
+            const stmts = this.splitStatements(this.program.get(n));
+            for (const s of stmts) {
+              if (/^DATA\b/i.test(s)) {
+                const rest = s.slice(4).trim();
+                const parts = this.splitCommaArgs(rest);
+                for (const p of parts) {
+                  const t = p.trim();
+                  if (t.startsWith('"') && t.endsWith('"')) {
+                    this.dataItems.push(t.slice(1, -1));
+                  } else if (!isNaN(Number(t)) && t !== '') {
+                    this.dataItems.push(Number(t));
+                  } else {
+                    this.dataItems.push(t);
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        splitCommaArgs(str) {
+          const res = [];
+          let cur = '', inQ = false, depth = 0;
+          for (let i = 0; i < str.length; i++) {
+            const c = str[i];
+            if (c === '"') inQ = !inQ;
+            else if (!inQ && c === '(') depth++;
+            else if (!inQ && c === ')') depth--;
+            else if (!inQ && depth === 0 && c === ',') {
+              res.push(cur.trim());
+              cur = '';
+              continue;
+            }
+            cur += c;
+          }
+          if (cur.trim() !== '') res.push(cur.trim());
+          return res;
+        }
+
+        // Recursive-descent Expression Evaluator
+        evalExpr(exprStr) {
+          const tokens = this.tokenizeExpr(exprStr);
+          let pos = 0;
+
+          const peek = () => tokens[pos];
+          const consume = () => tokens[pos++];
+
+          const parseOr = () => {
+            let left = parseAnd();
+            while (peek() && peek().type === 'OP' && peek().val === 'OR') {
+              consume();
+              const right = parseAnd();
+              left = (Number(left) || Number(right)) ? 1 : 0;
+            }
+            return left;
+          };
+
+          const parseAnd = () => {
+            let left = parseNot();
+            while (peek() && peek().type === 'OP' && peek().val === 'AND') {
+              consume();
+              const right = parseNot();
+              left = (Number(left) && Number(right)) ? 1 : 0;
+            }
+            return left;
+          };
+
+          const parseNot = () => {
+            if (peek() && peek().type === 'OP' && peek().val === 'NOT') {
+              consume();
+              return Number(parseNot()) ? 0 : 1;
+            }
+            return parseCompare();
+          };
+
+          const parseCompare = () => {
+            let left = parseAddSub();
+            while (peek() && peek().type === 'OP' && ['=', '<>', '<', '>', '<=', '>='].includes(peek().val)) {
+              const op = consume().val;
+              const right = parseAddSub();
+              let res = false;
+              if (op === '=') res = left == right;
+              else if (op === '<>') res = left != right;
+              else if (op === '<') res = left < right;
+              else if (op === '>') res = left > right;
+              else if (op === '<=') res = left <= right;
+              else if (op === '>=') res = left >= right;
+              left = res ? 1 : 0;
+            }
+            return left;
+          };
+
+          const parseAddSub = () => {
+            let left = parseMulDiv();
+            while (peek() && peek().type === 'OP' && (peek().val === '+' || peek().val === '-')) {
+              const op = consume().val;
+              const right = parseMulDiv();
+              if (op === '+') {
+                left = (typeof left === 'string' || typeof right === 'string') ? String(left) + String(right) : Number(left) + Number(right);
+              } else {
+                left = Number(left) - Number(right);
+              }
+            }
+            return left;
+          };
+
+          const parseMulDiv = () => {
+            let left = parsePower();
+            while (peek() && peek().type === 'OP' && (peek().val === '*' || peek().val === '/' || peek().val === 'MOD')) {
+              const op = consume().val;
+              const right = parsePower();
+              if (op === '*') left = Number(left) * Number(right);
+              else if (op === '/') {
+                if (Number(right) === 0) throw new Error('DIVISION BY ZERO');
+                left = Number(left) / Number(right);
+              } else {
+                left = Number(left) % Number(right);
+              }
+            }
+            return left;
+          };
+
+          const parsePower = () => {
+            let left = parseUnary();
+            while (peek() && peek().type === 'OP' && peek().val === '^') {
+              consume();
+              const right = parseUnary();
+              left = Math.pow(Number(left), Number(right));
+            }
+            return left;
+          };
+
+          const parseUnary = () => {
+            if (peek() && peek().type === 'OP' && peek().val === '-') {
+              consume();
+              return -Number(parseUnary());
+            }
+            if (peek() && peek().type === 'OP' && peek().val === '+') {
+              consume();
+              return Number(parseUnary());
+            }
+            return parsePrimary();
+          };
+
+          const parsePrimary = () => {
+            const tok = peek();
+            if (!tok) return 0;
+            if (tok.type === 'NUM') { consume(); return tok.val; }
+            if (tok.type === 'STR') { consume(); return tok.val; }
+            if (tok.type === 'LPAREN') {
+              consume();
+              const val = parseOr();
+              if (peek() && peek().type === 'RPAREN') consume();
+              return val;
+            }
+            if (tok.type === 'IDENT') {
+              const name = consume().val;
+              if (peek() && peek().type === 'LPAREN') {
+                consume();
+                const args = [];
+                if (peek() && peek().type !== 'RPAREN') {
+                  args.push(parseOr());
+                  while (peek() && peek().type === 'COMMA') {
+                    consume();
+                    args.push(parseOr());
+                  }
+                }
+                if (peek() && peek().type === 'RPAREN') consume();
+                return this.callFunctionOrArray(name, args);
+              }
+              return this.getVar(name);
+            }
+            throw new Error('SYNTAX');
+          };
+
+          return parseOr();
+        }
+
+        tokenizeExpr(str) {
+          const tokens = [];
+          let i = 0;
+          while (i < str.length) {
+            const c = str[i];
+            if (/\s/.test(c)) { i++; continue; }
+            if (c === '"') {
+              let s = '';
+              i++;
+              while (i < str.length && str[i] !== '"') s += str[i++];
+              i++;
+              tokens.push({ type: 'STR', val: s });
+              continue;
+            }
+            if (/[0-9.]/.test(c)) {
+              let n = '';
+              while (i < str.length && /[0-9.]/.test(str[i])) n += str[i++];
+              tokens.push({ type: 'NUM', val: parseFloat(n) });
+              continue;
+            }
+            if (/[A-Za-z]/.test(c)) {
+              let id = '';
+              while (i < str.length && /[A-Za-z0-9_$%]/.test(str[i])) id += str[i++];
+              const upper = id.toUpperCase();
+              if (['AND', 'OR', 'NOT', 'MOD'].includes(upper)) {
+                tokens.push({ type: 'OP', val: upper });
+              } else {
+                tokens.push({ type: 'IDENT', val: upper });
+              }
+              continue;
+            }
+            const two = str.slice(i, i + 2);
+            if (['<>', '<=', '>='].includes(two)) {
+              tokens.push({ type: 'OP', val: two });
+              i += 2;
+              continue;
+            }
+            if ('+-*/^=<>'.includes(c)) {
+              tokens.push({ type: 'OP', val: c });
+              i++;
+              continue;
+            }
+            if (c === '(') { tokens.push({ type: 'LPAREN' }); i++; continue; }
+            if (c === ')') { tokens.push({ type: 'RPAREN' }); i++; continue; }
+            if (c === ',') { tokens.push({ type: 'COMMA' }); i++; continue; }
+            i++;
+          }
+          return tokens;
+        }
+
+        getVar(name) {
+          if (name in this.vars) return this.vars[name];
+          return name.endsWith('$') ? '' : 0;
+        }
+
+        setVar(name, val) {
+          this.vars[name] = name.endsWith('$') ? String(val) : Number(val);
+        }
+
+        callFunctionOrArray(name, args) {
+          const n0 = Number(args[0] || 0);
+          switch (name) {
+            case 'INT': return Math.floor(n0);
+            case 'ABS': return Math.abs(n0);
+            case 'SGN': return n0 > 0 ? 1 : n0 < 0 ? -1 : 0;
+            case 'SQR': return Math.sqrt(Math.max(0, n0));
+            case 'RND': return Math.random();
+            case 'SIN': return Math.sin(n0);
+            case 'COS': return Math.cos(n0);
+            case 'TAN': return Math.tan(n0);
+            case 'LOG': return Math.log(n0);
+            case 'EXP': return Math.exp(n0);
+            case 'LEN': return String(args[0] || '').length;
+            case 'LEFT$': return String(args[0] || '').slice(0, Number(args[1] || 0));
+            case 'RIGHT$': {
+              const s = String(args[0] || '');
+              const l = Number(args[1] || 0);
+              return s.slice(Math.max(0, s.length - l));
+            }
+            case 'MID$': {
+              const s = String(args[0] || '');
+              const start = Math.max(1, Number(args[1] || 1)) - 1;
+              const len = args.length > 2 ? Number(args[2]) : s.length;
+              return s.slice(start, start + len);
+            }
+            case 'ASC': return String(args[0] || ' ').charCodeAt(0);
+            case 'CHR$': return String.fromCharCode(n0 & 0xFF);
+            case 'STR$': return String(n0);
+            case 'VAL': return parseFloat(String(args[0] || '0')) || 0;
+            case 'PEEK': {
+              let addr = Math.floor(n0);
+              if (addr < 0) addr += 65536;
+              return this.cpu.read(addr & 0xFFFF);
+            }
+            case 'SCRN': return this.crt.getLoRes(args[0], args[1]);
+            case 'PDL': return Math.max(0, Math.min(255, Math.floor(paddleX)));
+            default: {
+              // Array lookup
+              const arr = this.arrays[name];
+              if (!arr) return name.endsWith('$') ? '' : 0;
+              const key = args.map(a => Math.floor(Number(a))).join(',');
+              return key in arr ? arr[key] : (name.endsWith('$') ? '' : 0);
+            }
+          }
+        }
+
+        // Execute a single statement; returns true if execution jumped (GOTO/GOSUB/etc)
+        execStatement(stmt) {
+          if (!stmt) return false;
+          const upper = stmt.toUpperCase();
+
+          // REM
+          if (upper === 'REM' || upper.startsWith('REM ')) return false;
+
+          // HOME
+          if (upper === 'HOME') { this.crt.clearText(); return false; }
+
+          // TEXT / GR / HGR / HGR2
+          if (upper === 'TEXT') { this.crt.setMode('TEXT'); return false; }
+          if (upper === 'GR') { this.crt.setMode('GR'); return false; }
+          if (upper === 'HGR') { this.crt.setMode('HGR'); return false; }
+          if (upper === 'HGR2') { this.crt.setMode('HGR2'); return false; }
+
+          // NORMAL / INVERSE / FLASH
+          if (upper === 'NORMAL') { this.crt.textAttr = 'NORMAL'; return false; }
+          if (upper === 'INVERSE') { this.crt.textAttr = 'INVERSE'; return false; }
+          if (upper === 'FLASH') { this.crt.textAttr = 'FLASH'; return false; }
+
+          // END / STOP
+          if (upper === 'END' || upper === 'STOP') {
+            this.stop(upper === 'STOP');
+            return true;
+          }
+
+          // NEW / CLEAR
+          if (upper === 'NEW') {
+            this.program.clear();
+            this.resetState();
+            return true;
+          }
+          if (upper === 'CLEAR') {
+            this.vars = {};
+            this.arrays = {};
+            return false;
+          }
+
+          // CATALOG
+          if (upper === 'CATALOG') {
+            flashDiskLED(380);
+            const progs = getAllPrograms();
+            this.crt.println('');
+            this.crt.println('DISK VOLUME 254');
+            this.crt.println('');
+            for (const name of Object.keys(progs)) {
+              this.crt.println(` A 004 ${name}`);
+            }
+            this.crt.println('');
+            return false;
+          }
+
+          // LOAD "NAME"
+          if (upper.startsWith('LOAD')) {
+            const name = String(this.evalExpr(stmt.slice(4).trim())).toUpperCase();
+            const progs = getAllPrograms();
+            if (!progs[name]) {
+              this.crt.println(`?FILE NOT FOUND: ${name}`);
+              return false;
+            }
+            flashDiskLED(450);
+            this.loadProgramText(progs[name].code);
+            this.crt.println(`LOADED ${name}`);
+            return false;
+          }
+
+          // SAVE "NAME"
+          if (upper.startsWith('SAVE')) {
+            const name = String(this.evalExpr(stmt.slice(4).trim())).toUpperCase();
+            if (!name) { this.crt.println('?SYNTAX ERROR'); return false; }
+            flashDiskLED(450);
+            saveUserProgram(name, this.exportProgramText());
+            this.crt.println(`SAVED ${name}`);
+            return false;
+          }
+
+          // LIST [start[,end]]
+          if (upper === 'LIST' || upper.startsWith('LIST ')) {
+            const arg = stmt.slice(4).trim();
+            let start = 0, end = 63999;
+            if (arg) {
+              const parts = arg.split(/[,-]/);
+              start = parseInt(parts[0], 10) || 0;
+              end = parts.length > 1 ? (parseInt(parts[1], 10) || 63999) : start;
+            }
+            const nums = Array.from(this.program.keys()).sort((a, b) => a - b);
+            for (const n of nums) {
+              if (n >= start && n <= end) {
+                this.crt.println(`${n} ${this.program.get(n)}`);
+              }
+            }
+            return false;
+          }
+
+          // DEL a,b
+          if (upper.startsWith('DEL ')) {
+            const parts = stmt.slice(4).trim().split(',');
+            const a = parseInt(parts[0], 10);
+            const b = parts.length > 1 ? parseInt(parts[1], 10) : a;
+            for (const k of Array.from(this.program.keys())) {
+              if (k >= a && k <= b) this.program.delete(k);
+            }
+            return false;
+          }
+
+          // RUN [line]
+          if (upper === 'RUN' || upper.startsWith('RUN ')) {
+            const startLine = stmt.slice(3).trim() ? parseInt(stmt.slice(3).trim(), 10) : null;
+            this.startRun(startLine);
+            return true;
+          }
+
+          // PRINT or ?
+          if (upper === 'PRINT' || upper.startsWith('PRINT ') || stmt.startsWith('?')) {
+            const rest = stmt.startsWith('?') ? stmt.slice(1).trim() : stmt.slice(5).trim();
+            this.execPrint(rest);
+            return false;
+          }
+
+          // HTAB / VTAB
+          if (upper.startsWith('HTAB ')) {
+            const col = Math.max(1, Math.min(40, Math.floor(Number(this.evalExpr(stmt.slice(5))))));
+            this.crt.cursorX = col - 1;
+            return false;
+          }
+          if (upper.startsWith('VTAB ')) {
+            const row = Math.max(1, Math.min(24, Math.floor(Number(this.evalExpr(stmt.slice(5))))));
+            this.crt.cursorY = row - 1;
+            return false;
+          }
+
+          // COLOR= / HCOLOR=
+          if (/^COLOR\s*=/i.test(stmt)) {
+            this.crt.loresColor = Math.floor(Number(this.evalExpr(stmt.split('=')[1]))) & 0x0F;
+            return false;
+          }
+          if (/^HCOLOR\s*=/i.test(stmt)) {
+            this.crt.hiresColor = Math.floor(Number(this.evalExpr(stmt.split('=')[1]))) & 0x07;
+            return false;
+          }
+
+          // PLOT x,y
+          if (upper.startsWith('PLOT ')) {
+            const args = this.splitCommaArgs(stmt.slice(5));
+            this.crt.plotLoRes(this.evalExpr(args[0]), this.evalExpr(args[1]));
+            return false;
+          }
+
+          // HLIN x1,x2 AT y
+          if (upper.startsWith('HLIN ')) {
+            const m = stmt.slice(5).match(/(.+?)\s+AT\s+(.+)/i);
+            if (m) {
+              const xs = this.splitCommaArgs(m[1]);
+              const x1 = Math.floor(Number(this.evalExpr(xs[0])));
+              const x2 = Math.floor(Number(this.evalExpr(xs[1])));
+              const y = Math.floor(Number(this.evalExpr(m[2])));
+              for (let x = Math.min(x1, x2); x <= Math.max(x1, x2); x++) {
+                this.crt.plotLoRes(x, y);
+              }
+            }
+            return false;
+          }
+
+          // VLIN y1,y2 AT x
+          if (upper.startsWith('VLIN ')) {
+            const m = stmt.slice(5).match(/(.+?)\s+AT\s+(.+)/i);
+            if (m) {
+              const ys = this.splitCommaArgs(m[1]);
+              const y1 = Math.floor(Number(this.evalExpr(ys[0])));
+              const y2 = Math.floor(Number(this.evalExpr(ys[1])));
+              const x = Math.floor(Number(this.evalExpr(m[2])));
+              for (let y = Math.min(y1, y2); y <= Math.max(y1, y2); y++) {
+                this.crt.plotLoRes(x, y);
+              }
+            }
+            return false;
+          }
+
+          // HPLOT [TO] x,y [TO x2,y2]
+          if (upper.startsWith('HPLOT ')) {
+            const rest = stmt.slice(6).trim();
+            if (/^TO\s+/i.test(rest)) {
+              const pts = this.splitCommaArgs(rest.slice(2).trim());
+              const nx = Number(this.evalExpr(pts[0]));
+              const ny = Number(this.evalExpr(pts[1]));
+              this.crt.lineHiRes(this.crt.lastHplotX, this.crt.lastHplotY, nx, ny);
+            } else {
+              const segments = rest.split(/\s+TO\s+/i);
+              const p0 = this.splitCommaArgs(segments[0]);
+              let x = Number(this.evalExpr(p0[0]));
+              let y = Number(this.evalExpr(p0[1]));
+              this.crt.plotHiRes(x, y);
+              for (let s = 1; s < segments.length; s++) {
+                const pn = this.splitCommaArgs(segments[s]);
+                const nx = Number(this.evalExpr(pn[0]));
+                const ny = Number(this.evalExpr(pn[1]));
+                this.crt.lineHiRes(x, y, nx, ny);
+                x = nx; y = ny;
+              }
+            }
+            return false;
+          }
+
+          // POKE addr, val
+          if (upper.startsWith('POKE ')) {
+            const args = this.splitCommaArgs(stmt.slice(5));
+            let addr = Math.floor(Number(this.evalExpr(args[0])));
+            if (addr < 0) addr += 65536;
+            const val = Math.floor(Number(this.evalExpr(args[1]))) & 0xFF;
+            this.cpu.write(addr & 0xFFFF, val);
+            return false;
+          }
+
+          // CALL addr
+          if (upper.startsWith('CALL ')) {
+            let addr = Math.floor(Number(this.evalExpr(stmt.slice(5))));
+            if (addr === -151 || addr === 65385) {
+              enterMonitor();
+              return true;
+            }
+            if (addr === -198 || addr === 65338) {
+              this.speaker.beep();
+              return false;
+            }
+            if (addr < 0) addr += 65536;
+            this.cpu.executeAt(addr & 0xFFFF);
+            return false;
+          }
+
+          // GOTO
+          if (upper.startsWith('GOTO ')) {
+            const target = Math.floor(Number(this.evalExpr(stmt.slice(5))));
+            this.jumpToLine(target);
+            return true;
+          }
+
+          // GOSUB
+          if (upper.startsWith('GOSUB ')) {
+            const target = Math.floor(Number(this.evalExpr(stmt.slice(6))));
+            this.gosubStack.push({ lineIdx: this.pcLineIdx, stmtIdx: this.pcStmtIdx + 1 });
+            this.jumpToLine(target);
+            return true;
+          }
+
+          // RETURN
+          if (upper === 'RETURN') {
+            const frame = this.gosubStack.pop();
+            if (!frame) throw new Error('RETURN WITHOUT GOSUB');
+            this.pcLineIdx = frame.lineIdx;
+            this.pcStmtIdx = frame.stmtIdx;
+            this.currentStmts = this.pcLineIdx < this.sortedLines.length
+              ? this.splitStatements(this.program.get(this.sortedLines[this.pcLineIdx]))
+              : [];
+            return true;
+          }
+
+          // IF ... THEN ...
+          if (upper.startsWith('IF ')) {
+            const thenIdx = upper.indexOf(' THEN ');
+            if (thenIdx === -1) throw new Error('SYNTAX');
+            const condStr = stmt.slice(3, thenIdx).trim();
+            const thenPart = stmt.slice(thenIdx + 6).trim();
+            const condVal = this.evalExpr(condStr);
+            if (Number(condVal)) {
+              if (/^\d+$/.test(thenPart)) {
+                this.jumpToLine(parseInt(thenPart, 10));
+                return true;
+              }
+              // Execute remaining colon-separated statements on this line too
+              const inlineStmts = [thenPart, ...this.currentStmts.slice(this.pcStmtIdx + 1)];
+              for (const sub of inlineStmts) {
+                const jumped = this.execStatement(sub);
+                if (jumped || !this.running || this.waitingForInput || this.waitingForGet) return true;
+              }
+              this.pcStmtIdx = this.currentStmts.length;
+              return true;
+            } else {
+              // Skip rest of line on false IF (Applesoft behavior)
+              this.pcStmtIdx = this.currentStmts.length;
+              return true;
+            }
+          }
+
+          // FOR var = start TO end [STEP step]
+          if (upper.startsWith('FOR ')) {
+            const m = stmt.slice(4).match(/^([A-Za-z][A-Za-z0-9_]*)\s*=\s*(.+?)\s+TO\s+(.+?)(?:\s+STEP\s+(.+))?$/i);
+            if (!m) throw new Error('SYNTAX');
+            const varName = m[1].toUpperCase();
+            const startVal = Number(this.evalExpr(m[2]));
+            const endVal = Number(this.evalExpr(m[3]));
+            const stepVal = m[4] ? Number(this.evalExpr(m[4])) : 1;
+            this.setVar(varName, startVal);
+            // Replace existing FOR for same variable if present
+            this.forStack = this.forStack.filter(f => f.varName !== varName);
+            this.forStack.push({
+              varName,
+              endVal,
+              stepVal,
+              lineIdx: this.pcLineIdx,
+              stmtIdx: this.pcStmtIdx + 1
+            });
+            return false;
+          }
+
+          // NEXT [var]
+          if (upper === 'NEXT' || upper.startsWith('NEXT ')) {
+            const varName = stmt.slice(4).trim().toUpperCase();
+            if (this.forStack.length === 0) throw new Error('NEXT WITHOUT FOR');
+            let frame = this.forStack[this.forStack.length - 1];
+            if (varName && frame.varName !== varName) {
+              while (this.forStack.length && this.forStack[this.forStack.length - 1].varName !== varName) {
+                this.forStack.pop();
+              }
+              frame = this.forStack[this.forStack.length - 1];
+              if (!frame) throw new Error('NEXT WITHOUT FOR');
+            }
+            const nextVal = Number(this.getVar(frame.varName)) + frame.stepVal;
+            this.setVar(frame.varName, nextVal);
+            const done = frame.stepVal >= 0 ? nextVal > frame.endVal : nextVal < frame.endVal;
+            if (!done) {
+              this.pcLineIdx = frame.lineIdx;
+              this.pcStmtIdx = frame.stmtIdx;
+              this.currentStmts = this.splitStatements(this.program.get(this.sortedLines[this.pcLineIdx]));
+              return true;
+            } else {
+              this.forStack.pop();
+              return false;
+            }
+          }
+
+          // DIM
+          if (upper.startsWith('DIM ')) {
+            const defs = this.splitCommaArgs(stmt.slice(4));
+            for (const d of defs) {
+              const m = d.match(/^([A-Za-z][A-Za-z0-9_$]*)\s*\((.+)\)$/);
+              if (m) this.arrays[m[1].toUpperCase()] = {};
+            }
+            return false;
+          }
+
+          // DATA (no-op at runtime) / RESTORE / READ
+          if (upper.startsWith('DATA ')) return false;
+          if (upper === 'RESTORE') { this.dataPtr = 0; return false; }
+          if (upper.startsWith('READ ')) {
+            const targets = this.splitCommaArgs(stmt.slice(5));
+            for (const t of targets) {
+              if (this.dataPtr >= this.dataItems.length) throw new Error('OUT OF DATA');
+              this.assignTarget(t.trim(), this.dataItems[this.dataPtr++]);
+            }
+            return false;
+          }
+
+          // INPUT ["prompt";] var
+          if (upper.startsWith('INPUT ')) {
+            let rest = stmt.slice(6).trim();
+            let prompt = '? ';
+            if (rest.startsWith('"')) {
+              const endQ = rest.indexOf('"', 1);
+              if (endQ !== -1) {
+                prompt = rest.slice(1, endQ);
+                rest = rest.slice(endQ + 1).trim();
+                if (rest.startsWith(';') || rest.startsWith(',')) rest = rest.slice(1).trim();
+              }
+            }
+            this.crt.print(prompt);
+            this.waitingForInput = true;
+            this.inputCallback = (val) => {
+              this.assignTarget(rest, rest.endsWith('$') ? val : (parseFloat(val) || 0));
+              this.waitingForInput = false;
+              this.pcStmtIdx++;
+            };
+            return true;
+          }
+
+          // GET var
+          if (upper.startsWith('GET ')) {
+            const target = stmt.slice(4).trim();
+            this.waitingForGet = true;
+            this.inputCallback = (ch) => {
+              this.assignTarget(target, target.endsWith('$') ? ch : (parseFloat(ch) || 0));
+              this.waitingForGet = false;
+              this.pcStmtIdx++;
+            };
+            return true;
+          }
+
+          // LET / Variable Assignment
+          const assignStmt = upper.startsWith('LET ') ? stmt.slice(4).trim() : stmt;
+          const eqIdx = assignStmt.indexOf('=');
+          if (eqIdx !== -1) {
+            const lhs = assignStmt.slice(0, eqIdx).trim();
+            const rhs = assignStmt.slice(eqIdx + 1).trim();
+            const val = this.evalExpr(rhs);
+            this.assignTarget(lhs, val);
+            return false;
+          }
+
+          throw new Error('SYNTAX');
+        }
+
+        assignTarget(lhs, val) {
+          const m = lhs.match(/^([A-Za-z][A-Za-z0-9_$]*)\s*\((.+)\)$/);
+          if (m) {
+            const name = m[1].toUpperCase();
+            if (!this.arrays[name]) this.arrays[name] = {};
+            const idx = this.splitCommaArgs(m[2]).map(a => Math.floor(Number(this.evalExpr(a)))).join(',');
+            this.arrays[name][idx] = name.endsWith('$') ? String(val) : Number(val);
+          } else {
+            this.setVar(lhs.toUpperCase(), val);
+          }
+        }
+
+        execPrint(rest) {
+          if (!rest) {
+            this.crt.newline();
+            return;
+          }
+          let i = 0;
+          let trailingSep = false;
+          while (i < rest.length) {
+            // Skip spaces
+            while (i < rest.length && rest[i] === ' ') i++;
+            if (i >= rest.length) break;
+
+            if (rest[i] === ';') { trailingSep = true; i++; continue; }
+            if (rest[i] === ',') {
+              trailingSep = true;
+              const nextZone = Math.floor(this.crt.cursorX / 16 + 1) * 16;
+              if (nextZone < 40) this.crt.cursorX = nextZone;
+              else this.crt.newline();
+              i++;
+              continue;
+            }
+
+            trailingSep = false;
+            // Read expression until ; or , outside quotes/parens
+            let expr = '', inQ = false, depth = 0;
+            while (i < rest.length) {
+              const c = rest[i];
+              if (c === '"') inQ = !inQ;
+              else if (!inQ && c === '(') depth++;
+              else if (!inQ && c === ')') depth--;
+              else if (!inQ && depth === 0 && (c === ';' || c === ',')) break;
+              expr += c;
+              i++;
+            }
+            expr = expr.trim();
+            if (!expr) continue;
+
+            // Handle TAB(n) and SPC(n)
+            const tabMatch = expr.match(/^TAB\s*\((.+)\)$/i);
+            if (tabMatch) {
+              const col = Math.max(1, Math.min(40, Math.floor(Number(this.evalExpr(tabMatch[1]))))) - 1;
+              if (col > this.crt.cursorX) this.crt.cursorX = col;
+              continue;
+            }
+            const spcMatch = expr.match(/^SPC\s*\((.+)\)$/i);
+            if (spcMatch) {
+              const n = Math.max(0, Math.floor(Number(this.evalExpr(spcMatch[1]))));
+              this.crt.print(' '.repeat(n));
+              continue;
+            }
+
+            const val = this.evalExpr(expr);
+            this.crt.print(String(val));
+          }
+          if (!trailingSep) this.crt.newline();
+        }
+
+        jumpToLine(lineNum) {
+          const idx = this.sortedLines.indexOf(lineNum);
+          if (idx === -1) throw new Error(`UNDEF'D STATEMENT ${lineNum}`);
+          this.pcLineIdx = idx;
+          this.pcStmtIdx = 0;
+          this.currentStmts = this.splitStatements(this.program.get(this.sortedLines[this.pcLineIdx]));
+        }
+
+        startRun(startLine = null) {
+          this.vars = {};
+          this.arrays = {};
+          this.forStack = [];
+          this.gosubStack = [];
+          this.collectData();
+          this.sortedLines = Array.from(this.program.keys()).sort((a, b) => a - b);
+          if (this.sortedLines.length === 0) return;
+
+          if (startLine !== null) {
+            const idx = this.sortedLines.indexOf(startLine);
+            if (idx === -1) {
+              this.crt.println(`?UNDEF'D STATEMENT ERROR`);
+              return;
+            }
+            this.pcLineIdx = idx;
+          } else {
+            this.pcLineIdx = 0;
+          }
+          this.pcStmtIdx = 0;
+          this.currentStmts = this.splitStatements(this.program.get(this.sortedLines[this.pcLineIdx]));
+          this.running = true;
+          this.waitingForInput = false;
+          this.waitingForGet = false;
+          setSystemMode('BASIC');
+        }
+
+        // Time-sliced execution step called inside requestAnimationFrame
+        tick() {
+          if (!this.running || this.waitingForInput || this.waitingForGet) return;
+          const budget = this.turbo ? 120 : 18;
+          try {
+            for (let s = 0; s < budget; s++) {
+              if (!this.running || this.waitingForInput || this.waitingForGet) break;
+              if (this.pcLineIdx >= this.sortedLines.length) {
+                this.stop(false);
+                this.crt.print(']');
+                break;
+              }
+              if (this.pcStmtIdx >= this.currentStmts.length) {
+                this.pcLineIdx++;
+                this.pcStmtIdx = 0;
+                if (this.pcLineIdx >= this.sortedLines.length) {
+                  this.stop(false);
+                  this.crt.print(']');
+                  break;
+                }
+                this.currentStmts = this.splitStatements(this.program.get(this.sortedLines[this.pcLineIdx]));
+                continue;
+              }
+              const stmt = this.currentStmts[this.pcStmtIdx];
+              const jumped = this.execStatement(stmt);
+              if (!jumped && this.running && !this.waitingForInput && !this.waitingForGet) {
+                this.pcStmtIdx++;
+              }
+            }
+          } catch (err) {
+            const lineNum = this.sortedLines[this.pcLineIdx];
+            this.stop(false);
+            this.crt.println('');
+            this.crt.println(`?${err.message} ERROR IN ${lineNum}`);
+            this.crt.print(']');
+          }
+        }
+
+        handleDirectLine(rawLine) {
+          const trimmed = rawLine.trim();
+          if (!trimmed) {
+            this.crt.print(']');
+            return;
+          }
+          // Line-numbered program entry
+          const m = trimmed.match(/^(\d+)\s*(.*)$/);
+          if (m) {
+            const num = parseInt(m[1], 10);
+            if (num >= 0 && num <= 63999) {
+              if (m[2] === '') this.program.delete(num);
+              else this.program.set(num, m[2]);
+            }
+            this.crt.print(']');
+            return;
+          }
+
+          // Immediate execution
+          try {
+            const stmts = this.splitStatements(trimmed);
+            for (const s of stmts) {
+              const jumped = this.execStatement(s);
+              if (jumped) return;
+            }
+          } catch (err) {
+            this.crt.println(`?${err.message} ERROR`);
+          }
+          if (!this.running && systemMode === 'BASIC') {
+            this.crt.print(']');
+          }
+        }
+      }
+
+      const basic = new ApplesoftBASIC(crt, cpu, speaker);
+
+      /* -----------------------------------------------------------------------
+         KEYBOARD, MOUSE/TOUCH PADDLE & TERMINAL INPUT LINE
+         ----------------------------------------------------------------------- */
+      let inputBuffer = '';
+
+      function processKeyInput(key, ctrlKey = false) {
+        speaker.unlock();
+
+        // Ctrl+C -> Break / Exit Monitor
+        if ((ctrlKey && key.toUpperCase() === 'C') || key === 'CTRLC') {
+          if (systemMode === 'MONITOR') {
+            exitMonitor();
+            inputBuffer = '';
+            return;
+          }
+          if (basic.running || basic.waitingForInput || basic.waitingForGet) {
+            basic.stop(true);
+            inputBuffer = '';
+            crt.print(']');
+          }
+          return;
+        }
+
+        // Arrow keys also nudge paddleX for games like BRICKOUT
+        if (key === 'ArrowLeft') {
+          paddleX = Math.max(0, paddleX - 18);
+          keyboardStrobe = 0x88;
+          return;
+        }
+        if (key === 'ArrowRight') {
+          paddleX = Math.min(255, paddleX + 18);
+          keyboardStrobe = 0x95;
+          return;
+        }
+        if (key === 'ArrowUp') { keyboardStrobe = 0x8B; return; }
+        if (key === 'ArrowDown') { keyboardStrobe = 0x8A; return; }
+
+        // Waiting for BASIC GET
+        if (basic.waitingForGet && key.length === 1) {
+          const ch = key.toUpperCase();
+          keyboardStrobe = ch.charCodeAt(0) | 0x80;
+          basic.inputCallback(ch);
+          return;
+        }
+
+        // Set memory-mapped keyboard strobe ($C000)
+        if (key.length === 1) {
+          keyboardStrobe = key.toUpperCase().charCodeAt(0) | 0x80;
+          // Also support A/D for paddle in games
+          if (basic.running && !basic.waitingForInput) {
+            if (key.toUpperCase() === 'A') paddleX = Math.max(0, paddleX - 18);
+            if (key.toUpperCase() === 'D') paddleX = Math.min(255, paddleX + 18);
+            return;
+          }
+        }
+
+        // Ignore typing while a BASIC program is running (unless waiting for INPUT)
+        if (basic.running && !basic.waitingForInput) return;
+
+        if (key === 'Enter') {
+          crt.newline();
+          const line = inputBuffer;
+          inputBuffer = '';
+          if (basic.waitingForInput) {
+            basic.inputCallback(line);
+          } else if (systemMode === 'MONITOR') {
+            handleMonitorCommand(line);
+          } else {
+            basic.handleDirectLine(line);
+          }
+          return;
+        }
+
+        if (key === 'Backspace') {
+          if (inputBuffer.length > 0) {
+            inputBuffer = inputBuffer.slice(0, -1);
+            crt.putChar('\b');
+          }
+          return;
+        }
+
+        if (key === 'Escape' || key === 'ESC') {
+          inputBuffer = '';
+          crt.newline();
+          crt.print(systemMode === 'MONITOR' ? '*' : ']');
+          return;
+        }
+
+        if (key.length === 1) {
+          const upper = key.toUpperCase();
+          inputBuffer += upper;
+          crt.putChar(upper);
+        }
+      }
+
+      // Desktop keyboard capture
+      window.addEventListener('keydown', (e) => {
+        if (document.getElementById('cheatModal').classList.contains('flex')) {
+          if (e.key === 'Escape') closeCheatModal();
+          return;
+        }
+        if (e.metaKey || e.altKey) return;
+        if (e.ctrlKey && e.key.toLowerCase() === 'c') {
+          e.preventDefault();
+          processKeyInput('C', true);
+          return;
+        }
+        if (['Backspace', 'Enter', 'Escape', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' '].includes(e.key)) {
+          e.preventDefault();
+        }
+        if (e.key.length === 1 || ['Backspace', 'Enter', 'Escape', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
+          processKeyInput(e.key, e.ctrlKey);
+        }
+      });
+
+      // Mobile / iPad virtual keyboard support via hidden input
+      const mobileInput = document.getElementById('mobileKeyInput');
+      const crtWrapper = document.getElementById('crtWrapper');
+
+      crtWrapper.addEventListener('click', () => {
+        speaker.unlock();
+        crtWrapper.focus();
+        if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
+          mobileInput.focus();
+        }
+      });
+
+      mobileInput.addEventListener('input', (e) => {
+        const val = mobileInput.value;
+        if (val) {
+          for (const ch of val) processKeyInput(ch);
+          mobileInput.value = '';
+        }
+      });
+
+      // Mouse / Touch X position -> Game Paddle PDL(0)
+      function updatePaddleFromClientX(clientX) {
+        const rect = crtWrapper.getBoundingClientRect();
+        const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+        paddleX = Math.floor(ratio * 255);
+      }
+      crtWrapper.addEventListener('mousemove', (e) => updatePaddleFromClientX(e.clientX));
+      crtWrapper.addEventListener('touchmove', (e) => {
+        if (e.touches.length > 0) updatePaddleFromClientX(e.touches[0].clientX);
+      }, { passive: true });
+
+      /* -----------------------------------------------------------------------
+         BOOT SEQUENCE
+         ----------------------------------------------------------------------- */
+      function bootAppleIIe(playSound = true) {
+        basic.stop(false);
+        basic.resetState();
+        cpu.reset();
+        crt.setMode('TEXT');
+        crt.textAttr = 'NORMAL';
+        crt.clearText();
+        inputBuffer = '';
+        setSystemMode('BASIC');
+        flashDiskLED(520);
+        if (playSound) speaker.beep(1000, 0.12);
+
+        // Authentic centered APPLE //e banner
+        crt.cursorY = 0;
+        crt.cursorX = 15;
+        crt.print('APPLE //E');
+        crt.cursorY = 2;
+        crt.cursorX = 0;
+        crt.println('CLEAN-ROOM 65C02 • APPLESOFT BASIC');
+        crt.println('TYPE CATALOG OR PICK A DISK II PROGRAM');
+        crt.println('');
+        crt.print(']');
+      }
+
+      /* -----------------------------------------------------------------------
+         UI CONTROLS & DISK II DRAWER
+         ----------------------------------------------------------------------- */
+      function renderDiskLibrary() {
+        const listEl = document.getElementById('diskProgramList');
+        listEl.innerHTML = '';
+        const progs = getAllPrograms();
+        for (const [name, info] of Object.entries(progs)) {
+          const card = document.createElement('div');
+          card.className = 'bg-stone-800/75 hover:bg-stone-800 border border-stone-700/70 rounded-xl p-2.5 flex items-center justify-between gap-2 transition-colors';
+          card.innerHTML = `
+            <div class="min-w-0">
+              <div class="text-xs font-mono font-bold text-emerald-400 truncate">${name}</div>
+              <div class="text-[11px] text-stone-400 truncate">${info.desc}</div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button class="btn-load hw-btn px-2 py-1 rounded-md text-[10px] font-semibold">Load</button>
+              <button class="btn-run hw-btn active px-2 py-1 rounded-md text-[10px] font-semibold">Run</button>
+            </div>
+          `;
+          card.querySelector('.btn-load').addEventListener('click', () => {
+            speaker.unlock();
+            basic.stop(false);
+            setSystemMode('BASIC');
+            crt.setMode('TEXT');
+            flashDiskLED(450);
+            basic.loadProgramText(info.code);
+            crt.println('');
+            crt.println(`LOADED ${name}`);
+            crt.print(']');
+            showToast(`Loaded ${name} into memory`);
+          });
+          card.querySelector('.btn-run').addEventListener('click', () => {
+            speaker.unlock();
+            basic.stop(false);
+            setSystemMode('BASIC');
+            flashDiskLED(480);
+            basic.loadProgramText(info.code);
+            basic.startRun();
+            showToast(`Running ${name}`);
+          });
+          listEl.appendChild(card);
+        }
+      }
+
+      // Phosphor Mode Buttons
+      const modeGreen = document.getElementById('modeGreen');
+      const modeAmber = document.getElementById('modeAmber');
+      const modeColor = document.getElementById('modeColor');
+      function setPhosphor(mode) {
+        crt.phosphor = mode;
+        modeGreen.className = 'hw-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold' + (mode === 'green' ? ' active' : '');
+        modeAmber.className = 'hw-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold' + (mode === 'amber' ? ' active-amber' : '');
+        modeColor.className = 'hw-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold' + (mode === 'color' ? ' active-color' : '');
+      }
+      modeGreen.addEventListener('click', () => setPhosphor('green'));
+      modeAmber.addEventListener('click', () => setPhosphor('amber'));
+      modeColor.addEventListener('click', () => setPhosphor('color'));
+
+      // Scanlines Toggle
+      const btnScanlines = document.getElementById('btnScanlines');
+      const crtScanlines = document.getElementById('crtScanlines');
+      btnScanlines.addEventListener('click', () => {
+        const isOff = crtScanlines.classList.toggle('off');
+        btnScanlines.classList.toggle('active', !isOff);
+      });
+
+      // Sound Toggle
+      const btnSound = document.getElementById('btnSound');
+      btnSound.addEventListener('click', () => {
+        speaker.muted = !speaker.muted;
+        btnSound.classList.toggle('active', !speaker.muted);
+        btnSound.textContent = speaker.muted ? '🔇 Muted' : '🔊 Sound';
+      });
+
+      // Turbo Toggle
+      const btnTurbo = document.getElementById('btnTurbo');
+      btnTurbo.addEventListener('click', () => {
+        basic.turbo = !basic.turbo;
+        btnTurbo.classList.toggle('active', basic.turbo);
+        showToast(basic.turbo ? 'Turbo Mode ON' : 'Normal Apple //e Speed');
+      });
+
+      // Monitor Button
+      document.getElementById('btnMonitor').addEventListener('click', () => {
+        speaker.unlock();
+        if (systemMode === 'MONITOR') exitMonitor();
+        else enterMonitor();
+      });
+
+      // Reset Button
+      document.getElementById('btnReset').addEventListener('click', () => {
+        speaker.unlock();
+        bootAppleIIe(true);
+        showToast('Apple //e Cold Reset');
+      });
+
+      // Fullscreen Button
+      document.getElementById('btnFullscreen').addEventListener('click', () => {
+        if (!document.fullscreenElement) {
+          crtWrapper.requestFullscreen?.().catch(() => {});
+        } else {
+          document.exitFullscreen?.().catch(() => {});
+        }
+      });
+
+      // Toggle Disk Drawer & Quick-Key Bar
+      const diskDrawer = document.getElementById('diskDrawer');
+      document.getElementById('btnToggleDisk').addEventListener('click', () => {
+        diskDrawer.classList.toggle('hidden');
+      });
+      const quickKeyBar = document.getElementById('quickKeyBar');
+      document.getElementById('btnToggleKeypad').addEventListener('click', () => {
+        quickKeyBar.classList.toggle('hidden');
+      });
+
+      // Quick-Key Bar Actions
+      quickKeyBar.querySelectorAll('[data-key]').forEach(btn => {
+        btn.addEventListener('click', () => processKeyInput(btn.dataset.key));
+      });
+      quickKeyBar.querySelectorAll('[data-cmd]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          speaker.unlock();
+          if (systemMode === 'MONITOR') exitMonitor();
+          if (basic.running) basic.stop(true);
+          const cmd = btn.dataset.cmd;
+          crt.println(cmd);
+          basic.handleDirectLine(cmd);
+        });
+      });
+
+      // Export / Import .BAS
+      document.getElementById('btnExportBas').addEventListener('click', () => {
+        const text = basic.exportProgramText();
+        if (!text) { showToast('No BASIC program in memory to export'); return; }
+        const blob = new Blob([text], { type: 'text/plain' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'apple2e_program.bas';
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Exported apple2e_program.bas');
+      });
+
+      document.getElementById('fileImportBas').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          flashDiskLED(450);
+          basic.stop(false);
+          basic.loadProgramText(String(reader.result || ''));
+          crt.println('');
+          crt.println(`IMPORTED ${file.name.toUpperCase()}`);
+          crt.print(']');
+          showToast(`Imported ${file.name}`);
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      // Cheat Sheet Modal
+      const cheatModal = document.getElementById('cheatModal');
+      function closeCheatModal() {
+        cheatModal.classList.add('hidden');
+        cheatModal.classList.remove('flex');
+      }
+      document.getElementById('btnCheatSheet').addEventListener('click', () => {
+        cheatModal.classList.remove('hidden');
+        cheatModal.classList.add('flex');
+      });
+      document.getElementById('btnCloseCheat').addEventListener('click', closeCheatModal);
+      cheatModal.addEventListener('click', (e) => {
+        if (e.target === cheatModal) closeCheatModal();
+      });
+
+      /* -----------------------------------------------------------------------
+         MAIN ANIMATION & EXECUTION LOOP
+         ----------------------------------------------------------------------- */
+      function mainLoop(timestamp) {
+        basic.tick();
+        crt.render(timestamp);
+        requestAnimationFrame(mainLoop);
+      }
+
+      window.onload = function () {
+        renderDiskLibrary();
+        bootAppleIIe(false);
+        requestAnimationFrame(mainLoop);
+      };
+    })();
+  </script>
+</body>
+</html>
