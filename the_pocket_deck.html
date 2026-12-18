@@ -1728,23 +1728,48 @@
     return true;
   }
 
+  function canTurn(dir) {
+    if (locked || !dir) return false;
+    if (scr === 'menu') {
+      const m = stack[stack.length - 1];
+      const n = m.fn().items.length;
+      if (n <= 0) return false;
+      if (dir < 0 && m.sel <= 0) return false;
+      if (dir > 0 && m.sel >= n - 1) return false;
+      return true;
+    }
+    if (scr === 'now') {
+      if (dir < 0 && S.vol <= 0) return false;
+      if (dir > 0 && S.vol >= 1) return false;
+      return true;
+    }
+    if (scr === 'beatlab') {
+      if (dir < 0 && BL.step <= 0) return false;
+      if (dir > 0 && BL.step >= 15) return false;
+      return true;
+    }
+    return false;
+  }
+
   function turn(d) {
-    if (!guard()) return;
+    if (!guard()) return false;
+    if (!canTurn(d)) return false;
     click();
     if (scr === 'now') {
       S.vol = Math.max(0, Math.min(1, +(S.vol + d * 0.05).toFixed(2)));
       setVol(); saveSettings(); volShow = performance.now() + 1500;
-      return;
+      return true;
     }
     if (scr === 'beatlab') {
-      BL.step = (BL.step + d + 16) % 16;
+      BL.step = Math.max(0, Math.min(15, BL.step + d));
       render();
-      return;
+      return true;
     }
-    if (scr !== 'menu') return;
+    if (scr !== 'menu') return false;
     const m = stack[stack.length - 1], n = m.fn().items.length;
     const s = Math.max(0, Math.min(n - 1, m.sel + d));
-    if (s !== m.sel) { m.sel = s; render(); }
+    if (s !== m.sel) { m.sel = s; render(); return true; }
+    return false;
   }
 
   function select() {
@@ -1870,9 +1895,25 @@
       if (!lockToastSent && moved > 10) { lockToastSent = true; guard(); }
       return;
     }
+    const dir = d > 0 ? 1 : (d < 0 ? -1 : 0);
+    if (!dir || !canTurn(dir)) {
+      wake();
+      acc = 0;
+      return;
+    }
     spin(d); acc += d;
-    while (acc >= 24) { acc -= 24; turn(1); }
-    while (acc <= -24) { acc += 24; turn(-1); }
+    while (acc >= 24) {
+      if (!canTurn(1)) { acc = 0; break; }
+      acc -= 24;
+      turn(1);
+      if (!canTurn(1)) { acc = 0; break; }
+    }
+    while (acc <= -24) {
+      if (!canTurn(-1)) { acc = 0; break; }
+      acc += 24;
+      turn(-1);
+      if (!canTurn(-1)) { acc = 0; break; }
+    }
   });
   const endDrag = () => { if (drag === null) return; drag = null; if (moved < 8) select(); };
   knob.addEventListener('pointerup', endDrag);
@@ -1880,7 +1921,9 @@
   knob.addEventListener('wheel', e => {
     e.preventDefault();
     const d = e.deltaY > 0 ? 1 : -1;
-    if (!locked) spin(d * 24);
+    if (!guard()) return;
+    if (!canTurn(d)) return;
+    spin(d * 24);
     turn(d);
   }, { passive: false });
 
@@ -1901,15 +1944,22 @@
   };
   $('lockSw').onclick = () => {
     locked = !locked;
-    $('lockSw').setAttribute('aria-pressed', String(locked));
-    wake(); render(); toast(locked ? 'Locked' : 'Unlocked');
+    $('lockSw').setAttribute('aria-pressed', locked);
+    wake();
+    render();
+    toast(locked ? 'Locked' : 'Unlocked');
   };
 
-  // Keyboard Controls (respects Lock switch before spinning)
+  // Keyboard Controls (respects Lock switch and hard-stop boundaries before spinning)
   addEventListener('keydown', e => {
     const k = e.key;
     if (e.target.tagName === 'BUTTON' && (k === ' ' || k === 'Enter')) return;
-    const safeTurn = d => { if (!locked) spin(d * 24); turn(d); };
+    const safeTurn = d => {
+      if (!guard()) return;
+      if (!canTurn(d)) return;
+      spin(d * 24);
+      turn(d);
+    };
     const map = {
       ArrowDown: () => scr === 'beatlab' ? $('kNext').onclick() : safeTurn(1),
       ArrowUp: () => scr === 'beatlab' ? $('kPrev').onclick() : safeTurn(-1),
