@@ -921,6 +921,7 @@
   // =========================================================================
   let localAudio = $('localAudio');
   let ac = null, master = null, an = null, noiseBuf = null, mediaSrc = null, silentBuf = null;
+  let needsAudioRebuild = false;
 
   function bindLocalAudio(el) {
     el.addEventListener('ended', () => {
@@ -947,6 +948,7 @@
   }
 
   function handleSleepInterruption() {
+    needsAudioRebuild = true;
     let changed = false;
     if (P.playing) {
       P.off = elapsed();
@@ -1017,39 +1019,25 @@
   }
 
   function ensureAudioRunning() {
-    if (!ac || ac.state === 'closed') {
-      initAudioContext(!!mediaSrc);
+    // Synchronously rebuild inside the user gesture if iOS interrupted or slept the context
+    if (!ac || ac.state === 'closed' || ac.state === 'interrupted' || needsAudioRebuild) {
+      needsAudioRebuild = false;
+      rebuildAudioContext();
     }
     if (ac.state !== 'running') {
       playSilentTick();
-      let p;
       try {
-        p = ac.resume();
-      } catch (e) {
-        rebuildAudioContext();
-        playSilentTick();
-        try { p = ac.resume(); } catch (err) { return Promise.resolve(); }
-      }
-      if (p && typeof p.then === 'function') {
-        return p.then(() => {
-          if (!ac || ac.state === 'interrupted' || ac.state === 'closed') {
-            rebuildAudioContext();
-            playSilentTick();
-            return ac.resume().catch(() => {});
-          }
-          playSilentTick();
-        }).catch(() => {
-          rebuildAudioContext();
-          playSilentTick();
-          return ac.resume().catch(() => {});
-        });
-      }
+        const p = ac.resume();
+        if (p && typeof p.then === 'function') {
+          return p.then(() => { playSilentTick(); }).catch(() => {});
+        }
+      } catch (e) {}
     }
     return Promise.resolve();
   }
 
   function unlockAudio() {
-    if (ac && ac.state !== 'running') {
+    if (needsAudioRebuild || (ac && ac.state !== 'running')) {
       ensureAudioRunning();
     }
   }
@@ -1065,13 +1053,14 @@
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
       handleSleepInterruption();
-    } else if (ac && ac.state !== 'running') {
-      ac.resume().catch(() => {});
+    } else {
+      // Mark for rebuild on next tap instead of calling ac.resume() without a user gesture
+      if (ac && ac.state !== 'running') needsAudioRebuild = true;
     }
   });
   window.addEventListener('pagehide', handleSleepInterruption);
   window.addEventListener('pageshow', () => {
-    if (ac && ac.state !== 'running') ac.resume().catch(() => {});
+    if (ac && ac.state !== 'running') needsAudioRebuild = true;
   });
 
   const setVol = () => master && ac && ac.state !== 'closed' && master.gain.setTargetAtTime(S.vol * S.vol * 0.9, ac.currentTime, 0.02);
