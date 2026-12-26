@@ -22,6 +22,17 @@
     --label-fg: rgba(0, 0, 0, 0.52);
     --wedge: #cc5500;
     --stage-bg: #08090c;
+    --w-outer-hi: #2d3038;
+    --w-outer-mid: #22242b;
+    --w-outer-lo: #17191e;
+    --w-inner-hi: #262930;
+    --w-inner-mid: #1f2127;
+    --w-inner-lo: #181a1f;
+    --w-seam: #3c404a;
+    --w-icon: #b4b8c4;
+    --w-hover: rgba(255, 255, 255, 0.05);
+    --w-active: rgba(0, 0, 0, 0.28);
+    --w-center-bd: rgba(0, 0, 0, 0.5);
   }
   @media (prefers-color-scheme: dark) {
     :root {
@@ -322,93 +333,134 @@
     margin-top: 2px;
   }
 
-  /* 4 Sculpted Hardware Keys */
-  .keys {
+  /* Recessed Concentric Click-Wheel Controller */
+  .wheel-wrap {
     position: absolute;
-    left: 22px;
-    right: 22px;
-    top: 288px;
-    display: flex;
-    gap: 12px;
-  }
-  .keys button {
-    flex: 1;
-    height: 48px;
-    border: 0;
-    border-radius: 15px;
-    background: var(--key-bg);
-    color: var(--key-fg);
-    display: grid;
-    place-items: center;
-    cursor: pointer;
+    left: 46px;
+    top: 302px;
+    width: 268px;
+    height: 268px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 25%, var(--w-outer-hi) 0%, var(--w-outer-mid) 58%, var(--w-outer-lo) 100%);
     box-shadow:
-      0 4px 0 var(--key-sh),
-      inset 0 1px 0 rgba(255, 255, 255, 0.32);
-    transition: transform 0.08s ease, box-shadow 0.08s ease;
+      0 0 0 2px rgba(0, 0, 0, 0.38),
+      0 1px 0 2px rgba(255, 255, 255, 0.28),
+      inset 0 3px 6px rgba(0, 0, 0, 0.36),
+      inset 0 -2px 4px rgba(255, 255, 255, 0.08);
+    touch-action: none;
+    transition: background 0.25s ease;
   }
-  .keys button:active {
-    transform: translateY(3px);
-    box-shadow: 0 1px 0 var(--key-sh);
-  }
-  .keys button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
-  .keys svg { width: 20px; height: 20px; fill: currentColor; }
 
-  /* Two-Layer Smooth Rotary Scroll Knob */
+  /* 4 Outer Ring Quadrant Buttons */
+  .ring-btn {
+    position: absolute;
+    inset: 0;
+    border: 0;
+    border-radius: 50%;
+    padding: 0;
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 0.08s ease;
+  }
+  .ring-btn:hover { background: var(--w-hover); }
+  .ring-btn:active { background: var(--w-active); }
+  .ring-btn:focus-visible { outline: 3px solid #2b7de9; outline-offset: 2px; }
+  .ring-top    { clip-path: polygon(50% 50%, 0 0, 100% 0); }
+  .ring-right  { clip-path: polygon(50% 50%, 100% 0, 100% 100%); }
+  .ring-bottom { clip-path: polygon(50% 50%, 100% 100%, 0 100%); }
+  .ring-left   { clip-path: polygon(50% 50%, 0 100%, 0 0); }
+
+  /* Seams, Curved "menu" Label & Transport Icons Overlay */
+  .wheel-overlay {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 2;
+  }
+  .wheel-seams {
+    stroke: var(--w-seam);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+  }
+  .wheel-menu-txt {
+    font: 700 16px 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+    fill: var(--w-icon);
+    letter-spacing: 0.04em;
+  }
+  .wheel-ico {
+    fill: var(--w-icon);
+  }
+
+  /* Inner Scroll Wheel */
   .knob {
     position: absolute;
-    left: 78px;
-    top: 360px;
-    width: 204px;
-    height: 204px;
+    inset: 36px;
     border-radius: 50%;
+    z-index: 3;
     cursor: grab;
-    background: linear-gradient(155deg, rgba(0, 0, 0, 0.24), rgba(0, 0, 0, 0.14)), var(--body-lo);
+    background: radial-gradient(circle at 38% 28%, var(--w-inner-hi) 0%, var(--w-inner-mid) 68%, var(--w-inner-lo) 100%);
     box-shadow:
-      inset 0 4px 10px rgba(0, 0, 0, 0.34),
-      0 1px 0 rgba(255, 255, 255, 0.45);
+      0 0 0 1.5px var(--w-seam),
+      inset 0 2px 6px rgba(0, 0, 0, 0.24),
+      inset 0 -2px 4px rgba(255, 255, 255, 0.08);
     touch-action: none;
+    overflow: hidden;
+    transition: background 0.25s ease;
   }
   .knob:active { cursor: grabbing; }
-  .knob:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
-  /* Outer rotating layer with color-matched wedges */
+  .knob:focus-visible { outline: 3px solid #2b7de9; outline-offset: 2px; }
+
+  /* Subtle Rotating Satin Sheen Layer */
   .kn {
     position: absolute;
-    inset: 10px;
+    inset: 0;
     border-radius: 50%;
     background:
-      radial-gradient(circle at 50% 50%, #f4f4f2 0 46%, #dcddd8 47% 60%, transparent 61%),
-      repeating-conic-gradient(#f2f2ef 0 4deg, var(--wedge) 4deg 8deg);
-    box-shadow:
-      0 6px 12px rgba(0, 0, 0, 0.28),
-      inset 0 0 0 1px rgba(0, 0, 0, 0.16);
+      conic-gradient(
+        from 0deg,
+        rgba(255, 255, 255, 0.08) 0deg,
+        rgba(0, 0, 0, 0.05) 90deg,
+        rgba(255, 255, 255, 0.06) 180deg,
+        rgba(0, 0, 0, 0.05) 270deg,
+        rgba(255, 255, 255, 0.08) 360deg
+      );
+    pointer-events: none;
     will-change: transform;
   }
-  /* Inner concentric layer */
-  .kn::after {
-    content: "";
+
+  /* Shell-Matched Center Select Button */
+  .center-btn {
     position: absolute;
-    inset: 20%;
+    left: 50%;
+    top: 50%;
+    width: 78px;
+    height: 78px;
+    transform: translate(-50%, -50%);
+    z-index: 4;
     border-radius: 50%;
-    background: radial-gradient(circle at 36% 30%, #ffffff 0%, #eaebe7 65%, #d6d8d2 100%);
+    border: 2px solid var(--w-center-bd);
+    padding: 0;
+    cursor: pointer;
+    background: linear-gradient(155deg, var(--body-hi) 0%, var(--body) 52%, var(--body-lo) 100%);
     box-shadow:
-      0 2px 6px rgba(0, 0, 0, 0.16),
-      0 0 0 1px rgba(0, 0, 0, 0.08),
-      inset 0 2px 5px rgba(255, 255, 255, 0.9),
-      inset 0 -4px 8px rgba(0, 0, 0, 0.12);
+      0 2px 6px rgba(0, 0, 0, 0.35),
+      inset 0 2px 3px rgba(255, 255, 255, 0.42),
+      inset 0 -3px 6px rgba(0, 0, 0, 0.22);
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.07s ease, box-shadow 0.07s ease, filter 0.07s ease;
   }
-  .kn .dot {
-    position: absolute;
-    left: calc(50% - 6px);
-    top: 26%;
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    background: var(--body);
-    z-index: 1;
+  .center-btn:active {
+    transform: translate(-50%, -50%) scale(0.96);
+    filter: brightness(0.92);
     box-shadow:
-      inset 0 1px 3px rgba(0, 0, 0, 0.38),
-      0 1px 0 rgba(255, 255, 255, 0.75);
+      inset 0 2px 6px rgba(0, 0, 0, 0.38),
+      0 1px 1px rgba(255, 255, 255, 0.15);
   }
+  .center-btn:focus-visible { outline: 3px solid #2b7de9; outline-offset: 2px; }
 
   /* Bottom Chassis Branding & Power LED */
   .name {
@@ -530,7 +582,7 @@
 
 <header>
   <h1>THE POCKET DECK</h1>
-  <p>A vertical retro handheld music player &amp; pocket beat maker. Spin the knob to scroll, press it to select, build beats in Beat Lab, or load your own MP3/WAV/M4A files.</p>
+  <p>A vertical retro handheld music player &amp; pocket beat maker. Glide around the wheel to scroll, press the center button to select, build beats in Beat Lab, or load your own MP3/WAV/M4A files.</p>
 </header>
 
 <section class="stage" id="stage">
@@ -551,15 +603,55 @@
         </div>
       </div>
 
-      <div class="keys">
-        <button id="kBack" type="button" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M10 6 4 12l6 6v-4h6a3 3 0 0 0 0-6h-6z" transform="translate(0 -1)"/></svg></button>
-        <button id="kPrev" type="button" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M5 5h2v14H5zM20 5v14L8 12z"/></svg></button>
-        <button id="kPlay" type="button" aria-label="Play or pause"><svg viewBox="0 0 24 24"><path d="M3 5v14l9-7zM14 5h3v14h-3zM19 5h3v14h-3z"/></svg></button>
-        <button id="kNext" type="button" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M17 5h2v14h-2zM4 5v14l12-7z"/></svg></button>
-      </div>
+      <!-- Recessed Concentric Scroll Wheel + Outer Ring Buttons + Center Select -->
+      <div class="wheel-wrap" id="wheelWrap">
+        <button id="kBack" class="ring-btn ring-top" type="button" aria-label="Menu or Back"></button>
+        <button id="kNext" class="ring-btn ring-right" type="button" aria-label="Next"></button>
+        <button id="kPlay" class="ring-btn ring-bottom" type="button" aria-label="Play or pause"></button>
+        <button id="kPrev" class="ring-btn ring-left" type="button" aria-label="Previous"></button>
 
-      <div class="knob" id="knob" tabindex="0" role="button" aria-label="Scroll knob: turn to scroll, press to select">
-        <div class="kn" id="kn"><i class="dot"></i></div>
+        <svg class="wheel-overlay" viewBox="0 0 268 268" aria-hidden="true">
+          <defs>
+            <path id="menuArc" d="M 60 45 A 116 116 0 0 1 208 45" />
+          </defs>
+          <!-- 45-degree mechanical seams on outer button ring -->
+          <g class="wheel-seams">
+            <line x1="64.7" y1="64.7" x2="39.3" y2="39.3" />
+            <line x1="203.3" y1="64.7" x2="228.7" y2="39.3" />
+            <line x1="64.7" y1="203.3" x2="39.3" y2="228.7" />
+            <line x1="203.3" y1="203.3" x2="228.7" y2="228.7" />
+          </g>
+          <!-- Top: curved "menu" -->
+          <text class="wheel-menu-txt">
+            <textPath href="#menuArc" startOffset="50%" text-anchor="middle" dominant-baseline="central">menu</textPath>
+          </text>
+          <!-- Left: Previous (|◀◀) -->
+          <g class="wheel-ico" transform="translate(8, 127)">
+            <rect x="0" y="1" width="2.4" height="12" rx="0.5" />
+            <polygon points="11,1 11,13 3,7" />
+            <polygon points="19,1 19,13 11,7" />
+          </g>
+          <!-- Right: Next (▶▶|) -->
+          <g class="wheel-ico" transform="translate(241, 127)">
+            <polygon points="0,1 0,13 8,7" />
+            <polygon points="8,1 8,13 16,7" />
+            <rect x="16.6" y="1" width="2.4" height="12" rx="0.5" />
+          </g>
+          <!-- Bottom: Play / Pause (▶ ❚❚) -->
+          <g class="wheel-ico" transform="translate(123, 243)">
+            <polygon points="0,1 0,13 9,7" />
+            <rect x="12" y="1" width="3" height="12" rx="0.5" />
+            <rect x="17.5" y="1" width="3" height="12" rx="0.5" />
+          </g>
+        </svg>
+
+        <!-- Inner Scroll Ring -->
+        <div class="knob" id="knob" tabindex="0" role="slider" aria-label="Scroll wheel: drag in a circle to scroll">
+          <div class="kn" id="kn"></div>
+        </div>
+
+        <!-- Center Select Button -->
+        <button id="kSel" class="center-btn" type="button" aria-label="Select"></button>
       </div>
 
       <div class="name"><span class="led" id="led"></span>THE POCKET DECK</div>
@@ -580,12 +672,12 @@
 <section class="help">
   <h2>How to use it</h2>
   <ul class="ctl">
-    <li><b>Turn the knob</b><span>Drag around the dial in a circle, scroll with the mouse wheel, or press <kbd>↑</kbd> <kbd>↓</kbd>. Stops cleanly at list ends.</span></li>
-    <li><b>Press the knob</b><span>Click or tap the dial, or press <kbd>Enter</kbd>. Toggles the Retina visualizer on Now Playing, or toggles a hit in Beat Lab.</span></li>
+    <li><b>Scroll wheel</b><span>Glide around the inner ring in a circle, scroll with the mouse wheel, or press <kbd>↑</kbd> <kbd>↓</kbd>. Stops cleanly at list ends.</span></li>
+    <li><b>Center button</b><span>Press the center circle (or <kbd>Enter</kbd>) to select, toggle the Retina visualizer on Now Playing, or toggle a hit in Beat Lab.</span></li>
+    <li><b>Outer ring buttons</b><span>Tap <b>menu</b> (back / Beat Lab options), <b>|◀◀</b> (previous), <b>▶▶|</b> (next), and <b>▶ ❚❚</b> (play/pause), or press <kbd>Esc</kbd>, <kbd>[</kbd>, <kbd>]</kbd>, and <kbd>Space</kbd>.</span></li>
     <li><b>Play your own music</b><span>Click <b>+ Load My Music</b> (or drag &amp; drop MP3, WAV, M4A, AAC, OGG, or FLAC files onto the deck). Tracks save in IndexedDB under <b>My Music</b>.</span></li>
-    <li><b>Beat Lab Sequencer</b><span>Open <b>Beat Lab</b> from the main menu. Tap any LCD cell directly, use <b>Prev</b> / <b>Next</b> to switch rows, <b>Play</b> to loop, and <b>Back</b> for BPM, Kit, Swing &amp; Save.</span></li>
-    <li><b>Back, play &amp; skip</b><span>Use the four hardware keys below the screen, or press <kbd>Esc</kbd>, <kbd>Space</kbd>, <kbd>[</kbd>, and <kbd>]</kbd>.</span></li>
-    <li><b>Volume, Color &amp; Lock</b><span>Turn the knob on Now Playing for volume. Pick from 5 shell finishes below the deck, or slide the top-left Lock switch to freeze all controls.</span></li>
+    <li><b>Beat Lab Sequencer</b><span>Open <b>Beat Lab</b> from the main menu. Tap any LCD cell directly, use <b>|◀◀</b> / <b>▶▶|</b> to switch rows, <b>▶ ❚❚</b> to loop, and <b>menu</b> for BPM, Kit, Swing &amp; Save.</span></li>
+    <li><b>Volume, Color &amp; Lock</b><span>Glide around the scroll wheel on Now Playing for volume. Pick from 5 shell finishes below the deck, or slide the top-left Lock switch to freeze all controls.</span></li>
   </ul>
   <p class="note">All 6 Hip-Hop beats, 8 chiptune songs, and custom Beat Lab patterns are synthesized live via the Web Audio API. Imported audio files stay locally on your device.</p>
 </section>
@@ -599,31 +691,51 @@
   // =========================================================================
   // 1. SHELL COLOR THEMES & SETTINGS (Auto-migrates 'Black' -> 'Gray')
   // =========================================================================
+  const WHEEL_DARK = {
+    outerHi: '#2d3038', outerMid: '#22242b', outerLo: '#17191e',
+    innerHi: '#262930', innerMid: '#1f2127', innerLo: '#181a1f',
+    seam: '#3c404a', icon: '#b4b8c4',
+    hover: 'rgba(255,255,255,0.05)', active: 'rgba(0,0,0,0.32)',
+    centerBd: 'rgba(0,0,0,0.52)'
+  };
+  const WHEEL_LIGHT = {
+    outerHi: '#f4f5f7', outerMid: '#e6e8ec', outerLo: '#d7dae0',
+    innerHi: '#eceef1', innerMid: '#e2e5ea', innerLo: '#d5d9df',
+    seam: '#a9adb5', icon: '#6e727a',
+    hover: 'rgba(0,0,0,0.04)', active: 'rgba(0,0,0,0.12)',
+    centerBd: '#a9adb5'
+  };
+
   const THEMES = {
     'Burnt Orange': {
       body: '#cc5500', hi: '#e87a2e', lo: '#8f3800',
       keyBg: '#5e2400', keyFg: '#ffffff', keySh: '#381400',
-      label: 'rgba(0,0,0,0.52)', wedge: '#cc5500'
+      label: 'rgba(0,0,0,0.52)', wedge: '#cc5500',
+      wheel: WHEEL_DARK
     },
     'White': {
       body: '#eceee9', hi: '#ffffff', lo: '#cfd3cb',
       keyBg: '#d8dcd4', keyFg: '#222428', keySh: '#a5aaa0',
-      label: 'rgba(28,30,34,0.62)', wedge: '#c4c8c0'
+      label: 'rgba(28,30,34,0.62)', wedge: '#c4c8c0',
+      wheel: WHEEL_LIGHT
     },
     'Gray': {
       body: '#7a808a', hi: '#9ba1ab', lo: '#575c64',
       keyBg: '#34383f', keyFg: '#ffffff', keySh: '#1d1f24',
-      label: 'rgba(255,255,255,0.78)', wedge: '#7a808a'
+      label: 'rgba(255,255,255,0.78)', wedge: '#7a808a',
+      wheel: WHEEL_DARK
     },
     'Green': {
       body: '#2e7d4f', hi: '#49a06d', lo: '#1c5233',
       keyBg: '#164228', keyFg: '#ffffff', keySh: '#0c2616',
-      label: 'rgba(0,0,0,0.48)', wedge: '#2e7d4f'
+      label: 'rgba(0,0,0,0.48)', wedge: '#2e7d4f',
+      wheel: WHEEL_DARK
     },
     'Yellow': {
       body: '#e5b818', hi: '#f6d24c', lo: '#b38c07',
       keyBg: '#323438', keyFg: '#f8f9fa', keySh: '#191a1c',
-      label: 'rgba(24,24,20,0.68)', wedge: '#e5b818'
+      label: 'rgba(24,24,20,0.68)', wedge: '#e5b818',
+      wheel: WHEEL_DARK
     }
   };
 
@@ -1019,7 +1131,6 @@
   }
 
   function ensureAudioRunning() {
-    // Synchronously rebuild inside the user gesture if iOS interrupted or slept the context
     if (!ac || ac.state === 'closed' || ac.state === 'interrupted' || needsAudioRebuild) {
       needsAudioRebuild = false;
       rebuildAudioContext();
@@ -1054,7 +1165,6 @@
     if (document.hidden) {
       handleSleepInterruption();
     } else {
-      // Mark for rebuild on next tap instead of calling ac.resume() without a user gesture
       if (ac && ac.state !== 'running') needsAudioRebuild = true;
     }
   });
@@ -1569,7 +1679,7 @@
         <div class="bl">
           <div class="bl-meta"><span>${BL.bpm} BPM</span><span>${esc(BL.kit)}</span><span>${BL.playing ? 'PLAY' : 'STOP'}</span></div>
           <div class="bl-grid">${rowsHtml}</div>
-          <div class="bl-foot">Tap cell or Knob • Back=Opts</div>
+          <div class="bl-foot">Tap cell or Center • menu=Opts</div>
         </div>`;
     } else if (scr === 'clock') {
       $('hT').textContent = 'Clock';
@@ -1583,7 +1693,7 @@
           <div>Tracks: ${allTracks().length} (${LOCAL_TRACKS.length} Local)</div>
           <div>Artists: ${uniq('a').length}</div>
           <div>Saved Beats: ${USER_BEATS.length}</div>
-          <div>Version 3.2</div>
+          <div>Version 3.4</div>
         </div>`;
     }
   }
@@ -1647,7 +1757,7 @@
   (function loop() { tick(false); requestAnimationFrame(loop); })();
 
   // =========================================================================
-  // 7. INPUT, CLICK WHEEL, SWATCHES & FILE LOADER
+  // 7. INPUT, CLASSIC CLICK WHEEL, SWATCHES & FILE LOADER
   // =========================================================================
   let lightT = 0, toastT = 0;
   function wake() {
@@ -1789,6 +1899,7 @@
 
   function apply() {
     const th = THEMES[S.color] || THEMES['Burnt Orange'];
+    const w = th.wheel || WHEEL_DARK;
     const rs = document.documentElement.style;
     rs.setProperty('--body', th.body);
     rs.setProperty('--body-hi', th.hi);
@@ -1798,6 +1909,17 @@
     rs.setProperty('--key-sh', th.keySh);
     rs.setProperty('--label-fg', th.label);
     rs.setProperty('--wedge', th.wedge);
+    rs.setProperty('--w-outer-hi', w.outerHi);
+    rs.setProperty('--w-outer-mid', w.outerMid);
+    rs.setProperty('--w-outer-lo', w.outerLo);
+    rs.setProperty('--w-inner-hi', w.innerHi);
+    rs.setProperty('--w-inner-mid', w.innerMid);
+    rs.setProperty('--w-inner-lo', w.innerLo);
+    rs.setProperty('--w-seam', w.seam);
+    rs.setProperty('--w-icon', w.icon);
+    rs.setProperty('--w-hover', w.hover);
+    rs.setProperty('--w-active', w.active);
+    rs.setProperty('--w-center-bd', w.centerBd);
 
     const l = $('lcd');
     l.classList.toggle('green', S.tint === 'Green');
@@ -1806,8 +1928,8 @@
     renderSwatches();
   }
 
-  // Rotary Knob Pointer & Scroll Controls
-  let rot = 45, acc = 0, moved = 0, drag = null, lockToastSent = false;
+  // Classic Scroll Wheel Pointer & Mouse-Wheel Controls
+  let rot = 0, acc = 0, moved = 0, drag = null, lockToastSent = false;
   const knob = $('knob'), kn = $('kn'), devEl = $('dev');
   const spinWheel = d => {
     rot += d;
@@ -1872,13 +1994,9 @@
       if (!canTurn(-1)) { acc = 0; break; }
     }
   });
-  const endDrag = () => {
-    if (drag === null) return;
-    drag = null;
-    if (moved < 8) select();
-  };
+  const endDrag = () => { drag = null; };
   knob.addEventListener('pointerup', endDrag);
-  knob.addEventListener('pointercancel', () => { drag = null; });
+  knob.addEventListener('pointercancel', endDrag);
   knob.addEventListener('wheel', e => {
     e.preventDefault();
     const d = e.deltaY > 0 ? 1 : -1;
@@ -1888,11 +2006,12 @@
     turn(d);
   }, { passive: false });
 
-  // Hardware button click handlers
+  // Outer ring & Center Select button click handlers
   $('kBack').onclick = back;
   $('kPlay').onclick = doPlay;
   $('kNext').onclick = doNext;
   $('kPrev').onclick = doPrev;
+  $('kSel').onclick = e => { e.stopPropagation(); select(); };
   $('lockSw').onclick = () => {
     locked = !locked;
     $('lockSw').setAttribute('aria-pressed', locked);
