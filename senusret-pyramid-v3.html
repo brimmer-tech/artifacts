@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Pyramid of Senusret II</title>
+<meta name="claude:search" content="An interactive 3D and 2D simulation of the Pyramid of Senusret II at El-Lahun, Egypt, nicknamed the floating pyramid. It opens on a scene of the pyramid in a lake with a royal boat. Students orbit it, peel back its layers, look underground, change the farming season, meet the king, see the Nile, pour water into the sand-filled trench, flood the courtyard so the pyramid seems to float, try to find the hidden entrance, and write a short field report. Bright desert scene with a side panel of controls.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Albert+Sans:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b2b30);--ink:light-dark(#10292c,#eaf5f3);--soft:light-dark(#e3f2f0,#134047);--line:light-dark(#a9cfcb,#2b636a);--fa:#0a6068;--red:light-dark(#b8371d,#ff9277)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Albert Sans",system-ui,sans-serif;overflow:hidden;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 390px}
+h1,h2{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.1;margin:0}
+h2{font-size:27px}h3{font-size:16px;margin:18px 0 4px}p{margin:8px 0}
+button,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;cursor:pointer;border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:6px 12px}
+button[aria-pressed=true]{background:var(--fa);color:#fff;border-color:var(--fa)}
+:focus-visible{outline:3px solid #e8a100;outline-offset:1px}
+[hidden]{display:none!important}
+header{grid-column:1/-1;background:var(--fa);color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;padding:8px 16px}
+header h1{font-size:clamp(21px,3vw,32px)}
+nav{display:flex;gap:4px;overflow-x:auto;margin-left:auto}
+nav button{flex:none;background:none;border-color:transparent;color:#fff}
+nav button[aria-pressed=true]{background:#fff;color:#0a4a50}
+#theme{flex:none;background:none;border-color:#fff5;color:#fff;padding:4px 10px;font-size:14px}
+#stage{position:relative;overflow:hidden;background:linear-gradient(#4aa6d6,#bfe2ec 55%,#f0dfb4 75%);touch-action:none;transition:background .4s}
+#stage.wet{background:linear-gradient(#53707f,#a3b3b6 60%,#cdbf9c)}
+body.intro header,body.intro aside,body.intro #views,body.intro #zoom,body.intro #hint,body.intro #labels{display:none}
+body.intro #stage{position:fixed;inset:0;background:linear-gradient(#5fb0d8,#cfe8ee 48%,#f3e6c4 62%)}
+#start{display:none}body.intro #start{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(20px,5vw,56px);pointer-events:none;color:#0c2a30}
+#start h2{font-size:clamp(38px,6.4vw,84px);max-width:9.5em}#start p{font-size:clamp(17px,1.7vw,21px);max-width:29em;margin:14px 0 0}
+#startGo{display:flex;flex-wrap:wrap;gap:10px;align-items:center}#startGo button{pointer-events:auto;min-height:54px;padding:10px 24px;font-size:18px;font-weight:700}#startGo #toFact{background:#fff;color:#0c2a30;border-color:#fff}
+#startGo small{flex-basis:100%;font-size:14px;color:#fff;text-shadow:0 1px 3px #0009}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#labels button{position:absolute;left:0;top:0;pointer-events:auto;min-height:30px;padding:2px 9px;font-size:14px;font-weight:600;background:#fff;color:#10292c;border:0;border-radius:15px;white-space:nowrap;box-shadow:0 1px 4px #0006}
+#labels button::after{content:"";position:absolute;left:50%;top:100%;width:2px;height:10px;background:#fff}
+#labels button.dot{width:22px;min-height:22px;height:22px;padding:0;font-size:0;border:4px solid #0a6068}
+#labels button.on{background:#b8371d;color:#fff}
+#views{flex-wrap:wrap;right:62px;pointer-events:none;position:absolute;left:10px;top:10px;display:flex;gap:4px;z-index:3}
+#zoom{position:absolute;right:10px;top:10px;display:grid;gap:4px;z-index:3}
+#zoom button{width:44px;padding:0;font-size:20px}#zoom #reset{font-size:13px}
+#views button{pointer-events:auto}#views button,#zoom button{box-shadow:0 1px 4px #0004}
+#hint{position:absolute;left:12px;bottom:8px;margin:0;font-size:13px;color:#10292c;background:#fffc;padding:3px 9px;border-radius:5px;max-width:calc(100% - 24px)}
+aside{overflow-y:auto;padding:18px 18px 40px;border-left:1px solid var(--line)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.seg button{flex:1 1 auto}
+.stop{background:var(--soft);padding:12px 14px;border-radius:8px;margin:14px 0}
+.stop b{font-size:18px}.stop p{margin:4px 0 0}
+.go{background:#b8371d;color:#fff;border-color:#b8371d;font-weight:700}
+.go[aria-pressed=true]{background:#7d2413;border-color:#7d2413}
+.bar{margin:10px 0}.bar span{display:flex;justify-content:space-between;font-weight:600}
+.bar i{display:block;height:16px;background:var(--soft);border-radius:3px;overflow:hidden}
+.bar i i{height:100%;width:0;border-radius:0}
+.note{font-size:14px;opacity:.85}
+.verdict{font-weight:600;color:var(--red)}
+label{display:block;font-weight:600;margin:14px 0 4px}
+input[type=range]{padding:0;height:44px;accent-color:#0a6068}input,textarea{width:100%;padding:9px;font-size:16px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}textarea{min-height:82px;resize:vertical}
+ul,ol{padding-left:20px;margin:6px 0}li{margin:5px 0}
+#cart{display:flex;align-items:center;gap:16px;margin:14px 0}
+#cart div{flex:none;line-height:0;background:#f4c542;border:4px solid #0a6068;border-radius:44px;padding:8px 26px;box-shadow:9px 0 0 -3px #f4c542,12px 0 0 -3px #0a6068}
+#cart p{margin:0 0 0 6px}
+#line{list-style:none;padding:0;display:grid;gap:4px}#line li{margin:0;padding:8px 12px;background:var(--soft);border-radius:6px}#line .me{background:var(--fa);color:#fff}
+a{color:inherit}summary{cursor:pointer;min-height:44px;padding-top:10px;font-weight:600}
+@media(max-width:760px){body{grid-template:auto 47% minmax(0,1fr)/minmax(0,1fr)}#views button{padding:6px 8px;font-size:15px}aside{border:0}h2{font-size:23px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<header><h1>Pyramid of Senusret II</h1><nav id="tabs" aria-label="Topics"></nav><button id="theme" type="button" aria-label="Switch color theme">Dark</button></header>
+<main id="stage" aria-label="Pyramid model">
+<canvas id="c3" aria-label="3D model of the pyramid and farmland"></canvas><canvas id="c2" hidden aria-label="2D drawing of the pyramid and farmland"></canvas>
+<div id="labels"></div>
+<div id="start"><div><h2>Did this pyramid float?</h2><p>Explore the tomb of King Senusret II at El-Lahun, Egypt. Go inside, test how it fought off water, and decide for yourself.</p></div>
+<div id="startGo"><button id="enter" class="go">Start exploring</button><button id="toFact">Fact or fiction?</button><small>This lake is a “what if” scene.</small></div></div>
+<div id="views"><button data-v="3d">3D</button><button data-v="map">2D map</button><button data-v="cut">2D cutaway</button><button data-v="close">Trench</button></div>
+<div id="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="left" aria-label="Turn or move left">‹</button><button id="right" aria-label="Turn or move right">›</button><button id="reset">Reset</button></div>
+<p id="hint">Loading the 3D model…</p>
+</main>
+<aside>
+<section data-t="explore">
+<h2>Explore the site</h2>
+<p>King Senusret II ruled Egypt about 1897–1878 BC. He built his pyramid at El-Lahun, where the desert meets the farmland of the Faiyum.</p>
+<h3>Peel back the pyramid</h3>
+<div class="seg" id="stages"></div>
+<p id="stageText" aria-live="polite"></p>
+<div class="seg"><button id="xray" aria-pressed="false">See the tunnels underground</button></div>
+<div class="stop" id="stop" aria-live="polite"><b>Tap a label</b><p>Each label on the picture tells you about one place.</p></div>
+<h3>By the numbers</h3>
+<ul><li>Base: about 106 m on each side, about as long as a football field with its end zones</li><li>Height when new: about 48.65 m</li><li>Rock inside the bottom: about 12.2 m tall</li><li>Burial rooms: about 16 m under the ground</li></ul>
+<p class="note">Distances to the town and river are squeezed to fit, and tunnels are drawn wider than real life. The pyramid keeps its real shape.</p>
+<details><summary>Sources</summary><ul class="note">
+<li><a href="https://en.wikipedia.org/wiki/Pyramid_of_Senusret_II" target="_blank" rel="noopener">Pyramid of Senusret II</a>, Wikipedia (sizes, layers, tunnels)</li>
+<li><a href="https://en.wikipedia.org/wiki/Senusret_II" target="_blank" rel="noopener">Senusret II</a>, Wikipedia (the king, his family, his reign)</li>
+<li><a href="https://english.ahram.org.eg/News/543199.aspx" target="_blank" rel="noopener">12th-Dynasty tombs</a>, Ahram Online (mastabas, queen’s pyramid)</li>
+<li><a href="https://digi.ub.uni-heidelberg.de/diglit/petrie1891/0009" target="_blank" rel="noopener">Petrie’s 1891 report</a>, Heidelberg University (his search)</li>
+<li><a href="https://carlos.emory.edu/publications/LifeAndTheAfterlife/essays/life-in-the-village-of-hetep-senusret" target="_blank" rel="noopener">Daily life in Hetep-Senusret</a>, Emory University (the town)</li>
+<li><a href="https://arxiv.org/pdf/1011.2122" target="_blank" rel="noopener">12th Dynasty pyramid sites</a>, arXiv (the Faiyum channel)</li>
+<li><a href="https://greekreporter.com/2024/01/31/floating-pyramid-egypt/" target="_blank" rel="noopener">The floating pyramid</a>, Greek Reporter (the nickname)</li>
+<li><a href="https://www.youtube.com/watch?v=YYP8rfxl04k" target="_blank" rel="noopener">Floating pyramid claims</a>, Ancient Architects on YouTube</li>
+<li><a href="https://www.dailymotion.com/video/xa402w0" target="_blank" rel="noopener">Documentary on the floating pyramid</a>, Dailymotion (what is in the trench)</li>
+<li><a href="https://link.springer.com/article/10.1007/s00024-022-03010-2" target="_blank" rel="noopener">Geophysical survey of the site</a>, Pure and Applied Geophysics (trench as a rain drain)</li></ul></details>
+</section>
+<section data-t="king" hidden>
+<h2>The king in the tomb</h2>
+<p>This pyramid was built for <b>Senusret II</b>, the fourth pharaoh of Egypt’s Twelfth Dynasty. He lived almost 3,900 years ago, in the Middle Kingdom. The Great Pyramid at Giza was already more than 600 years old.</p>
+<div id="cart"><div role="img" aria-label="Three hieroglyphs: a sun, a rising sun over a hill, and a scarab beetle"><svg width="132" height="52" viewBox="0 0 132 52" fill="none" stroke="#10292c" stroke-width="3" stroke-linecap="round"><circle cx="20" cy="26" r="15" fill="#c8452a"/><circle cx="20" cy="26" r="3" fill="#10292c"/><path d="M42 40a22 22 0 0 1 44 0z" fill="#2f86b0"/><path d="M53 40a11 11 0 0 1 22 0z" fill="#f4c542"/><g><path d="M101 18l-8-9M119 18l8-9M99 28h-8M121 28h8M101 38l-7 9M119 38l7 9"/><ellipse cx="110" cy="31" rx="11" ry="15" fill="#0a6068"/><path d="M110 22v24M99 23h22"/><path d="M103 14a7 7 0 0 1 14 0z" fill="#10292c"/></g></svg></div><p><b>Khakheperre</b><br>His throne name. A royal name was written inside an oval called a cartouche.</p></div>
+<h3>What he is known for</h3>
+<ul><li><b>Peace.</b> No wars are recorded from his reign.</li><li><b>Trade.</b> Business with Egypt’s neighbours to the northeast grew. A tomb painting at Beni Hasan, dated to his Year 6, shows visitors from western Asia.</li><li><b>Farmland.</b> He took a strong interest in the Faiyum and its water, which may be why he chose to be buried at its entrance.</li><li><b>A planned town.</b> Workers, priests and officials lived in a town laid out beside his pyramid.</li></ul>
+<h3>His royal family</h3>
+<ul id="line"><li>Amenemhat II, probably his father</li><li class="me"><b>Senusret II</b></li><li>Senusret III, the next king and a famous warrior</li><li>Amenemhat III, who built big in the Faiyum</li></ul>
+<p>His family also included Princess Sithathoriunet, who was buried beside the pyramid with her jewellery.</p>
+<h3>Where was he laid to rest?</h3>
+<p>The picture shows his red granite chamber, deep below the southeast part of the pyramid. The room had been robbed. Petrie found a gold cobra, the badge of a king, and some leg bones that may be the king’s.</p>
+<h3>What we don’t know</h3>
+<p>Experts disagree about how long he ruled. An ancient king list suggests 19 years, but dated objects only reach about Year 8.</p>
+</section>
+<section data-t="farm" hidden>
+<h2>Farmland and water</h2>
+<p>Farmers planned their year around the Nile flood. Pick a season and watch the fields.</p>
+<div class="seg" id="seasons"></div>
+<p id="seasonText" aria-live="polite"></p>
+<div class="seg"><button id="canal" aria-pressed="true">Canals open</button></div>
+<div class="bar"><span>Fields getting water <em id="fieldN"></em></span><i><i id="fieldBar" style="background:#2f8f3a"></i></i></div>
+<p>Close the canals to see why they mattered: only land beside the river stays green.</p>
+<div class="seg"><button id="toNile">Look east to the Nile</button></div>
+<div class="stop" id="stopF"><b>What grew here?</b><p>Emmer wheat for bread, barley for bread and beer, and flax for linen cloth. Flax was delivered to weavers in the town next to the pyramid.</p></div>
+<h3>Who built the waterworks?</h3>
+<p>Senusret II is usually linked to a dyke at El-Lahun and canals that carried Nile water into the Faiyum. Historians still debate how much was his work and how much belonged to other kings of his family.</p>
+<p class="note">Field shapes and crop positions are an artist’s guess. No map of the fields survives.</p>
+</section>
+<section data-t="water" hidden>
+<h2>Beat the rain</h2>
+<p>Most of this pyramid is mudbrick, which is dried mud. Water turns it soft again. Pour water on the trench or start a storm. Then change the defences.</p>
+<div class="seg"><button id="toClose">Open the trench close-up</button></div>
+<div class="seg"><button id="pour" class="go" aria-pressed="false">Pour water</button><button id="rain" class="go" aria-pressed="false">Start the storm</button><button id="clearW">Dry everything</button></div>
+<div class="seg"><button id="trench" aria-pressed="true">Sand trench: on</button><button id="casing" aria-pressed="true">Stone cover: on</button></div>
+<div id="bars"></div>
+<p id="waterText" class="verdict" aria-live="polite"></p>
+<h3>How the sand trench works</h3>
+<ol><li>Water runs down the smooth stone and falls into the trench.</li><li>It slips into the tiny gaps between sand grains.</li><li>It sinks down, past the sand and into the crushed stone below.</li><li>The sand holds the water, then lets it drain away slowly.</li></ol>
+<p>The TV documentary says the trench was cut about 10 feet (3 m) into the rock.</p>
+<p>Keep pouring to find its limit. When every gap is full, water spills over.</p>
+<h3>Four defences against water</h3>
+<ul><li><b>Smooth limestone cover.</b> Rain slid off before it could soak the bricks.</li><li><b>Sand-filled trench.</b> It ran all the way around and soaked up the runoff.</li><li><b>Cover set into bedrock.</b> The lowest stones sat in a cut in the rock, so rain could not wash out their footing.</li><li><b>Rock and stone inside.</b> A natural rock base and stone walls kept the bricks steady.</li></ul>
+<p class="note">The bars and the sand are a simple model that shows cause and effect. They are not measurements from the site.</p>
+</section>
+<section data-t="raid" hidden>
+<h2>Could you find the king?</h2>
+<p>You are looking for the way in. Most older pyramids had a door on the north side. Where will you search?</p>
+<div class="seg" id="digs"></div>
+<div class="stop" id="digOut" aria-live="polite"><b>No searches yet</b><p>Choose a place. Watch the red line on the picture.</p></div>
+<h3>How they tried to stop raiders</h3>
+<ul><li>They moved the entrance from the north to the southeast.</li><li>They hid it in the ground, outside the pyramid.</li><li>They turned the big building shaft into a fake burial chamber.</li><li>They put the king’s room off-centre, so digging down the middle missed it.</li><li>They lined his room with hard red granite.</li></ul>
+<h3>Did it work?</h3>
+<p>Not forever. Raiders emptied the king’s rooms long before archaeologists came. But the tricks were good: Flinders Petrie searched for months, starting on the wrong side.</p>
+<p>The raiders also missed something. In Princess Sithathoriunet’s tomb, a small wall recess still held boxes of jewellery when Petrie’s team dug there in the 1913–14 season.</p>
+</section>
+<section data-t="float" hidden>
+<h2>The “floating” pyramid</h2>
+<p>El-Lahun is nicknamed the floating pyramid because of the trench around it. A 2021 TV documentary went further. It said King Senusret II had the whole complex flooded with Nile water <b>on purpose</b>, so the pyramid would seem to float.</p>
+<p><b>Your job:</b> flood it, check the clues, then decide. Fact or fiction?</p>
+<h3>Step 1: Test the claim</h3>
+<div class="seg" id="fills"></div>
+<label for="level">Water level</label><input type="range" id="level" min="0" max="100" value="0">
+<p id="fillText" aria-live="polite"></p>
+<div class="seg"><button id="lakeView">See it from the water’s edge</button></div>
+<h3>Step 2: Sort the clues</h3>
+<p>Does each clue help the floating claim or hurt it?</p>
+<div id="clues"></div>
+<h3>Step 3: Give your verdict</h3>
+<div class="seg" id="verdict"></div>
+<div class="stop" id="vOut" aria-live="polite" hidden><b></b><p></p></div>
+<div class="seg"><button id="toReport">Explain it in my report</button></div>
+<h3>Watch and compare</h3>
+<p>Matt Sibson of the YouTube channel Ancient Architects checked the same claim.</p>
+<ul><li><a href="https://www.youtube.com/watch?v=YYP8rfxl04k&amp;t=154s" target="_blank" rel="noopener">What the documentary said</a> (2:34 to 4:06)</li><li><a href="https://www.youtube.com/watch?v=YYP8rfxl04k&amp;t=660s" target="_blank" rel="noopener">The trench</a> (11:00 to 13:37)</li><li><a href="https://www.youtube.com/watch?v=YYP8rfxl04k&amp;t=817s" target="_blank" rel="noopener">The flooded tomb question</a> (13:37 to 15:00)</li><li><a href="https://www.youtube.com/watch?v=YYP8rfxl04k&amp;t=962s" target="_blank" rel="noopener">His verdict on the flooding</a> (16:02 to 16:38)</li></ul>
+</section>
+<section data-t="report" hidden>
+<h2>Field report</h2>
+<p>Use what you saw in the model. Then copy your report and paste it into your assignment.</p>
+<label for="r0">Your name</label><input id="r0" autocomplete="off">
+<label for="r5">Who was the pyramid built for? Give two facts about him.</label><textarea id="r5"></textarea>
+<label for="r1">How did the pyramid protect itself from water? Name two ways.</label><textarea id="r1"></textarea>
+<label for="r2">Which trick against raiders was the smartest? Why?</label><textarea id="r2"></textarea>
+<label for="r3">How did the canals change the farmland?</label><textarea id="r3"></textarea>
+<label for="r4">Did the pyramid look like it was floating? Use evidence.</label><textarea id="r4"></textarea>
+<div class="seg"><button id="copy" class="go">Copy my report</button><button id="wipe">Clear</button></div>
+<p id="copied" aria-live="polite"></p>
+<textarea id="out" hidden readonly aria-label="Report text to copy"></textarea>
+</section>
+</aside>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),HB=53,HT=48.65,stage=$('stage');
+// ---------- shared state ----------
+const S={tab:'start',view:'3d',look:'new',xray:false,season:'grow',canal:true,rain:false,pour:false,trench:true,casing:true,fill:'sand',level:0,lv:0,dig:null,digT:0,sand:0,pool:0,damp:0,stop:null,flood:0};
+// ---------- landscape data: x = east, z = south, metres ----------
+const RP=[[640,1900],[600,1300],[540,820],[470,520],[420,380],[330,290],[200,250],[40,235],[-140,225],[-320,190],[-560,150],[-760,120]],river=[];
+for(let i=1;i<RP.length-2;i++)for(let k=0;k<24;k++){const t=k/24,f=j=>{const[a,b,c,d]=[RP[i-1][j],RP[i][j],RP[i+1][j],RP[i+2][j]];return .5*(2*b+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t*t*t)};river.push([f(0),f(1)])}
+const lakeY=()=>S.lv>30?(S.lv-30)/70*3.95:0;
+const deep=()=>S.tab!=='start'&&S.xray||S.tab==='raid'||S.tab==='king';
+const near=(x,z)=>{let m=1e9;for(const p of river){const d=(p[0]-x)**2+(p[1]-z)**2;if(d<m)m=d}return Math.sqrt(m)};
+const rnd=(a,b)=>{const s=Math.sin(a*127.1+b*311.7)*43758.5453;return s-Math.floor(s)};
+const plots=[];
+for(let x=-560;x<560;x+=30)for(let z=60;z<800;z+=22){const d=near(x,z);if(d>27&&d<112)plots.push({x,z,d,c:Math.floor(rnd(x,z)*3)})}
+const norm=i=>{const a=river[i-1],b=river[i+1],l=Math.hypot(b[0]-a[0],b[1]-a[1]);return[-(b[1]-a[1])/l,(b[0]-a[0])/l]};
+const canals=[];for(let i=10;i<river.length-4;i+=13){const n=norm(i),p=river[i];canals.push([p[0]-n[0]*108,p[1]-n[1]*108,p[0]+n[0]*108,p[1]+n[1]*108])}
+const wet=p=>S.season==='flood'?(S.canal||p.d<72):(S.canal||p.d<48);
+const CROP={flood:['#5a4a35','#5a4a35','#5a4a35'],grow:['#3f9a3a','#64ab3b','#3f8f78'],harvest:['#dcae3a','#e8c65c','#b9a865']};
+const plotCol=p=>wet(p)?CROP[S.season][p.c]:'#b99a68';
+const homes=[];for(let i=0;i<9;i++)for(let j=0;j<7;j++)homes.push([222+i*9,-22+j*10,5+rnd(i,j)*3,6+rnd(j,i)*2,2.5+rnd(i+3,j)*2.5]);
+const palms=[];for(let i=0;i<150;i++){const x=-520+rnd(i,1)*1040,z=60+rnd(i,2)*400,d=near(x,z);if((d>17&&d<26)||(d>108&&d<122))palms.push([x,z,.8+rnd(i,3)*.5])}
+for(let x=-84;x<=84;x+=12)palms.push([x,98,.6]);for(let z=-80;z<90;z+=12)if(Math.abs(z)>12)palms.push([98,z,.6]);
+const mast=[];for(let i=0;i<8;i++)mast.push([-44+i*10,-75]);
+// ---------- places ----------
+const P=[
+{n:'King’s burial chamber',p:[15,-12,17],t:'raid explore king',x:1,s:'A small room lined with red granite. It holds the king’s red granite sarcophagus. It sits southeast of the centre, not under the peak.'},
+{n:'Black capstone',p:[0,48,0],t:'explore',s:'The top stone, called a pyramidion, was black granite. Only broken pieces were ever found.'},
+{n:'Sand trench',p:[-57,0,20],c:[-57,0],t:'water float explore',s:'A sloped trench around the whole pyramid, filled with sand. It soaked up rainwater before it could reach the base.'},
+{n:'Stone wall with niches',p:[-67,3,-30],c:[-67,2],t:'explore',s:'A low limestone wall with deep niches ringed the pyramid. It copied the wall around Djoser’s much older Step Pyramid.'},
+{n:'Princess tombs',p:[-10,0,80],nocut:1,t:'explore raid',s:'Four shaft tombs lie on the south side. Princess Sithathoriunet’s jewellery stayed hidden in one of them for over 3,700 years.'},
+{n:'Hidden shaft',p:[30,0,68],t:'raid',x:1,s:'This narrow shaft is on the southeast side, away from the north side where people expected a door. It was used for the king’s burial rites.'},
+{n:'Decoy shaft',p:[30,0,90],t:'raid',x:1,s:'Builders lowered stone and the sarcophagus down this wide shaft under a princess’s tomb. Later it was made to look like a finished burial chamber.'},
+{n:'Well',p:[33,-21,68],t:'raid water',x:1,s:'A deep shaft in the entrance room reaches groundwater. Nobody is sure why it was dug. It may have been used to check the water level.'},
+{n:'Rock base',p:[-20,6,0],c:[-22,6],t:'water',x:2,s:'The builders used a natural hill of yellow limestone about 12.2 m high. It anchored the pyramid and saved time and brick.'},
+{n:'Temple',p:[77,6,0],nocut:1,t:'explore',s:'A small temple stood on the east side, where priests left offerings for the dead king. Ramesses II’s workers later destroyed it.'},
+{n:'Queen’s pyramid',p:[62,14,-78],nocut:1,t:'explore',s:'A small pyramid stands to the northeast. It probably belonged to a queen, but no burial chamber has been found.'},
+{n:'Mastabas',p:[-20,5,-75],c:[-75,5],t:'explore',s:'Eight flat-topped tombs were carved from bedrock and covered in mudbrick. None has a burial chamber, so they may be symbolic.'},
+{n:'Pyramid town',p:[258,8,8],nocut:1,t:'farm explore',s:'The people who worked for the pyramid lived here. Its ancient name was Hetep-Senusret, and it is often called Kahun. Tools, letters and medical papers survived in its houses.'},
+{n:'River channel',p:[120,1,244],c:[240,0],t:'farm explore',s:'The Bahr Yussef is a branch of the Nile. It bends past El-Lahun and carries water west into the Faiyum.'},
+{n:'The Nile',p:[770,2,-430],m:[770,-190],nocut:1,t:'explore farm',s:'The Nile is the long river that made life in Egypt possible. It lies about 10 miles (16 km) east of the pyramid. Here it is drawn much closer so you can see it.'},
+{n:'Dyke',p:[-60,5,229],nocut:1,t:'farm',s:'A bank of earth helped control how much floodwater went into the Faiyum. Its exact ancient form and position here are a reconstruction.'},
+{n:'Fields',p:[-20,3,170],c:[178,2],t:'farm',s:'Flood mud made these fields rich. Farmers carried extra water by hand in jars. The shaduf, a lever for lifting water, came to Egypt later.'},
+{n:'Side canal',p:[300,2,200],nocut:1,t:'farm',s:'Small channels led water away from the river to fields that would otherwise stay dry.'}];
+// ---------- text ----------
+const LOOK={new:['When new','Smooth white Tura limestone covered the outside. Ramesses II later had it stripped for his own buildings.'],brick:['Brick core','Under the cover, almost everything is mudbrick: river mud mixed and dried in the sun.'],walls:['Stone walls','Stone walls ran out to the corners, with more walls between them. Bricks were packed into the gaps.'],rock:['Rock base','At the heart is a natural hill of yellow limestone, cut into steps.'],today:['Today','Without its stone cover, wind and rain have worn the bricks into a rounded brown mound.']};
+const SEAS={flood:['Flood','Akhet, the flood season. The Nile rises over the fields and leaves dark, rich mud behind.'],grow:['Growing','Peret, the growing season. The water drops, farmers plant, and the fields turn green.'],harvest:['Harvest','Shemu, the harvest season. Grain turns gold and is cut before the next flood.']};
+const FILL={sand:['Sand','Sand in the trench soaks up rain. The pyramid looks like it sits in a dry moat.'],water:['Water','With water, the white pyramid would look like an island. This picture is a “what if”, not a proven fact.'],lake:['Fill the whole area','Now the courtyard is a lake and the white pyramid seems to float on its own reflection. This is a “what if” picture. The real base is still sitting on solid rock under the water.']};
+const DIG=[
+['North side','Solid brick','Older pyramids had their door here. This one has nothing. Petrie lost months searching this side.',[[0,2,-54],[0,1,-12]],[[-54,2],[-12,1]]],
+['Straight down the middle','Rock','You cut through the bricks and hit the natural hill. The king’s room is off to the southeast, so you missed it.',[[0,47,0],[0,12,0]],[[0,47],[0,12]]],
+['The wide south shaft','A fake burial chamber','It looks finished, but nobody is buried here. It is a decoy. The real passage runs on from the bottom.',[[30,2,90],[30,-15,90]],[[90,2],[90,-15]]],
+['The narrow southeast shaft','You found it!','Down the shaft, north along the passage, then west to the red granite room. Older raiders got here before you, and the king’s treasure is gone.',[[30,2,68],[30,-15,68],[30,-15,17],[15,-13,17]],[[68,2],[68,-15],[17,-15],[17,-13]]]];
+// ---------- 3D ----------
+let R3=null;
+function build3(){
+const T=THREE,V=(x,y,z)=>new T.Vector3(x,y,z),ren=new T.WebGLRenderer({canvas:$('c3'),antialias:true,alpha:true});
+ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.shadowMap.enabled=ren.localClippingEnabled=true;const clip=new T.Plane(V(0,1,0),500);ren.shadowMap.type=T.PCFSoftShadowMap;
+const sc=new T.Scene(),cam=new T.PerspectiveCamera(42,1,1,3000),ctl=new T.OrbitControls(cam,$('c3'));
+sc.fog=new T.Fog('#ead9b0',650,2000);
+ctl.enableDamping=true;ctl.maxPolarAngle=1.5;ctl.minDistance=35;ctl.maxDistance=1000;
+const hemi=new T.HemisphereLight('#dff1ff','#b08a50',.56),sun=new T.DirectionalLight('#fff0cc',.72);
+sun.position.set(-190,190,150);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-190,right:190,top:190,bottom:-190,near:10,far:620});sun.shadow.bias=-.0008;sc.add(hemi,sun);
+const M=(c,o)=>new T.MeshLambertMaterial({color:c,...o}),add=(g,m,x=0,y=0,z=0,to=sc)=>{const e=new T.Mesh(g,m);e.position.set(x,y,z);to.add(e);return e},box=(m,w,h,d,x,y,z,to)=>{const e=add(new T.BoxGeometry(w,h,d),m,x,y,z,to);e.castShadow=e.receiveShadow=true;return e};
+const tex=(base,line,rows,cols,v)=>{const c=document.createElement('canvas');c.width=1024;c.height=512;const g=c.getContext('2d');const h=512/rows,w=1024/cols;for(let r=0;r<rows;r++)for(let k=-1;k<cols;k++){g.fillStyle=`hsl(${base[0]},${base[1]}%,${base[2]+(rnd(r,k)-.5)*v}%)`;g.fillRect(k*w+(r%2)*w/2,r*h,w,h);g.strokeStyle=line;g.lineWidth=1.2;g.strokeRect(k*w+(r%2)*w/2,r*h,w,h)}const t=new T.CanvasTexture(c);t.anisotropy=8;return t};
+const pyr=(b,h,m,y=0)=>{const pos=[],uv=[],q=[[-b,b],[b,b],[b,-b],[-b,-b]];for(let i=0;i<4;i++){const a=q[i],c=q[(i+1)%4];pos.push(a[0],y,a[1],c[0],y,c[1],0,y+h,0);uv.push(0,0,1,0,.5,1)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.computeVertexNormals();const e=add(g,m);e.castShadow=e.receiveShadow=true;return e};
+const ring=(o,i,y,m)=>{const s=new T.Shape([[-o,-o],[o,-o],[o,o],[-o,o]].map(a=>new T.Vector2(...a)));s.holes.push(new T.Path([[-i,-i],[-i,i],[i,i],[i,-i]].map(a=>new T.Vector2(...a))));const g=new T.ShapeGeometry(s);g.rotateX(-Math.PI/2);const e=add(g,m,0,y,0);e.receiveShadow=true;return e};
+// ground
+{const g=new T.PlaneGeometry(2200,2200,220,220);g.rotateX(-Math.PI/2);const a=g.attributes.position,col=[],c=new T.Color(),sand=new T.Color('#dcb979'),mud=new T.Color('#7c6340'),pit=new T.Color('#8d7049');
+for(let i=0;i<a.count;i++){const x=a.getX(i),z=a.getZ(i),m=Math.max(Math.abs(x),Math.abs(z)),d=near(x,z);let y=-.35;if(m<106)y=-60;else if(d>150&&m>200)y+=Math.max(0,Math.min(1,(540-x)/170))*Math.max(0,Math.min(1,(d-150)/200))*(9+9*Math.sin(x*.013+z*.005)+6*Math.sin(z*.021));a.setY(i,y);c.copy(sand).lerp(mud,Math.max(0,Math.min(1,(130-d)/20)));if(m<112)c.copy(pit);if(x>940)a.setY(i,y=Math.min(1,(x-940)/50)*(34+12*Math.sin(z*.012)+7*Math.sin(z*.04)));else if(x>545&&d>120){const k=Math.min(1,(x-545)/25);c.lerp(new T.Color(['#4f9440','#79ab45','#b7a94e','#5f8a45'][Math.floor(rnd(Math.floor(x/50),Math.floor(z/40))*4)]),k)}const v=.95+rnd(x,z)*.08;col.push(c.r*v,c.g*v,c.b*v)}
+g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.computeVertexNormals();add(g,new T.MeshLambertMaterial({vertexColors:true})).receiveShadow=true}
+const mPl=M('#dfbe80',{transparent:true}),plate=ring(118,92,0,mPl),mIn=M('#dfbe80',{transparent:true}),plateIn=ring(92,62,0,mIn);
+const mTr=M('#a98452',{side:2,transparent:true}),sl=new T.CylinderGeometry(62*Math.SQRT2,56*Math.SQRT2,5,4,1,true);sl.rotateY(Math.PI/4);const slope=add(sl,mTr,0,-2.5,0);
+const mSand=M('#f0cf87',{transparent:true}),sandR=ring(61.5,53,-1.4,mSand),mWat=new T.MeshPhongMaterial({color:'#2f9ac4',transparent:true,opacity:.88,shininess:90}),watR=ring(61.8,53,-.6,mWat),lid=ring(62.2,53,.02,mPl);
+const pud=ring(1,.62,.12,new T.MeshPhongMaterial({color:'#6d8f96',transparent:true,opacity:.8}));
+// pyramid layers
+const mCase=new T.MeshLambertMaterial({map:tex([44,34,84],'#bfb492',36,44,5),transparent:true,side:2}),mBr=new T.MeshLambertMaterial({map:tex([30,38,46],'#5e4224',64,60,12),transparent:true,side:2}),mRock=M('#dcb95a',{transparent:true}),mWall=M('#e9dcb9',{transparent:true,side:2});
+mCase.clippingPlanes=[clip];const casing=pyr(HB,HT,mCase),brick=pyr(HB*.96,HT*.96,mBr),cap=pyr(4.4,4,M('#23242a'),HT-3.9);
+const rock=new T.Group(),walls=new T.Group();sc.add(rock,walls);[[41,3.1],[35,3.1],[28,3],[20,3]].reduce((y,[b,h])=>(box(mRock,b*2,h,b*2,0,y+h/2,0,rock),y+h),0);
+const wall=(pts,ry,x,z)=>{const g=new T.ExtrudeGeometry(new T.Shape(pts.map(a=>new T.Vector2(...a))),{depth:1.8,bevelEnabled:false});g.translate(0,0,-.9);const e=new T.Mesh(g,mWall);e.rotation.y=ry;e.position.set(x,0,z);e.castShadow=true;walls.add(e)},B=HB*.94,H=HT*.94;
+for(const s of[1,-1])wall([[-B*1.414,0],[B*1.414,0],[0,H]],s*Math.PI/4,0,0);
+for(const c of[-34,-17,17,34]){const t=[[-B,0],[B,0],[Math.abs(c),H*(1-Math.abs(c)/B)],[-Math.abs(c),H*(1-Math.abs(c)/B)]];wall(t,0,0,c);wall(t,Math.PI/2,c,0)}
+// today
+let today;{const g=new T.PlaneGeometry(136,136,68,68);g.rotateX(-Math.PI/2);const a=g.attributes.position,col=[],c=new T.Color();for(let i=0;i<a.count;i++){const x=a.getX(i),z=a.getZ(i),r=Math.max(Math.abs(x),Math.abs(z))*.55+Math.hypot(x,z)*.45,n=(rnd(Math.round(x/4),Math.round(z/4))-.5)*3+Math.sin(x*.4+z*.23)*1.2;let y=r<56?Math.min(HT*(1-r/57)*1.02,37-r*.14)+n:-1.2;y=Math.max(-1.2,Math.round(y*1.1)/1.1);a.setXYZ(i,x+(rnd(i,2)-.5),y,z+(rnd(i,3)-.5));c.set(y>11?'#8a653d':y>1?'#c9a65a':'#d8b678').multiplyScalar(.9+rnd(i,1)*.16);col.push(c.r,c.g,c.b)}g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.computeVertexNormals();today=add(g,new T.MeshLambertMaterial({vertexColors:true,transparent:true,side:2}));today.castShadow=true}
+const stain=add(new T.BufferGeometry(),M('#4d3018',{transparent:true,opacity:.6,side:2}));
+// mirror image and lake for the "floating" view
+const mRef=new T.MeshBasicMaterial({map:mCase.map,transparent:true,color:'#e4f1f4'}),refl=pyr(HB,HT,mRef),refCap=pyr(4.4,4,M('#23242a',{transparent:true}),HT-3.9),mLake=new T.MeshPhongMaterial({color:'#2788b4',transparent:true,opacity:.55,shininess:120,depthWrite:false});
+const lake=add(new T.PlaneGeometry(182,182),mLake);lake.rotation.x=-Math.PI/2;const bed=add(new T.BoxGeometry(185,56,185),new T.MeshBasicMaterial({color:'#1d6f97',side:T.BackSide}),0,-28,0);for(const e of[refl,refCap]){e.scale.y=-1;e.castShadow=e.receiveShadow=false;e.renderOrder=1}plateIn.renderOrder=2;lake.renderOrder=4;
+const setStain=h=>{const b0=HB+.25,b1=b0*(1-h/HT),q=[[-1,1],[1,1],[1,-1],[-1,-1]],p=[];for(let i=0;i<4;i++){const a=q[i],c=q[(i+1)%4];p.push(a[0]*b0,0,a[1]*b0,c[0]*b0,0,c[1]*b0,c[0]*b1,h,c[1]*b1,a[0]*b0,0,a[1]*b0,c[0]*b1,h,c[1]*b1,a[0]*b1,h,a[1]*b1)}stain.geometry.setAttribute('position',new T.Float32BufferAttribute(p,3));stain.geometry.computeVertexNormals();stain.geometry.computeBoundingSphere()};
+// walls, temple, tombs
+const site=new T.Group();sc.add(site);const mSt=M('#f1e8cf'),mIs=M('#f1e8cf',{clippingPlanes:[clip]}),mMud=M('#b78a55');
+for(const s of[1,-1]){box(mIs,134,3,1.6,0,1.5,s*67,site);box(mIs,1.6,3,134,s*67,1.5,0,site);for(let i=-62;i<=62;i+=6){box(mIs,2.4,3.8,2.6,i,1.9,s*67.3,site);box(mIs,2.6,3.8,2.4,s*67.3,1.9,i,site)}box(mMud,184,4,2.4,0,2,s*92,site);box(mMud,2.4,4,184,s*92,2,0,site)}
+box(mSt,16,5,22,77,2.5,0,site);box(mSt,5,7,26,87,3.5,0,site);for(let i=-8;i<=8;i+=4)box(mSt,1.4,6.5,1.4,83.6,3.2,i,site);
+box(M('#e4cf9f'),142,.5,7,163,.2,18,site).rotation.y=-.2;box(mSt,18,7,24,240,3.5,72,site);
+for(const m of mast)box(mMud,7,5,11,m[0],2.5,m[1],site);
+{const q=pyr(13,14,mCase);q.position.set(62,0,-78);site.add(q)}
+for(const x of[-34,-18,-2,14])box(mIs,7,1,7,x,.5,80,site),box(M('#3a2a1a',{clippingPlanes:[clip]}),2.6,.2,2.6,x,1.1,80,site);
+// town
+{const w=M('#b68850');for(const h of homes)box(rnd(h[0],h[1])>.6?mSt:w,h[2],h[4],h[3],h[0],h[4]/2,h[1],site);box(w,88,5,1.6,258,2.5,-30,site);box(w,1.6,5,76,214,2.5,8,site);box(w,1.6,5,76,302,2.5,8,site)}
+// underground
+const und=new T.Group();sc.add(und);const mU=new T.MeshPhongMaterial({color:'#f3dda6',emissive:'#6b4a16'}),mG=new T.MeshPhongMaterial({color:'#c9472f',emissive:'#6b1a0c'}),mSh=new T.MeshPhongMaterial({color:'#e8b34c',emissive:'#6a4300'});
+const U=(m,w,h,d,x,y,z)=>add(new T.BoxGeometry(w,h,d),m,x,y,z,und);
+U(mSh,2.2,16,2.2,30,-8,68);U(mSh,5.5,16,5.5,30,-8,90);U(mU,3.2,2.2,20,30,-15.5,80);U(mU,6,4.5,8,30,-14.8,68);U(M('#2f9ac4',{emissive:'#0b3c55'}),2.2,8,2.2,33.4,-21,68);U(mU,3,2.2,24,30,-15,53);U(mU,5.5,4.5,9,30,-14.5,40);U(mU,3,2.2,18,30,-14.5,28);U(mU,7.5,6,5,30,-13.5,17);U(mG,9,2.2,2.6,23,-14.5,17);U(mG,8,4.6,5,15,-13.7,17);U(mU,2,2,5,15,-14.6,21.5);U(mU,5,4,4.5,15,-14.3,25);U(mU,2,2,12,9,-14.8,14);U(mU,8,2,2,13,-14.8,8);U(mU,2,2,8,17.5,-14.8,11);
+// fields
+const D=new T.Object3D(),fld=new T.InstancedMesh(new T.BoxGeometry(27.5,1,19.5),M('#fff'),plots.length),N=26,tuft=new T.InstancedMesh(new T.ConeGeometry(.9,3.2,4),M('#fff'),plots.length*N),cc=new T.Color();sc.add(fld,tuft);
+let lastS='',lastC=null;
+const paint=()=>{const hh={flood:.001,grow:.85,harvest:1.15}[S.season];plots.forEach((p,i)=>{D.position.set(p.x,.05,p.z);D.scale.set(1,1,1);D.rotation.set(0,0,0);D.updateMatrix();fld.setMatrixAt(i,D.matrix);cc.set(plotCol(p));fld.setColorAt(i,cc);for(let k=0;k<N;k++){const j=i*N+k,h=wet(p)?hh*(.8+rnd(j,3)*.5):.001;D.position.set(p.x-12+(k%9)*3+rnd(j,1),.5+1.6*h,p.z-7+Math.floor(k/9)*7+rnd(j,2)*2);D.scale.set(h<.01?.001:1.1,h,h<.01?.001:1.1);D.updateMatrix();tuft.setMatrixAt(j,D.matrix);cc.set(plotCol(p)).multiplyScalar(1+rnd(j,4)*.25);tuft.setColorAt(j,cc)}});for(const m of[fld,tuft]){m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true}canM.color.set(S.canal?'#2f8fb8':'#8a6c44')};
+const ribbon=(w,m)=>{const p=[],ix=[];for(let i=1;i<river.length-1;i++){const n=norm(i),r=river[i];p.push(r[0]-n[0]*w,0,r[1]-n[1]*w,r[0]+n[0]*w,0,r[1]+n[1]*w);if(i>1){const k=(i-1)*2;ix.push(k-2,k-1,k,k-1,k+1,k)}}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(ix);g.computeVertexNormals();return add(g,m)};
+const mRv=new T.MeshPhongMaterial({color:'#2b86b3',side:2,shininess:80}),riv=ribbon(15,mRv);riv.position.y=.35;
+const mFl=new T.MeshPhongMaterial({color:'#3f8ba3',side:2,transparent:true,opacity:.8}),fl=ribbon(116,mFl);
+const canM=M('#2f8fb8');for(const c of canals){const l=Math.hypot(c[2]-c[0],c[3]-c[1]),e=add(new T.BoxGeometry(l,.3,3),canM,(c[0]+c[2])/2,.55,(c[1]+c[3])/2);e.rotation.y=-Math.atan2(c[3]-c[1],c[2]-c[0])}
+for(const s of[-1,1])box(M('#94714a'),11,6,34,-60,3,229+s*29,sc);box(mSt,7,5,2,-60,3,212.5);box(mSt,7,5,2,-60,3,245.5);
+const palmG=[];
+// the Nile, far to the east
+const nileM=new T.MeshPhongMaterial({color:'#1f7fb5',shininess:60,fog:false});{const q=new T.PlaneGeometry(190,2200);q.rotateX(-Math.PI/2);add(q,nileM,770,.6,0)}
+const sails=[];for(let i=0;i<9;i++){const q=new T.Group();sc.add(q);const e=box(M('#7a4c20'),6,3,26,0,2,0,q);e.castShadow=false;add(new T.PlaneGeometry(20,24),M('#fffaf0',{side:2,fog:false}),0,17,0,q).rotation.y=-.9;q.position.x=705+(i*53)%130;sails.push(q)}
+// palms
+{const tr=new T.InstancedMesh(new T.CylinderGeometry(.35,.6,9,5),M('#7a5632'),palms.length),lf=new T.InstancedMesh(new T.ConeGeometry(.9,7,3),M('#2f7a35'),palms.length*7);tr.castShadow=true;palms.forEach((p,i)=>{D.scale.setScalar(p[2]);D.rotation.set(0,0,0);D.position.set(p[0],4.5*p[2],p[1]);D.updateMatrix();tr.setMatrixAt(i,D.matrix);for(let k=0;k<7;k++){const a=k*.9+i;D.position.set(p[0]+Math.cos(a)*2.7*p[2],8.6*p[2],p[1]+Math.sin(a)*2.7*p[2]);D.scale.set(p[2],p[2],p[2]*.5);D.rotation.set(0,-a,-1.85);D.updateMatrix();lf.setMatrixAt(i*7+k,D.matrix)}});sc.add(tr,lf);palmG.push(tr,lf)}
+// farmers and boat
+const men=new T.Group();sc.add(men);plots.filter((p,i)=>i%11===0).forEach(p=>{add(new T.CylinderGeometry(.5,.8,2,6),mSt,p.x,1.6,p.z+9,men);add(new T.CylinderGeometry(.55,.5,1.5,6),M('#8a5330'),p.x,3.2,p.z+9,men);add(new T.SphereGeometry(.55,8,6),M('#3a2316'),p.x,4.5,p.z+9,men)});
+const boat=new T.Group();sc.add(boat);{const h=add(new T.CylinderGeometry(2.4,2.4,17,8,1,false,0,Math.PI),M('#8b5a2b',{side:2}),0,1.6,0,boat);h.rotation.set(Math.PI,0,Math.PI/2);h.rotation.order='ZXY';box(M('#6b4420'),.5,14,.5,0,8,0,boat);add(new T.PlaneGeometry(8,9),M('#fff6de',{side:2}),0,10,.5,boat).rotation.y=Math.PI/2}
+// rain and dig
+const RN=2200,rp=new Float32Array(RN*6);for(let i=0;i<RN;i++){const x=(rnd(i,1)-.5)*230,z=(rnd(i,2)-.5)*230,y=rnd(i,3)*110;rp.set([x,y,z,x-.4,y+3.6,z],i*6)}
+const rg=new T.BufferGeometry();rg.setAttribute('position',new T.BufferAttribute(rp,3));const rain=new T.LineSegments(rg,new T.LineBasicMaterial({color:'#dcefff',transparent:true,opacity:.6}));rain.frustumCulled=false;sc.add(rain);
+const jet=add(new T.CylinderGeometry(.9,1.3,34,8),new T.MeshPhongMaterial({color:'#4db3e0',transparent:true,opacity:.85}),-57.5,16,12);
+// start scene: a wide lake, a sandy shore and a royal boat
+const big=new T.Group();sc.add(big);{const q=new T.RingGeometry(92,350,64,1);q.rotateX(-Math.PI/2);add(q,new T.MeshBasicMaterial({color:'#1d6f97'}),0,3.6,0,big);add(new T.CylinderGeometry(92.6,92.6,5,64,1,true),new T.MeshBasicMaterial({color:'#1d6f97',side:2}),0,1.2,0,big);
+const pr=[[300,-1],[318,3.6],[335,6.5],[365,8],[420,5],[470,-1]].map(a=>new T.Vector2(...a)),b=new T.LatheGeometry(pr,120),a=b.attributes.position;for(let i=0;i<a.count;i++){const x=a.getX(i),z=a.getZ(i),t=Math.atan2(z,x),k=1+.05*Math.sin(t*5)+.03*Math.sin(t*11+1);a.setXYZ(i,x*k,a.getY(i)*(1+.35*Math.sin(t*9)),z*k)}b.computeVertexNormals();add(b,M('#dcb979',{side:2}),0,0,0,big)}
+const wide=new T.CircleGeometry(345,64);wide.rotateX(-Math.PI/2);const wideL=add(wide,mLake);wideL.renderOrder=4;
+const ship=new T.Group();{const mm=(c,o)=>M(c,{transparent:true,side:2,...o}),wood=mm('#9a6a34'),dark=mm('#5c3b1b'),gold=mm('#e5b63c'),linen=mm('#fffaf0',{emissive:'#8f8a7c'}),red=mm('#b8371d'),blue=mm('#0a6068');
+const lift=t=>Math.abs(t)**3*4.6,hw=t=>3.1*Math.pow(Math.max(0,1-t*t),.55)+.12,L=17,n=36,m=8,p=[],ix=[];for(let i=0;i<=n;i++){const t=i/n*2-1;for(let j=0;j<=m;j++){const a=Math.PI*j/m;p.push(t*L,lift(t)+1.5-Math.sin(a)*2.3*(1-.55*t*t),Math.cos(a)*hw(t))}}
+for(let i=0;i<n;i++)for(let j=0;j<m;j++){const k=i*(m+1)+j;ix.push(k,k+1,k+m+1,k+1,k+m+2,k+m+1)}const h=new T.BufferGeometry();h.setAttribute('position',new T.Float32BufferAttribute(p,3));h.setIndex(ix);h.computeVertexNormals();add(h,wood,0,0,0,ship);
+const tube=(pts,r,mt)=>add(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(q=>V(...q))),24,r,6),mt,0,0,0,ship);for(const s of[1,-1]){tube([-1,-.8,-.4,0,.4,.8,1].map(t=>[t*L,lift(t)+1.6,s*hw(t)]),.2,gold);tube([[s*16.6,5.9,0],[s*18.4,8,0],[s*18.2,10.4,0],[s*16.6,11.2,0]],.42,gold)}
+const dk=new T.Mesh(new T.PlaneGeometry(24,4.4),dark);dk.rotation.x=-Math.PI/2;dk.position.y=1.75;ship.add(dk);
+add(new T.CylinderGeometry(.2,.28,20,8),dark,3,11,0,ship);
+const sg=new T.PlaneGeometry(15,12,12,8),sp=sg.attributes.position;for(let i=0;i<sp.count;i++){const x=sp.getX(i)/7.5,y=sp.getY(i)/6;sp.setXYZ(i,sp.getX(i)*(1-.1*y),sp.getY(i),2.2*(1-x*x)*(1-.4*y*y))}sg.computeVertexNormals();const sail=add(sg,linen,3.3,13.2,0,ship);sail.rotation.y=1.05;
+for(const y of[7.2,19.2]){const q=add(new T.CylinderGeometry(.15,.15,16,6),dark,3.2,y,0,ship);q.rotation.set(Math.PI/2,0,0);q.rotation.order='YXZ';q.rotation.y=1.05+Math.PI/2}
+for(const s of[1,-1])tube([[3,20.6,0],[s>0?10:-6,11,0],[s*15.4,5.2,0]],.06,dark);
+box(red,6,.5,4,-6,6,0,ship);box(gold,6.4,.25,4.4,-6,6.4,0,ship);for(const x of[-8.7,-3.3])for(const z of[1.7,-1.7])box(blue,.35,4,.35,x,3.9,z,ship);box(linen,.15,3.4,3.2,-8.6,3.7,0,ship);
+for(let i=0;i<7;i++)for(const s of[1,-1]){const x=-3+i*1.9,o=add(new T.CylinderGeometry(.09,.09,7,5),dark,x,1.3,s*4.8,ship);o.rotation.x=s*1.05;if(i%2)continue;add(new T.CylinderGeometry(.35,.45,1.3,6),linen,x,2.5,s*1.4,ship);add(new T.CylinderGeometry(.4,.35,.9,6),mm('#8a5330'),x,3.5,s*1.4,ship);add(new T.SphereGeometry(.38,8,6),dark,x,4.3,s*1.4,ship)}
+ship.traverse(e=>{if(e.isMesh){e.castShadow=e.receiveShadow=false;e.renderOrder=6}})}sc.add(ship);
+const shipR=ship.clone(true);shipR.traverse(e=>{if(e.isMesh){e.material=e.material.clone();e.material.depthTest=false;e.renderOrder=2}});sc.add(shipR);
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const digG=new T.Group();sc.add(digG);const gDig=new T.SphereGeometry(1.1,8,6),mDig=new T.MeshBasicMaterial({color:'#e02b10',depthTest:false,transparent:true});
+const VW={start:[[-165,30,150],[8,17,0]],explore:[[-150,100,195],[10,10,0]],king:[[95,38,125],[14,-6,20]],nile:[[-330,125,70],[330,0,-30]],farm:[[-190,150,430],[40,0,130]],water:[[-105,38,125],[0,10,5]],raid:[[135,62,190],[14,-2,32]],float:[[-130,60,150],[0,6,0]],report:[[190,95,260],[20,5,30]],lake:[[-150,30,128],[0,2,0]]};
+let go=null;const fly=t=>{const v=VW[t],k=Math.min(t==='start'?1.3:9,Math.max(1,1.15/cam.aspect));go={t:0,a:cam.position.clone(),b:ctl.target.clone(),c:V(...v[1]).add(V(...v[0]).sub(V(...v[1])).multiplyScalar(k)),d:V(...v[1])};if(matchMedia('(prefers-reduced-motion:reduce)').matches)go.t=.99};
+ctl.addEventListener('start',()=>go=null);cam.position.set(-190,36,172);
+let inO=1,trOn=true;const apply=()=>{const L=S.tab==='water'?(S.casing?'new':'brick'):S.tab==='float'||S.tab==='start'?'new':S.look,x=deep(),o=x?.26:1;
+casing.visible=cap.visible=L==='new';brick.visible=L==='brick';walls.visible=L==='walls'||(x&&L==='new');rock.visible=L!=='today'&&L!=='brick'||x;today.visible=L==='today';
+for(const m of[mCase,mBr,today.material])m.opacity=o,m.depthWrite=!x;mWall.opacity=x&&L==='new'?.12:1;mWall.depthWrite=!(x&&L==='new');mRock.opacity=x?.4:1;mRock.depthWrite=!x;mPl.opacity=x?.22:1;mPl.depthWrite=!x;mSand.opacity=x?.4:1;mSand.depthWrite=!x;mTr.opacity=x?.2:1;mTr.depthWrite=!x;for(const m of[mCase,mBr,mRock,mWall,mPl,mSand,mTr,today.material])m.needsUpdate=true;
+und.visible=x;const tr=S.tab==='water'?S.trench:true;inO=x?.22:1;trOn=tr;lid.visible=!tr;casing.castShadow=brick.castShadow=!x;
+while(digG.children.length)digG.remove(digG.children[0]);
+if(S.season!==lastS||S.canal!==lastC){lastS=S.season;lastC=S.canal;paint()}};
+const draw=(dt,now)=>{const home=S.tab==='start';ctl.enabled=!home;if(go){go.t=Math.min(1,go.t+dt/1.3);const e=1-(1-go.t)**3;cam.position.lerpVectors(go.a,go.c,e);ctl.target.lerpVectors(go.b,go.d,e);if(go.t===1)go=null}ctl.update();
+rain.visible=S.rain;if(S.rain){const a=rp;for(let i=0;i<RN;i++){a[i*6+1]-=dt*75;if(a[i*6+1]<0)a[i*6+1]+=110;a[i*6+4]=a[i*6+1]+3.6}rg.attributes.position.needsUpdate=true}
+hemi.intensity=S.rain?.48:.56;sun.intensity=S.rain?.32:.72;sc.fog.color.set(S.rain?'#a9b0a8':'#ead9b0');
+const ly=lakeY(),lk1=Math.min(1,ly/1.2);watR.visible=S.lv>2&&ly<.3;watR.position.y=-1.35+Math.min(1,S.lv/30)*1.1;sandR.visible=trOn&&ly<.3;slope.visible=ly<.3;lake.visible=ly>0;bed.visible=ly>.3;lake.position.y=ly+.05*Math.sin(now*.0015)*lk1;refl.visible=refCap.visible=ly>.3;{const k=1-ly/HT;refl.position.y=ly;refl.scale.set(k*(1+.004*Math.sin(now*.0021)),-k,k);
+big.visible=wideL.visible=ship.visible=shipR.visible=home;for(const e of[site,fld,tuft,men,boat,riv,...palmG])e.visible=!home;if(home){lake.visible=false;wideL.position.y=ly;const u=calm?0:now*.0001,bob=calm?0:.18*Math.sin(now*.0013),nar=cam.aspect<.9?1:0,px=-88+nar*22+5*Math.sin(u*1.3),pz=52+nar*25+3*Math.sin(u);ship.position.set(px,ly+.4+bob,pz);ship.rotation.set(calm?0:.02*Math.sin(now*.0011),-.35,0);shipR.position.set(px,ly-.4-bob,pz);shipR.rotation.copy(ship.rotation);shipR.scale.y=-1;if(!go&&!calm){cam.position.x+=Math.cos(now*.0002)*.025;}}
+mRef.depthTest=refCap.material.depthTest=!home;casing.renderOrder=home?3:0;refCap.position.y=2*ly;clip.constant=ly>.3?-ly:500}mIn.opacity=inO*(1-lk1);plateIn.visible=mIn.opacity>.01;mIn.depthWrite=inO===1&&ly===0;
+const W=S.tab==='water';pud.visible=W&&S.pool>2;if(pud.visible)pud.scale.set(54+S.pool*.3,1,54+S.pool*.3);
+stain.visible=W&&S.damp>2;if(stain.visible)setStain(2+S.damp*.16);mSand.color.set('#f0cf87').lerp(cc.set('#8a6a3e'),W?S.sand/100:0);
+fl.position.y=-1.2+S.flood*2.6;fl.visible=!home&&S.flood>.02;mFl.opacity=.8*Math.min(1,S.flood*2);if(!home)men.visible=S.flood<.4;
+const bi=(now*.0016)%(river.length-8)+3,i0=Math.floor(bi),a=river[i0],b=river[i0+1],f=bi-i0;boat.position.set(a[0]+(b[0]-a[0])*f,S.flood*1.4,a[1]+(b[1]-a[1])*f);boat.rotation.y=-Math.atan2(b[1]-a[1],b[0]-a[0]);
+if(S.dig!==null&&S.tab==='raid'){const pt=DIG[S.dig][3],n=Math.ceil(S.digT*60);while(digG.children.length<n){const u=digG.children.length/60*(pt.length-1),k=Math.min(pt.length-2,Math.floor(u)),q=u-k,m=add(gDig,mDig,...[0,1,2].map(j=>pt[k][j]+(pt[k+1][j]-pt[k][j])*q),digG);m.renderOrder=9}}
+sails.forEach((q,i)=>q.position.z=((i*233+now*.006)%2000)-1000);jet.visible=S.pour&&S.tab==='water';if(jet.visible)jet.scale.x=jet.scale.z=1+.15*Math.sin(now*.03);ren.render(sc,cam)};
+const v=V(0,0,0);
+return{draw,apply,fly,size(w,h){ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()},proj(p,w,h){v.set(...p).project(cam);if(v.z>1)return null;if(p[1]>=0&&!deep()){const c=cam.position;for(let i=1;i<60;i++){const t=i/62,x=c.x+(p[0]-c.x)*t,y=c.y+(p[1]-c.y)*t,z=c.z+(p[2]-c.z)*t;if(y<HT*(1-Math.max(Math.abs(x),Math.abs(z))/HB)-1)return null}}return [(v.x+1)*w/2,(1-v.y)*h/2]},zoom(k){go=null;cam.position.sub(ctl.target).multiplyScalar(k).add(ctl.target)},turn(a){go=null;cam.position.sub(ctl.target).applyAxisAngle(V(0,1,0),a).add(ctl.target)}}}
+// ---------- 2D ----------
+const c2=$('c2'),g=c2.getContext('2d');let W=1,Hh=1,C={x:0,y:0,s:1},TC=null;
+const R2={map:{start:[0,0,200],king:[15,17,120],explore:[0,0,250],farm:[240,130,1330],water:[0,0,170],raid:[14,20,220],float:[0,0,200],report:[70,100,620]},cut:{start:[0,0,205],king:[24,0,150],explore:[22,0,215],farm:[205,0,290],water:[0,0,160],raid:[30,0,175],float:[0,0,205],report:[80,0,400]}};
+function fit(now){const r=R2[S.view]?.[S.tab];if(!r)return;let s=W/r[2],y=r[1];if(S.view==='map')s=Math.min(W,Hh*1.25)/r[2];else{s=Math.min(s,Hh/100);y=-(Hh*.13)/s}TC={x:r[0],y,s};if(now)C={...TC}}
+const X=x=>W/2+(x-C.x)*C.s,Y=y=>Hh/2+(y-C.y)*C.s;
+const poly=(a,f,st,lw)=>{g.beginPath();a.forEach((p,i)=>g[i?'lineTo':'moveTo'](X(p[0]),Y(p[1])));if(f){g.closePath();g.fillStyle=f;g.fill()}if(st){g.strokeStyle=st;g.lineWidth=lw||1;g.stroke()}};
+const rect=(x,y,w,h,f,st)=>poly([[x,y],[x+w,y],[x+w,y+h],[x,y+h],[x,y]],f,st);
+const sq=(r,f,st)=>rect(-r,-r,2*r,2*r,f,st);
+const lk=()=>S.tab==='water'?(S.casing?'new':'brick'):S.tab==='float'||S.tab==='start'?'new':S.look;
+function digLine(pt){const t=S.digT*(pt.length-1),a=[pt[0]];for(let i=0;i<pt.length-1&&i<t;i++){const q=Math.min(1,t-i);a.push(pt[i].map((v,j)=>v+(pt[i+1][j]-v)*q))}g.lineCap='round';poly(a,null,'#e02b10',5)}
+function drawMap(now){g.fillStyle='#e0bf82';g.fillRect(0,0,W,Hh);g.lineCap='butt';g.lineJoin='round';rect(560,-2000,385,4000,'#78a848');for(let i=0;i<8;i++)for(let j=-25;j<25;j++)rect(562+i*48,j*40+2,45,37,['#4f9440','#79ab45','#b7a94e','#5f8a45'][Math.floor(rnd(i,j)*4)]);rect(675,-2000,190,4000,'#1f7fb5');
+poly(river,null,'#7c6340',250*C.s);for(const p of plots)rect(p.x-13.8,p.z-9.8,27.6,19.6,plotCol(p));
+if(S.flood>.02){g.globalAlpha=.75*S.flood;poly(river,null,'#3f8ba3',232*C.s);g.globalAlpha=1}
+for(const c of canals)poly([[c[0],c[1]],[c[2],c[3]]],null,S.canal?'#2b86b3':'#8a6c44',3*C.s);poly(river,null,'#2b86b3',30*C.s);
+rect(-65,184,11,30,'#6f5130');rect(-65,244,11,30,'#6f5130');
+poly([[92,3],[232,64],[236,58],[96,-4]],'#efe0ba');rect(231,60,18,24,'#f7f0dc','#8d7a50');
+rect(214,-30,88,76,'#d3aa6d','#80592c');for(const h of homes)rect(h[0]-h[2]/2,h[1]-h[3]/2,h[2],h[3],rnd(h[0],h[1])>.6?'#f1e8cf':'#a67844');
+sq(92,'#e9cc93','#80592c');sq(67,'#ecd29d','#fff8e4');const w=S.lv>2,tr=S.tab!=='water'||S.trench;if(tr)sq(62,w?'#2f9ac4':S.tab==='water'&&S.sand>25?'#a58350':'#f6dc9c','#8a6838');
+if(S.tab==='water'&&S.pool>2){g.globalAlpha=.8;sq(54+S.pool*.25,'#6d8f96');g.globalAlpha=1}
+if(lakeY()>0){g.globalAlpha=Math.min(.88,lakeY());sq(90.8,'#2788b4');g.globalAlpha=1}
+const L=lk(),cs={new:['#fffdf3','#ece2c8','#cdbf9b','#dfd3b3'],brick:['#a97a48','#946739','#76502a','#865c31'],walls:['#a97a48','#946739','#76502a','#865c31'],rock:['#ecd29d'],today:['#9a7046','#8a6238','#704d2a','#80592f']}[L],b=HB,q=[[-b,-b],[b,-b],[b,b],[-b,b]];
+if(L==='rock')sq(53,cs[0]);else{const o=[2,3,1,0];for(let i=0;i<4;i++)poly([q[i],q[(i+1)%4],[0,0]],cs[o[i]])}
+if(L==='rock')[[41,'#c9a548'],[35,'#d5b254'],[28,'#e0c063'],[20,'#ebcf78']].forEach(a=>sq(...a));
+if(L==='walls'){for(const s of[1,-1])poly([[-b,-b*s],[b,b*s]],null,'#fff3d2',2.4*C.s);for(const c of[-34,-17,17,34]){poly([[c,-b],[c,b]],null,'#fff3d2',1.8*C.s);poly([[-b,c],[b,c]],null,'#fff3d2',1.8*C.s)}}
+if(L==='new')sq(4.4,'#23242a');
+if(S.tab==='water'&&S.damp>2){g.globalAlpha=Math.min(.75,S.damp/110);g.strokeStyle='#4d3018';g.lineWidth=(2+S.damp*.12)*C.s;const k=(b-(2+S.damp*.12)/2);g.strokeRect(X(-k),Y(-k),2*k*C.s,2*k*C.s);g.globalAlpha=1}
+rect(69,-11,16,22,'#f7f0dc','#8d7a50');rect(84.5,-13,5,26,'#f7f0dc','#8d7a50');for(const m of mast)rect(m[0]-3.5,m[1]-5.5,7,11,'#a67844','#6d4a24');
+const Q=[[49,-91],[75,-91],[75,-65],[49,-65]];['#fffdf3','#cdbf9b','#dfd3b3','#ece2c8'].forEach((c,i)=>poly([Q[i],Q[(i+1)%4],[62,-78]],c));for(const x of[-34,-18,-2,14])rect(x-3.5,76.5,7,7,'#3a2a1a','#f1e8cf');
+if(deep()){const T='#7c3d0c',t=(x,z,w,d,c)=>rect(x-w/2,z-d/2,w,d,c||'#ffd873',T);t(30,80,3,20);t(30,53,3,24);t(30,28,3,18);t(23,17,9,2.6,'#d95a3e');t(9,14,2,12);t(13,8,8,2);t(17.5,11,2,8);t(30,90,5.5,5.5);t(30,68,6,8);t(33.4,68,2.2,2.2,'#2f9ac4');t(30,40,5.5,9);t(30,17,7.5,5);t(15,17,8,5,'#d95a3e');t(15,25,5,4.5)}
+for(const p of palms){g.fillStyle='#2f7a35';g.beginPath();g.arc(X(p[0]),Y(p[1]),3*p[2]*C.s,0,7);g.fill()}
+if(S.dig!==null&&S.tab==='raid'){const pt=DIG[S.dig][3].map(p=>[p[0],p[2]]);digLine(pt);g.fillStyle='#e02b10';g.beginPath();g.arc(X(pt[0][0]),Y(pt[0][1]),6,0,7);g.fill()}
+if(S.rain)rainFx(now,true);
+g.fillStyle='#10292c';g.font='700 15px "Albert Sans",sans-serif';g.textAlign='center';const ax=28,ay=Hh-86;g.fillText('N',ax,ay-22);g.beginPath();g.moveTo(ax,ay-18);g.lineTo(ax+8,ay+6);g.lineTo(ax,ay);g.lineTo(ax-8,ay+6);g.fill();if(C.s>1.4)scaleBar();else{g.textAlign='right';g.font='600 13px "Albert Sans",sans-serif';g.fillText('Distances squeezed',W-14,Hh-14)}}
+function scaleBar(){const m=C.s>2.2?20:C.s>.9?50:200,l=m*C.s;g.fillStyle='#10292c';g.fillRect(W-l-14,Hh-18,l,4);g.font='600 13px "Albert Sans",sans-serif';g.textAlign='right';g.fillText(m+' m',W-14,Hh-24)}
+function rainFx(now,top){g.strokeStyle=top?'#4d7f99aa':'#ffffffaa';g.lineWidth=1.4;g.beginPath();for(let i=0;i<150;i++){const x=rnd(i,1)*W;let y=(rnd(i,2)*Hh+now*.55)%Hh;if(top){if((now/160+i*.37)%3<1){g.moveTo(x+3,rnd(i,2)*Hh);g.arc(x,rnd(i,2)*Hh,3,0,7)}continue}const wx=C.x+(x-W/2)/C.s,sf=Y(-Math.max(0,HT*(1-Math.abs(wx)/HB)));y=y*sf/Hh;g.moveTo(x,y);g.lineTo(x-1,y+9)}g.stroke()}
+function drawCut(now){g.clearRect(0,0,W,Hh);const L=lk(),l=C.x-W/2/C.s-5,r=C.x+W/2/C.s+5,bot=C.y+Hh/2/C.s+5;
+rect(l,0,r-l,bot,'#c79d5c');rect(l,5,r-l,bot,'#b58a4c');for(let y=11;y<bot;y+=6)poly([[l,y],[r,y]],null,'#a67c40',1);
+rect(l,18.5,r-l,bot,'#5d8c94');g.fillStyle='#fff';g.font='600 14px "Albert Sans",sans-serif';g.textAlign='left';g.fillText('Groundwater',14,Math.min(Hh-40,Y(18.5)+20));
+// farmland on the south
+rect(128,-.2,230,4,'#6b5132');for(let i=0;i<7;i++){const z=132+i*13.5;if(z>220)break;const p={d:240-z,c:i%3},c=plotCol(p);rect(z,-.6,12,1,c);if(S.season!=='flood'&&wet(p))for(let k=0;k<12;k++)poly([[z+k+.2,-.5],[z+k+.5,-3.4-rnd(i,k)],[z+k+.8,-.5]],c)}
+for(let i=0;i<5;i++){const z=258+i*13.5,p={d:z-240,c:(i+1)%3},c=plotCol(p);rect(z,-.6,12,1,c);if(S.season!=='flood'&&wet(p))for(let k=0;k<12;k++)poly([[z+k+.2,-.5],[z+k+.5,-3.4-rnd(i,k)],[z+k+.8,-.5]],c)}
+poly([[222,-.3],[230,7],[250,7],[256,-.3]],'#2b86b3');if(S.flood>.02){g.globalAlpha=.8;rect(128,-2.6*S.flood,230,2.6*S.flood+.3,'#3f8ba3');g.globalAlpha=1}
+{const y=-S.flood*2.4;poly([[230,y-2],[233,y+.8],[246,y+.8],[250,y-2.4],[245,y-.8],[234,y-.8]],'#7a4c20');rect(239.6,y-12,.6,11,'#5a3818');poly([[240.4,y-11.5],[246,y-10],[246,y-4],[240.4,y-3]],'#fff6de')}
+// palms
+for(const z of[98,125,218,259]){rect(z-.35,-8,.7,8,'#7a5632');for(let k=0;k<6;k++){const a=Math.PI*(k/5);poly([[z,-8.6],[z+Math.cos(a)*4,-9-Math.sin(a)*3+1.5],[z+Math.cos(a)*2,-9.6-Math.sin(a)*2]],'#2f7a35')}}
+// trench
+const tr=S.tab!=='water'||S.trench,w=S.lv>2;for(const s of[1,-1]){if(tr){poly([[s*53,-.05],[s*62,-.05],[s*56,5],[s*53,5]],'#7a5830');poly([[s*53,.9],[s*61,.9],[s*56,5],[s*53,5]],w?'#2f9ac4':'#f6dc9c');if(!w&&S.tab==='water'&&S.sand>1){const k=5-S.sand*.041;poly([[s*53,k],[s*(56+(5-k)*1.2),k],[s*56,5],[s*53,5]],'#8f7f5c')}}
+else if(S.tab==='water'&&S.pool>1)poly([[s*52,-S.pool*.03],[s*(56+S.pool*.25),-.05],[s*(56+S.pool*.25),.4],[s*52,.4]],'#4f8c9c');
+rect(s*67-.8,-3.6,1.6,3.6,'#f1e8cf','#8d7a50');rect(s*92-1.2,-4,2.4,4,'#a67844','#6d4a24')}
+rect(-80.5,-5,11,5,'#a67844','#6d4a24');if(lakeY()>0){g.globalAlpha=.82;rect(-90.8,-lakeY(),181.6,lakeY()+.1,'#2788b4');g.globalAlpha=1}
+// pyramid
+const b=HB,h=HT,tri=k=>[[-b*k,0],[b*k,0],[0,-h*k]];
+if(L==='today'){const a=[[-56,0]];for(let i=0;i<=34;i++){const x=-51+i*3;a.push([x,-Math.max(1,Math.min(h*(1-Math.abs(x)/57),37-Math.abs(x)*.12)+(rnd(i,5)-.5)*3)])}a.push([56,0]);poly(a,'#8a6238')}
+else if(L!=='rock')poly(tri(1),L==='new'?'#fffaf0':'#8f6538',L==='new'?'#9c8d66':'#5e4224',1.5);
+const cut=(f)=>{g.save();g.beginPath();tri(L==='new'?.955:1).forEach((p,i)=>g[i?'lineTo':'moveTo'](X(p[0]),Y(p[1])));g.closePath();g.clip();f();g.restore()};
+if(L==='new'||L==='brick'||L==='walls')cut(()=>{rect(-b,-h,2*b,h,'#99703f');g.strokeStyle='#75512a';g.lineWidth=1;g.beginPath();const u=1.7;for(let y=0,i=0;y<h;y+=u,i++){g.moveTo(X(-b),Y(-y));g.lineTo(X(b),Y(-y));if(C.s>2.6)for(let x=-b+(i%2)*2;x<b;x+=4){g.moveTo(X(x),Y(-y));g.lineTo(X(x),Y(-y-u))}}g.stroke();if(L!=='brick')for(const x of[-34,-17,0,17,34])rect(x-.9,-h,1.8,h,'#eadcb6','#b3a070');
+if(S.tab==='water'&&S.damp>1){g.globalAlpha=.72;const d=S.damp*.17;poly([[-b,0],[b,0],[b,-d],[30,-d*.6],[0,-d*.4],[-30,-d*.6],[-b,-d]],'#3d2611');if(!S.casing)for(const s of[1,-1])poly([[0,-h],[s*b,0],[s*(b-S.damp*.16),0],[0,-h+S.damp*.15]],'#3d2611');g.globalAlpha=1}});
+poly([[-41,0],[-41,-3.1],[-35,-3.1],[-35,-6.2],[-28,-6.2],[-28,-9.2],[-20,-9.2],[-20,-12.2],[20,-12.2],[20,-9.2],[28,-9.2],[28,-6.2],[35,-6.2],[35,-3.1],[41,-3.1],[41,0]],'#dcb95a','#9b7b2a');
+if(L==='new')poly([[-4.2,-h+3.9],[4.2,-h+3.9],[0,-h]],'#23242a');
+// tunnels
+if(deep()||S.tab==='water'){const k='#4a2a08',t=(z,y,w,d,c)=>rect(z-w/2,y-d/2,w,d,c||'#ffe9ad',k);t(80,15.5,20,2.2);t(53,15,24,2.2);t(28,14.5,18,2.2);t(68,8,2,16);t(90,8,5.5,16);t(68,14.8,8,4.5);t(68,20.5,1.8,7,'#2f9ac4');t(40,14.5,9,4.5);t(17,13.5,8,6,'#d95a3e');rect(14.5,14.4,5,1.9,'#8c2413',k)}
+if(S.pour&&S.tab==='water')rect(56.4,-40,1.4,41,'#4db3e0');if(S.rain)rainFx(now);if(S.rain&&L==='new'){g.fillStyle='#4f9cc0';for(let i=0;i<26;i++){const t=(now/900+i/13)%1,s=i%2?1:-1;g.beginPath();g.arc(X(s*b*t),Y(-h*(1-t))-3,2.6,0,7);g.fill()}}
+if(S.dig!==null&&S.tab==='raid')digLine(DIG[S.dig][4].map(p=>[p[0],-p[1]]));
+g.fillStyle='#10292c';g.font='700 14px "Albert Sans",sans-serif';g.textAlign='left';g.fillText('← North',12,Hh-44);g.textAlign='right';g.fillText('South →',W-12,Hh-44);scaleBar()}
+// ---------- sand trench: a grid of sand cells that fill, sink, spread and drain ----------
+const GC=30,GR=18,HOLD=.3,G=new Float32Array(GC*GR),inT=(c,q)=>q>=0&&q<GR&&c>=0&&(c+.5)/GC<1-.45*(q+.5)/GR;let CAP=0,hold=null,due=0;const drops=[];
+for(let q=0;q<GR;q++)for(let c=0;c<GC;c++)if(inT(c,q))CAP++;
+const wetAt=(c,n)=>{c=Math.max(0,Math.min(GC-1,c));for(let k=0;k<GC;k++){const e=(c+k)%GC,f=Math.min(n,1-G[e]);if(f>0&&inT(e,0)){G[e]+=f;n-=f}if(n<=0)return}S.pool=Math.min(100,S.pool+n*.35)};
+const geo=()=>({gy:Hh*.46,fx:W*.34,tw:W*.44,td:Hh*.43});
+function land(d){const o=geo();if(d.x<o.fx){if(!S.casing){S.damp=Math.min(100,S.damp+.12);return}d.slide=1;return 1}if(!S.trench)S.pool=Math.min(100,S.pool+.22*d.n);else if(d.x<o.fx+o.tw)wetAt(Math.floor((d.x-o.fx)/o.tw*GC),d.n)}
+function soak(dt){const P1=S.pour||hold;
+if(S.view==='close'){due+=((P1?55:0)+(S.rain?70:0))*dt;const o=geo();while(due>1){due--;const j=P1&&Math.random()<(S.rain?.45:1);const x=j?(hold?hold[0]:o.fx+o.tw*.35)+(Math.random()-.5)*16:Math.random()*W;if(drops.length<500)drops.push({x,y:j?(hold?Math.min(hold[1],surf(x)-30):Hh*.2)+8:-10,v:j?60:320,n:j?1:.6})}
+for(let i=drops.length-1;i>=0;i--){const d=drops[i];if(d.slide){d.x+=230*dt;d.y=surf(d.x);if(d.x>=o.fx){d.x=o.fx+3+Math.random()*8;d.slide=0;land(d);drops.splice(i,1)}}else{d.v+=600*dt;d.y+=d.v*dt;if(d.y>=surf(d.x)&&!land(d))drops.splice(i,1)}}}
+else{const n=((P1?45:0)+(S.rain?38:0))*dt;if(n){if(S.trench)for(let k=0;k<6;k++)wetAt(Math.floor(Math.random()*GC*(k<4?.4:1)),n/6);else S.pool=Math.min(100,S.pool+n*.28)}}
+if(!S.trench)return;const f=Math.min(1,dt*14),l=Math.min(.45,dt*4);
+for(let q=GR-1;q>=0;q--)for(let c=0;c<GC;c++){if(!inT(c,q))continue;const i=q*GC+c,x=G[i]-HOLD;if(q===GR-1){if(x>0)G[i]-=x*Math.min(1,dt*3)}else if(x>0){let e=c;while(e>0&&!inT(e,q+1))e--;const k=(q+1)*GC+e,m=Math.min(x*f,1-G[k]);G[k]+=m;G[i]-=m}
+if(inT(c+1,q)){const h=G[i]-G[i+1];if(Math.max(G[i],G[i+1])>HOLD){G[i]-=h*l*.5;G[i+1]+=h*l*.5}}G[i]=Math.max(0,G[i]-(G[i]>.02?.006*dt:0))}}
+const surf=x=>{const o=geo();return x<o.fx?o.gy-(o.fx-x)*.92:S.trench&&x<o.fx+o.tw?o.gy+6:o.gy};
+const grains=[];for(let i=0;i<1500;i++){const v=rnd(i,1),u=rnd(i,2)*(1-.45*v);grains.push([u,v,rnd(i,3)])}
+const SH=[...Array(11)].map((_,i)=>{const t=i/10,m=(a,b)=>Math.round(a+(b-a)*t);return `rgb(${m(243,122)},${m(212,96)},${m(142,66)})`});
+const pg=(a,f)=>{g.beginPath();a.forEach((p,i)=>g[i?'lineTo':'moveTo'](p[0],p[1]));g.closePath();if(f){g.fillStyle=f;g.fill()}};
+function drawClose(){const{gy,fx,tw,td}=geo(),lx=fx-gy/.92;g.clearRect(0,0,W,Hh);
+g.fillStyle='#b58a4c';g.fillRect(0,gy,W,Hh);g.strokeStyle='#a2783a';g.lineWidth=2;for(let y=gy+26,i=0;y<Hh;y+=30,i++){g.beginPath();g.moveTo(0,y);for(let x=0;x<=W;x+=40)g.lineTo(x,y+Math.sin(x*.02+i)*4);g.stroke()}
+// brick and stone cover
+g.save();pg([[lx,0],[fx,gy],[0,gy],[0,0]]);g.clip();g.fillStyle='#99703f';g.fillRect(0,0,fx,gy);g.strokeStyle='#6f4c26';g.lineWidth=1.5;for(let y=gy,i=0;y>0;y-=17,i++){g.beginPath();g.moveTo(0,y);g.lineTo(fx,y);for(let x=(i%2)*20;x<fx;x+=40){g.moveTo(x,y);g.lineTo(x,y-17)}g.stroke()}
+if(S.damp>1){const h=gy*S.damp/100;const q=g.createLinearGradient(0,gy-h-20,0,gy);q.addColorStop(0,'#3d261100');q.addColorStop(.35,'#3d2611cc');q.addColorStop(1,'#2d1a09ee');g.fillStyle=q;g.fillRect(0,gy-h-20,fx,h+20)}g.restore();
+if(S.casing){const t=34;pg([[lx-t,0],[lx,0],[fx,gy],[fx,gy+16],[fx-t*1.2,gy+16],[fx-t*1.2,gy]],'#fff8e4');g.strokeStyle='#b9a983';g.lineWidth=1.5;g.stroke();for(let y=gy-34;y>0;y-=34){const x=fx-(gy-y)/.92;g.beginPath();g.moveTo(x,y);g.lineTo(x-t*1.15,y);g.stroke()}}
+// trench
+if(S.trench){pg([[fx,gy],[fx+tw,gy],[fx+tw*.55,gy+td],[fx,gy+td]],'#c79e58');g.save();pg([[fx,gy+5],[fx+tw*.99,gy+5],[fx+tw*.55,gy+td],[fx,gy+td]]);g.clip();
+const cw=tw/GC,ch=td/GR;for(let q=0;q<GR;q++)for(let c=0;c<GC;c++){const w=G[q*GC+c];if(w>.03){g.fillStyle=`rgba(28,120,175,${Math.min(.95,w*.95)})`;g.fillRect(fx+c*cw-.5,gy+q*ch-.5,cw+1,ch+1)}}
+const z=Math.max(3,Math.min(5.4,tw/75));for(const a of grains){if(a[1]>.72)continue;const w=G[Math.min(GR-1,Math.floor(a[1]*GR))*GC+Math.min(GC-1,Math.floor(a[0]*GC))];g.fillStyle=SH[Math.round(Math.min(1,w)*10)];g.beginPath();g.arc(fx+a[0]*tw,gy+a[1]*td,z*(.6+a[2]*.5),0,7);g.fill()}
+const cs=Math.max(11,tw/22);for(let y=gy+td*.75,q=0;y<gy+td;y+=cs*.8,q++)for(let x=fx+(q%2)*cs*.5,c=0;x<fx+tw;x+=cs,c++){const v=(y-gy)/td,w=G[Math.min(GR-1,Math.floor(v*GR))*GC+Math.min(GC-1,Math.floor((x-fx)/tw*GC))],k=Math.round(225-rnd(q,c)*35-w*70);g.fillStyle=`rgb(${k},${k-6},${k-24})`;g.beginPath();for(let e=0;e<6;e++){const t=e*1.047+rnd(c,q),d=cs*(.4+.13*rnd(q*7+e,c));g.lineTo(x+Math.cos(t)*d,y+Math.sin(t)*d*.85)}g.closePath();g.fill()}
+g.restore();
+g.strokeStyle='#7a5830';g.lineWidth=3;g.beginPath();g.moveTo(fx,gy+16);g.lineTo(fx,gy+td);g.lineTo(fx+tw*.55,gy+td);g.lineTo(fx+tw,gy);g.stroke()}
+g.fillStyle='#f1e8cf';g.strokeStyle='#8d7a50';const wx=fx+tw+W*.05;g.fillRect(wx,gy-70,30,70);g.strokeRect(wx,gy-70,30,70);
+if(S.pool>1){const h=S.pool*.4;pg([[fx-h/.92,gy-h],[wx,gy-h],[wx,gy+(S.trench?6:0)],[fx,gy+(S.trench?6:0)]],'#2f86b0cc')}
+g.fillStyle='#2f93cc';for(const d of drops){g.beginPath();g.ellipse(d.x,d.y,2.6,d.slide?2.6:6,0,0,7);g.fill()}
+if(S.pour||hold){const x=hold?hold[0]:fx+tw*.35,y=hold?Math.min(hold[1],surf(x)-30):Hh*.2;g.save();g.translate(x,y-6);g.rotate(2.2);g.fillStyle='#b5562f';g.strokeStyle='#6d2f16';g.lineWidth=2;g.beginPath();g.moveTo(-8,-24);g.bezierCurveTo(-7,-14,-22,-8,-18,8);g.bezierCurveTo(-14,24,14,24,18,8);g.bezierCurveTo(22,-8,7,-14,8,-24);g.closePath();g.fill();g.stroke();g.restore()}
+const tx=(t,x,y)=>{g.font='700 15px "Albert Sans",sans-serif';g.textAlign='center';const w=g.measureText(t).width+16;x=Math.max(w/2+4,Math.min(W-w/2-4,x));g.fillStyle='#fffffff0';g.fillRect(x-w/2,y-16,w,23);g.fillStyle='#10292c';g.fillText(t,x,y)};
+tx('Mudbrick',fx*.28,gy-14);if(S.casing)tx('Stone cover',fx-gy*.38+20,gy*.66);tx('Stone wall',wx+15,gy-80);if(S.trench){tx('Sand',fx+tw*.36,gy+td*.42);tx('Crushed stone',fx+tw*.28,gy+td-8)}tx('Solid rock',W*.86,gy+td*.75)}
+// ---------- labels ----------
+const lab=$('labels');P.forEach((p,i)=>{const b=document.createElement('button');b.textContent=p.n;b.setAttribute('aria-label',p.n);b.onclick=()=>pick(i);lab.append(b);p.b=b});
+const showStop=(el,p)=>{el.replaceChildren();const b=document.createElement('b'),t=document.createElement('p');b.textContent=p.n;t.textContent=p.s;el.append(b,t)};
+function pick(i){S.stop=i;const p=P[i],el={farm:$('stopF'),explore:$('stop')}[S.tab];if(el)showStop(el,p);else{let e=document.querySelector(`section[data-t=${S.tab}] .place`);if(!e){e=document.createElement('div');e.className='stop place';e.setAttribute('aria-live','polite');document.querySelector(`section[data-t=${S.tab}]>p`).after(e)}showStop(e,p);e.scrollIntoView({block:'nearest'})}if(el)el.scrollIntoView({block:'nearest'})}
+function labels(){const used=[],ug=deep();P.forEach((p,i)=>{let q=null;const inRock=p.x===2&&S.view!=='cut',hid=(p.x===1&&!ug&&!(S.view==='cut'&&S.tab==='water'))||inRock||(p.nocut&&S.view==='cut')||(p.n==='Sand trench'&&(lakeY()>.3||S.tab==='water'&&!S.trench))||(p.n==='Black capstone'&&S.look!=='new');
+if(p.t.includes(S.tab)&&!hid&&S.view!=='close')q=S.view==='3d'?R3&&R3.proj(p.p,W,Hh):S.view==='map'?(p.m?[X(p.m[0]),Y(p.m[1])]:[X(p.p[0]),Y(p.p[2])]):[X(p.c?p.c[0]:p.p[2]),Y(p.c?-p.c[1]:-p.p[1])];
+const b=p.b;if(!q||q[0]<4||q[0]>W-4||q[1]<44||q[1]>Hh-34){b.style.visibility='hidden';return}
+b.className=S.stop===i?'on':'';p.w=p.w||b.offsetWidth;let x=Math.max(4,Math.min(W-p.w-60,q[0]-p.w/2)),y=q[1]-40,ww=p.w,hh=32;if(q[0]>W-60||y<60&&q[0]<260||used.some(u=>x<u[0]+u[2]+3&&x+ww+3>u[0]&&y<u[1]+u[3]+2&&y+hh+2>u[1])){b.className+=' dot';ww=hh=22;x=q[0]-11;y=q[1]-11}
+used.push([x,y,ww,hh]);b.style.visibility='';b.style.transform=`translate(${Math.round(x)}px,${Math.round(y)}px)`})}
+// ---------- UI ----------
+const darkNow=()=>document.documentElement.dataset.theme==='dark'||(!document.documentElement.dataset.theme&&matchMedia('(prefers-color-scheme:dark)').matches);
+const syncTheme=()=>{const d=darkNow();$('theme').textContent=d?'Light':'Dark';$('theme').setAttribute('aria-label',d?'Switch to light theme':'Switch to dark theme')};
+$('theme').onclick=()=>{document.documentElement.dataset.theme=darkNow()?'light':'dark';syncTheme()};syncTheme();
+const TABS={start:'Start',explore:'Explore',king:'The king',farm:'Farmland',water:'Water',raid:'Raiders',float:'Floating?',report:'Report'};
+const seg=(id,o,fn)=>{$(id).innerHTML=Object.keys(o).map(k=>`<button data-k="${k}">${Array.isArray(o[k])?o[k][0]:o[k]}</button>`).join('');$(id).onclick=e=>{const k=e.target.dataset.k;if(k!==undefined)fn(k)}};
+seg('tabs',TABS,k=>open(k));const open=k=>{if(k==='start'&&R3)S.view='3d';S.tab=k;S.stop=null;S.rain=S.rain&&k==='water';S.pour=false;if(k!=='water'&&S.view==='close')S.view=R3?'3d':'map';if(k!=='raid')S.dig=null;document.querySelector('aside').scrollTop=0;sync();size();move()};
+$('enter').onclick=()=>open('explore');$('toFact').onclick=()=>open('float');
+seg('stages',LOOK,k=>{S.look=k;sync()});seg('seasons',SEAS,k=>{S.season=k;sync()});seg('fills',FILL,k=>{S.fill=k;S.level={sand:0,water:30,lake:100}[k];sync()});
+seg('digs',DIG.map(d=>[d[0]]),k=>{S.dig=+k;S.digT=0;const[b,p]=$('digOut').children;b.textContent='Digging…';p.textContent='';sync()});
+$('views').onclick=e=>{const v=e.target.dataset.v;if(!v)return;if(v==='close'&&S.tab!=='water'){S.view='close';open('water');return}S.view=v;fit(1);sync();if(v==='3d')move()};
+$('toNile').onclick=()=>{if(R3){S.view='3d';sync();R3.fly('nile')}else fit();pick(P.findIndex(p=>p.n==='The Nile'))};
+$('level').oninput=e=>{S.level=+e.target.value;S.fill=S.level<3?'sand':S.level<=32?'water':'lake';sync()};
+$('lakeView').onclick=()=>{if(S.level<33){S.fill='lake';S.level=100}if(R3)S.view='3d';sync();R3&&R3.fly('lake')};
+const tog=(id,k)=>$(id).onclick=()=>{S[k]=!S[k];sync()};tog('pour','pour');$('toClose').onclick=()=>{S.view='close';sync()};tog('xray','xray');tog('canal','canal');tog('rain','rain');tog('trench','trench');tog('casing','casing');
+$('clearW').onclick=()=>{S.sand=S.pool=S.damp=0;S.rain=S.pour=false;G.fill(0);drops.length=0;sync()};
+$('bars').innerHTML=[['sand','Water caught in the sand','#c9963a'],['pool','Water pooling at the base','#2f86b0'],['damp','Damp inside the mudbrick','#b8371d']].map(a=>`<div class="bar"><span>${a[1]}<em id="n-${a[0]}"></em></span><i><i id="b-${a[0]}" style="background:${a[2]}"></i></i></div>`).join('');
+const CL=[['The trench holds crushed stone with a thick layer of sand on top.',0,'It hurts the claim. Sand and stone let water sink away, like a drain. A moat would be left open.'],['Most of the pyramid is mudbrick.',0,'It hurts the claim. Mudbrick goes soft when it stays wet, so a lake would be a big risk.'],['Shafts to the king’s tomb open near the pyramid, in the ground.',0,'It hurts the claim. Deep water could pour down them into the tomb.'],['The Nile flooded every year, and a channel ran close by.',1,'It helps a little. There was water in the area, but that does not show anyone sent it here.'],['In Egyptian stories, the first land rose out of water.',1,'It helps a little. The idea would have meant something to a king. A story is still not proof that he did it.']];
+S.sort={};S.verdict=null;$('clues').innerHTML=CL.map((c,i)=>`<div class="stop"><p>${c[0]}</p><div class="seg"><button data-i="${i}" data-a="1" aria-pressed="false">Helps</button><button data-i="${i}" data-a="0" aria-pressed="false">Hurts</button></div><p class="fb" aria-live="polite"></p></div>`).join('');
+$('clues').onclick=e=>{const{i,a}=e.target.dataset;if(i===undefined)return;S.sort[i]=+a;const d=$('clues').children[i];d.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.a===a));d.querySelector('.fb').textContent=(+a===CL[i][1]?'Good thinking. ':'Look again. ')+CL[i][2]};
+const VD={fact:['Fact','Which clue proves it?','The clues that help show it was possible, not that it happened. To call it a fact, we would need proof such as a writing from the time or signs of standing water. What would you look for?'],fiction:['Fiction','Most of the evidence is on your side','The sand trench, the mudbrick and the open shafts all make a planned lake unlikely. Archaeologists explain the trench as a drain for rainwater.'],unsure:['Not enough proof','A careful answer','Good scientists say when proof is missing. Still, the clues are not even: more of them point to a drain than to a lake. Which side is stronger?']};
+seg('verdict',VD,k=>{S.verdict=k;$('verdict').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));const o=$('vOut');o.hidden=false;o.children[0].textContent=VD[k][1];o.children[1].textContent=VD[k][2]});
+$('toReport').onclick=()=>{open('report');$('r4').focus()};
+const press=(id,k)=>$(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.k??b.dataset.v)===String(k)));
+function move(){if(S.view==='3d')R3&&R3.fly(S.tab);else fit()}
+function sync(){press('tabs',S.tab);press('stages',S.look);press('seasons',S.season);press('fills',S.fill);press('digs',S.dig);press('views',S.view);
+document.querySelectorAll('aside section').forEach(s=>s.hidden=s.dataset.t!==S.tab);
+$('stageText').textContent=LOOK[S.look][1];$('seasonText').textContent=SEAS[S.season][1];$('level').value=S.level;$('fillText').textContent=FILL[S.fill][1];
+for(const k of['pour','xray','canal','rain','trench','casing'])$(k).setAttribute('aria-pressed',S[k]);
+$('canal').textContent='Canals '+(S.canal?'open':'closed');$('pour').textContent=S.pour?'Stop pouring':'Pour water';$('rain').textContent=S.rain?'Stop the storm':'Start the storm';$('trench').textContent='Sand trench: '+(S.trench?'on':'off');$('casing').textContent='Stone cover: '+(S.casing?'on':'off');
+const n=plots.filter(wet).length;$('fieldN').textContent=Math.round(n/plots.length*100)+'%';$('fieldBar').style.width=n/plots.length*100+'%';
+$('zoom').hidden=S.view==='close';document.body.classList.toggle('intro',S.tab==='start');$('c3').hidden=S.view!=='3d';c2.hidden=S.view==='3d';stage.classList.toggle('wet',S.rain);
+$('hint').textContent=S.view==='3d'?'Drag to turn. Scroll or pinch to zoom.':S.view==='map'?'Seen from above. Drag or use arrow keys to move.':S.view==='close'?'Press and hold on the picture to pour water there.':'Sliced open, north to south. Drag or use arrow keys to move.';
+R3&&R3.apply()}
+$('zin').onclick=()=>zoom(.8);$('zout').onclick=()=>zoom(1.25);$('left').onclick=()=>side(-1);$('right').onclick=()=>side(1);$('reset').onclick=move;
+function zoom(k,px=W/2,py=Hh/2){if(S.view==='close')return;if(S.view==='3d')return R3.zoom(k);TC=null;const wx=C.x+(px-W/2)/C.s,wy=C.y+(py-Hh/2)/C.s;C.s=Math.max(.4,Math.min(16,C.s/k));C.x=wx-(px-W/2)/C.s;C.y=wy-(py-Hh/2)/C.s}
+function side(d){if(S.view==='close')return;if(S.view==='3d')R3.turn(d*.35);else{TC=null;C.x+=d*W*.2/C.s}}
+addEventListener('keydown',e=>{if(e.target.closest('aside,header')||S.tab==='start'||S.view==='close')return;if(e.key==='ArrowLeft'){e.preventDefault();side(-1)}else if(e.key==='ArrowRight'){e.preventDefault();side(1)}else if(e.key==='ArrowUp'&&S.view!=='3d'){e.preventDefault();TC=null;C.y-=Hh*.2/C.s}else if(e.key==='ArrowDown'&&S.view!=='3d'){e.preventDefault();TC=null;C.y+=Hh*.2/C.s}else if(e.key==='+'||e.key==='='){e.preventDefault();zoom(.8)}else if(e.key==='-'||e.key==='_'){e.preventDefault();zoom(1.25)}});
+const pts=new Map();c2.onpointerdown=e=>{if(S.view==='close'){c2.setPointerCapture(e.pointerId);hold=[e.offsetX,e.offsetY];return}pts.set(e.pointerId,[e.offsetX,e.offsetY]);c2.setPointerCapture(e.pointerId);TC=null};
+c2.onpointermove=e=>{if(hold){hold=[e.offsetX,e.offsetY];return}const o=pts.get(e.pointerId);if(!o)return;const n=[e.offsetX,e.offsetY];if(pts.size===2){const q=[...pts].find(a=>a[0]!==e.pointerId)[1];zoom(Math.hypot(o[0]-q[0],o[1]-q[1])/Math.max(1,Math.hypot(n[0]-q[0],n[1]-q[1])),(n[0]+q[0])/2,(n[1]+q[1])/2)}else{C.x-=(n[0]-o[0])/C.s;C.y-=(n[1]-o[1])/C.s}pts.set(e.pointerId,n)};
+c2.onpointerup=c2.onpointercancel=e=>{hold=null;pts.delete(e.pointerId)};c2.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(e.deltaY*.0012),e.offsetX,e.offsetY)},{passive:false});
+// report: drafts last only while this browser tab is open
+const F=['r0','r5','r1','r2','r3','r4'];for(const f of F){try{$(f).value=sessionStorage.getItem('lahun-'+f)||''}catch{}$(f).oninput=()=>{try{sessionStorage.setItem('lahun-'+f,$(f).value)}catch{}}}
+$('copy').onclick=async()=>{const t='Field report: Pyramid of Senusret II\n'+(S.verdict?'\nMy verdict on the floating claim: '+VD[S.verdict][0]+'\n':'')+F.map(f=>'\n'+document.querySelector(`label[for=${f}]`).textContent+'\n'+($(f).value.trim()||'(no answer yet)')).join('\n');try{await navigator.clipboard.writeText(t);$('copied').textContent='Copied. Paste it into your assignment.'}catch{$('out').hidden=false;$('out').value=t;$('out').select();$('copied').textContent='Select the text below and copy it.'}};
+$('wipe').onclick=()=>{for(const f of F){$(f).value='';$(f).oninput()}$('copied').textContent='Cleared.'};
+// ---------- simulation ----------
+let wt='';const wb={sand:-1,pool:-1,damp:-1};
+function step(dt){S.flood+=((S.season==='flood'?1:0)-S.flood)*Math.min(1,dt*2);
+if(S.dig!==null&&S.digT<1){S.digT=Math.min(1,S.digT+dt/1.8);if(S.digT===1){const d=DIG[S.dig],[b,p]=$('digOut').children;b.textContent=d[1];p.textContent=d[2]}}
+{if(S.tab==='start')S.lv=100;const t=S.tab==='float'?S.level:S.tab==='start'?100:0;S.lv+=Math.max(-45*dt,Math.min(45*dt,t-S.lv))}
+if(S.tab!=='water')return;const cl=v=>Math.max(0,Math.min(100,v));
+soak(dt);if(S.trench){S.sand=G.reduce((x,y)=>x+y,0)/CAP*100;if(S.sand<92)S.pool=cl(S.pool-12*dt)}else{G.fill(0);S.sand=0;S.pool=cl(S.pool-(S.rain?S.pool*.05:2)*dt)}
+S.damp=cl(S.damp+(S.pool*.07+(S.rain&&!S.casing?5:0)-(S.rain||S.pool>2?0:1))*dt);
+for(const k of['sand','pool','damp']){const v=Math.round(S[k]*10)/10;if(v!==wb[k]){wb[k]=v;$('b-'+k).style.width=v+'%';$('n-'+k).textContent=v<3?'none':v<35?'a little':(v<70||k==='sand')?'a lot':'danger'}}
+const t=S.damp>70?'The bricks are turning back into mud. The pyramid is in trouble.':S.damp>12?'Water is getting into the mudbrick.':S.trench&&S.sand>88?'The sand is nearly full. Any more water will spill over.':(S.pour||hold)&&S.trench?'Watch the water sink between the grains, away from the bricks.':S.pour||hold?'With no trench, the water sits right beside the pyramid.':S.rain?(S.trench&&S.casing?'The cover sheds the rain and the sand drinks it up. The bricks stay dry.':'Watch the bars change…'):'Pour some water, or turn off a defence and start the storm.';if(t!==wt)$('waterText').textContent=wt=t}
+// ---------- start ----------
+try{if(!window.THREE||!THREE.OrbitControls)throw 0;R3=build3()}catch(e){console.error(e);S.view='map';S.tab='explore';document.querySelector('[data-v="3d"]').disabled=true}
+const size=()=>{W=stage.clientWidth||1;Hh=stage.clientHeight||1;const d=Math.min(devicePixelRatio||1,2);c2.width=W*d;c2.height=Hh*d;g.setTransform(d,0,0,d,0,0);R3&&R3.size(W,Hh);fit(1)};
+const ro=new ResizeObserver(size);ro.observe(stage);size();sync();move();document.fonts&&document.fonts.ready.then(()=>P.forEach(p=>p.w=0));
+let last=performance.now();const loop=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;step(dt);if(S.view==='3d')R3.draw(dt,now);else{if(TC){const k=Math.min(1,dt*5);for(const a of['x','y','s'])C[a]+=(TC[a]-C[a])*k}S.view==='map'?drawMap(now):S.view==='close'?drawClose(now):drawCut(now)}labels();requestAnimationFrame(loop)};requestAnimationFrame(loop);
+}
+</script></body></html>
