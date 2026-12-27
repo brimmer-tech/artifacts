@@ -29,6 +29,7 @@
     --english: var(--purple); --english-t: #6E3FA3;
     --music: var(--red);      --music-t: #B5361F;
     --art: #E0A800;           --art-t: #8A6200;
+    --history: #B0702A;       --history-t: #7A4A16;
     color-scheme: light;
     box-sizing: border-box;
     padding-top: env(safe-area-inset-top, 0px);
@@ -120,6 +121,7 @@
   .card.english { --c: var(--english); --t: var(--english-t); }
   .card.music   { --c: var(--music);   --t: var(--music-t); }
   .card.art     { --c: var(--art);     --t: var(--art-t); }
+  .card.history { --c: var(--history); --t: var(--history-t); }
   .card .tag { font-weight: 700; color: var(--t); }
   .card h3 { margin: 0; font-size: 1.6rem; line-height: 1.1; }
   .card p { margin: 0; color: var(--ink-soft); }
@@ -187,6 +189,7 @@
           <li><button type="button" class="chip sketch" data-filter="english" aria-pressed="false">English</button></li>
           <li><button type="button" class="chip sketch" data-filter="music" aria-pressed="false">Music</button></li>
           <li><button type="button" class="chip sketch" data-filter="art" aria-pressed="false">Art</button></li>
+          <li><button type="button" class="chip sketch" data-filter="history" aria-pressed="false">History</button></li>
         </ul>
         <p class="count" aria-live="polite"></p>
         <div class="grid">
@@ -258,6 +261,12 @@
           <p>Learn how a solderless breadboard is wired underneath. Students use a continuity tester to finish missions and unlock each step, and a teacher mode adds notes for presenting.</p>
           <span class="go">Open the app</span>
         </a>
+        <a class="card sketch tech" data-cat="tech" href="https://brimmer-tech.github.io/artifacts/snap_lab-v4.html">
+          <span class="tag">Technology, electronics</span>
+          <h3>Snap Lab</h3>
+          <p>A snap-together circuit kit on screen. Students place parts on the board to build a night light, make a fan spin, or sound a leak alarm, or try free build. Includes a schematic view, a water view, a meter, and a teacher view.</p>
+          <span class="go">Open the app</span>
+        </a>
         <a class="card sketch tech" data-cat="tech" href="https://brimmer-tech.github.io/artifacts/fractal_tree_lab.html">
           <span class="tag">Technology, coding and math</span>
           <h3>Fractal Tree Lab</h3>
@@ -326,6 +335,12 @@
           <p>Tap paint vials to pour drops into a beaker and watch colors combine. Explore the color wheel, finish mixing challenges to fill it in, and save colors to a palette. Built for grade school students.</p>
           <span class="go">Open the app</span>
         </a>
+        <a class="card sketch history" data-cat="history" href="https://brimmer-tech.github.io/artifacts/senusret-pyramid-v3.html">
+          <span class="tag">History, ancient Egypt</span>
+          <h3>Pyramid of Senusret II</h3>
+          <p>Did this pyramid float? Explore King Senusret II’s tomb at El-Lahun in 3D, 2D maps, and a cutaway. Peel back its layers, find the hidden entrance, flood the trench to test the “floating” idea, and write a field report.</p>
+          <span class="go">Open the app</span>
+        </a>
         </div>
       </section>
     </main>
@@ -358,7 +373,7 @@
   const buttons = document.querySelectorAll("[data-filter]");
   const cards = document.querySelectorAll(".card[data-cat]");
   const count = document.querySelector(".count");
-  const names = { all: "", science: " in Science", tech: " in Technology", math: " in Math", english: " in English", music: " in Music", art: " in Art" };
+  const names = { all: "", science: " in Science", tech: " in Technology", math: " in Math", english: " in English", music: " in Music", art: " in Art", history: " in History" };
   function show(cat) {
     let n = 0;
     cards.forEach(c => { const on = cat === "all" || c.dataset.cat === cat; c.hidden = !on; if (on && !c.classList.contains("soon")) n++; });
