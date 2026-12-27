@@ -9,44 +9,35 @@
 <style>
   :root {
     color-scheme: light dark;
-    --bg: #f6f7f9;
-    --ink: #16171b;
-    --soft: #5a5d66;
-    --card: #ffffff;
-    --body: #cc5500;
-    --body-hi: #e87a2e;
-    --body-lo: #8f3800;
-    --key-bg: #5e2400;
-    --key-fg: #ffffff;
-    --key-sh: #381400;
-    --label-fg: rgba(0, 0, 0, 0.52);
-    --wedge: #cc5500;
+    --bg: #08090c;
+    --ink: #eceef2;
+    --soft: #a3a7b0;
+    --card: #1c1e24;
+    --body: #eceee9;
+    --body-hi: #ffffff;
+    --body-lo: #cfd3cb;
+    --key-bg: #d8dcd4;
+    --key-fg: #222428;
+    --key-sh: #a5aaa0;
+    --label-fg: rgba(28, 30, 34, 0.62);
+    --wedge: #c4c8c0;
     --stage-bg: #08090c;
-    --w-outer-hi: #2d3038;
-    --w-outer-mid: #22242b;
-    --w-outer-lo: #17191e;
-    --w-inner-hi: #262930;
-    --w-inner-mid: #1f2127;
-    --w-inner-lo: #181a1f;
-    --w-seam: #3c404a;
-    --w-icon: #b4b8c4;
-    --w-hover: rgba(255, 255, 255, 0.05);
-    --w-active: rgba(0, 0, 0, 0.28);
-    --w-center-bd: rgba(0, 0, 0, 0.5);
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #121317;
-      --ink: #eceef2;
-      --soft: #a3a7b0;
-      --card: #1c1e24;
-      --stage-bg: #08090c;
-    }
+    --w-outer-hi: #f4f5f7;
+    --w-outer-mid: #e6e8ec;
+    --w-outer-lo: #d7dae0;
+    --w-inner-hi: #eceef1;
+    --w-inner-mid: #e2e5ea;
+    --w-inner-lo: #d5d9df;
+    --w-seam: #a9adb5;
+    --w-icon: #6e727a;
+    --w-hover: rgba(0, 0, 0, 0.04);
+    --w-active: rgba(0, 0, 0, 0.12);
+    --w-center-bd: #a9adb5;
   }
   * { box-sizing: border-box; min-width: 0; }
   body {
     margin: 0;
-    background: var(--bg);
+    background: var(--stage-bg);
     color: var(--ink);
     font: 16px/1.5 'Outfit', system-ui, -apple-system, sans-serif;
     overflow-x: clip;
@@ -55,31 +46,14 @@
     *, *::before, *::after { animation: none !important; transition: none !important; }
   }
 
-  /* Header */
-  header {
-    max-width: 960px;
-    margin: 0 auto;
-    padding: 24px 20px 14px;
-    text-align: center;
-  }
-  h1 {
-    font-size: clamp(28px, 6vw, 44px);
-    line-height: 1.05;
-    margin: 0 0 6px;
-    font-weight: 800;
-    letter-spacing: 0.03em;
-  }
-  header p {
-    margin: 0 auto;
-    color: var(--soft);
-    max-width: 58ch;
-    font-size: 15px;
-  }
-
   /* Stage */
   .stage {
+    min-height: 100dvh;
     background: var(--stage-bg);
-    padding: 36px 16px 32px;
+    padding: 36px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     transition: background-color 0.35s ease;
   }
   .wrap {
@@ -269,6 +243,7 @@
   .vol .pb { flex: 1; margin: 0; }
   .vol svg { width: 17px; height: 17px; fill: currentColor; flex: none; }
   canvas.vz { width: 100%; height: 34px; display: block; margin-top: 2px; }
+  canvas.game-cv { width: 288px; height: 188px; display: block; }
 
   /* LCD Clock & Toast */
   .big { text-align: center; font-size: 62px; line-height: 1; margin-top: 38px; }
@@ -484,106 +459,9 @@
     transition: background 0.2s, box-shadow 0.2s;
   }
   .led.on { background: #6dff5e; box-shadow: 0 0 9px #6dff5e; }
-
-  /* White Stage Tabs: Color Swatches + Load My Music */
-  .stage-tabs {
-    max-width: 480px;
-    margin: 22px auto 0;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: 12px;
-  }
-  .color-tab {
-    background: #ffffff;
-    color: #16171b;
-    padding: 8px 14px;
-    border-radius: 999px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
-  }
-  .color-tab-label {
-    font: 700 13px 'Outfit', sans-serif;
-    letter-spacing: 0.03em;
-    color: #16171b;
-  }
-  .swatches {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .sw-dot {
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    border: 2px solid rgba(0, 0, 0, 0.18);
-    cursor: pointer;
-    padding: 0;
-    transition: transform 0.15s ease, box-shadow 0.15s ease;
-  }
-  .sw-dot:hover { transform: scale(1.12); }
-  .sw-dot[aria-pressed="true"] {
-    box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #16171b;
-    transform: scale(1.08);
-  }
-  .load-btn {
-    background: #ffffff;
-    color: #16171b;
-    border: 0;
-    border-radius: 999px;
-    padding: 10px 18px;
-    font: 700 13px 'Outfit', sans-serif;
-    letter-spacing: 0.02em;
-    cursor: pointer;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
-    transition: transform 0.12s ease, background-color 0.15s ease;
-  }
-  .load-btn:hover { background: #f1f3f5; transform: translateY(-1px); }
-  .load-btn:active { transform: translateY(1px); }
-
-  /* Help Section */
-  .help {
-    max-width: 960px;
-    margin: 0 auto;
-    padding: 28px 20px 44px;
-  }
-  .help h2 { font-size: 21px; margin: 0 0 14px; }
-  .ctl {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
-    gap: 14px 26px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .ctl li {
-    border-top: 3px solid var(--body);
-    padding-top: 8px;
-  }
-  .ctl b { display: block; margin-bottom: 2px; }
-  .ctl span { color: var(--soft); font-size: 14px; }
-  kbd {
-    font: 600 12px 'Outfit', sans-serif;
-    border: 1px solid var(--soft);
-    border-radius: 5px;
-    padding: 0 5px;
-  }
-  .note {
-    margin-top: 22px;
-    font-size: 13px;
-    color: var(--soft);
-  }
 </style>
 </head>
 <body>
-
-<header>
-  <h1>THE POCKET DECK</h1>
-  <p>A vertical retro handheld music player &amp; pocket beat maker. Glide around the wheel to scroll, press the center button to select, build beats in Beat Lab, or load your own MP3/WAV/M4A files.</p>
-</header>
 
 <section class="stage" id="stage">
   <div class="wrap" id="wrap">
@@ -658,28 +536,8 @@
     </div>
   </div>
 
-  <div class="stage-tabs">
-    <div class="color-tab" role="group" aria-label="Pocket Deck shell color">
-      <span class="color-tab-label">Color</span>
-      <div class="swatches" id="swatches"></div>
-    </div>
-    <button type="button" class="load-btn" id="loadMusicBtn">+ Load My Music</button>
-    <input type="file" id="musicInput" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac" multiple hidden>
-    <audio id="localAudio" crossorigin="anonymous" playsinline></audio>
-  </div>
-</section>
-
-<section class="help">
-  <h2>How to use it</h2>
-  <ul class="ctl">
-    <li><b>Scroll wheel</b><span>Glide around the inner ring in a circle, scroll with the mouse wheel, or press <kbd>↑</kbd> <kbd>↓</kbd>. Stops cleanly at list ends.</span></li>
-    <li><b>Center button</b><span>Press the center circle (or <kbd>Enter</kbd>) to select, toggle the Retina visualizer on Now Playing, or toggle a hit in Beat Lab.</span></li>
-    <li><b>Outer ring buttons</b><span>Tap <b>menu</b> (back / Beat Lab options), <b>|◀◀</b> (previous), <b>▶▶|</b> (next), and <b>▶ ❚❚</b> (play/pause), or press <kbd>Esc</kbd>, <kbd>[</kbd>, <kbd>]</kbd>, and <kbd>Space</kbd>.</span></li>
-    <li><b>Play your own music</b><span>Click <b>+ Load My Music</b> (or drag &amp; drop MP3, WAV, M4A, AAC, OGG, or FLAC files onto the deck). Tracks save in IndexedDB under <b>My Music</b>.</span></li>
-    <li><b>Beat Lab Sequencer</b><span>Open <b>Beat Lab</b> from the main menu. Tap any LCD cell directly, use <b>|◀◀</b> / <b>▶▶|</b> to switch rows, <b>▶ ❚❚</b> to loop, and <b>menu</b> for BPM, Kit, Swing &amp; Save.</span></li>
-    <li><b>Volume, Color &amp; Lock</b><span>Glide around the scroll wheel on Now Playing for volume. Pick from 5 shell finishes below the deck, or slide the top-left Lock switch to freeze all controls.</span></li>
-  </ul>
-  <p class="note">All 6 Hip-Hop beats, 8 chiptune songs, and custom Beat Lab patterns are synthesized live via the Web Audio API. Imported audio files stay locally on your device.</p>
+  <input type="file" id="musicInput" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac" multiple hidden>
+  <audio id="localAudio" crossorigin="anonymous" playsinline></audio>
 </section>
 
 <script>
@@ -689,7 +547,7 @@
   const vib = () => { try { navigator.vibrate && navigator.vibrate(6); } catch (e) {} };
 
   // =========================================================================
-  // 1. SHELL COLOR THEMES & SETTINGS (Auto-migrates 'Black' -> 'Gray')
+  // 1. SHELL COLOR THEMES & SETTINGS (Default: White, persisted in localStorage)
   // =========================================================================
   const WHEEL_DARK = {
     outerHi: '#2d3038', outerMid: '#22242b', outerLo: '#17191e',
@@ -707,17 +565,17 @@
   };
 
   const THEMES = {
-    'Burnt Orange': {
-      body: '#cc5500', hi: '#e87a2e', lo: '#8f3800',
-      keyBg: '#5e2400', keyFg: '#ffffff', keySh: '#381400',
-      label: 'rgba(0,0,0,0.52)', wedge: '#cc5500',
-      wheel: WHEEL_DARK
-    },
     'White': {
       body: '#eceee9', hi: '#ffffff', lo: '#cfd3cb',
       keyBg: '#d8dcd4', keyFg: '#222428', keySh: '#a5aaa0',
       label: 'rgba(28,30,34,0.62)', wedge: '#c4c8c0',
       wheel: WHEEL_LIGHT
+    },
+    'Burnt Orange': {
+      body: '#cc5500', hi: '#e87a2e', lo: '#8f3800',
+      keyBg: '#5e2400', keyFg: '#ffffff', keySh: '#381400',
+      label: 'rgba(0,0,0,0.52)', wedge: '#cc5500',
+      wheel: WHEEL_DARK
     },
     'Gray': {
       body: '#7a808a', hi: '#9ba1ab', lo: '#575c64',
@@ -744,7 +602,7 @@
     repeat: 'Off',
     light: '10 s',
     click: true,
-    color: 'Burnt Orange',
+    color: 'White',
     tint: 'Amber',
     vol: 0.65
   };
@@ -753,7 +611,7 @@
     Object.assign(S, saved);
   } catch (e) {}
   if (S.color === 'Black') S.color = 'Gray';
-  if (!THEMES[S.color]) S.color = 'Burnt Orange';
+  if (!THEMES[S.color]) S.color = 'White';
   const saveSettings = () => { try { localStorage.setItem('pd1', JSON.stringify(S)); } catch (e) {} };
 
   // =========================================================================
@@ -1176,6 +1034,16 @@
   const setVol = () => master && ac && ac.state !== 'closed' && master.gain.setTargetAtTime(S.vol * S.vol * 0.9, ac.currentTime, 0.02);
   const hz = m => 440 * Math.pow(2, (m - 69) / 12);
 
+  function sfx(freq, dur = 0.04, type = 'square', vol = 0.05) {
+    if (!S.click || !ac || ac.state !== 'running') return;
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol, ac.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + dur);
+    o.connect(g); g.connect(ac.destination);
+    o.start(); o.stop(ac.currentTime + dur + 0.01);
+  }
+
   function tone(bus, type, midi, t, dur, v, lp) {
     const o = ac.createOscillator(), g = ac.createGain();
     o.type = type; o.frequency.value = hz(midi);
@@ -1541,6 +1409,421 @@
   }
 
   // =========================================================================
+  // 5B. GAMES ENGINE: BRICK, RETRO PONG & PARACHUTE (288 x 188 LCD)
+  // =========================================================================
+  const GW = 288, GH = 188;
+  let SCORES = { brick: 0, pong: 0, parachute: 0 };
+  try { Object.assign(SCORES, JSON.parse(localStorage.getItem('pd1_scores') || '{}')); } catch (e) {}
+  const saveScores = () => { try { localStorage.setItem('pd1_scores', JSON.stringify(SCORES)); } catch (e) {} };
+
+  const G = { active: null, lastT: 0, st: null };
+
+  function initBrick() {
+    const bricks = [];
+    for (let r = 0; r < 5; r++) {
+      for (let c = 0; c < 9; c++) {
+        bricks.push({ x: 9 + c * 30, y: 24 + r * 12, w: 26, h: 8, alive: true });
+      }
+    }
+    return {
+      px: GW / 2 - 26, pw: 52, ph: 6,
+      bx: GW / 2, by: 162, vx: 115, vy: -145, br: 3.5,
+      launched: false, score: 0, lives: 3, over: false, win: false, bricks
+    };
+  }
+
+  function initPong() {
+    return {
+      py: GH / 2 - 19, ay: GH / 2 - 19, ph: 38, pw: 6,
+      bx: GW / 2, by: GH / 2, vx: 155, vy: 70, br: 3.5,
+      pScore: 0, aScore: 0, paused: true, over: false, win: false
+    };
+  }
+
+  function initParachute() {
+    return {
+      ang: -Math.PI / 2, // straight up
+      bullets: [],
+      troopers: [],
+      choppers: [],
+      spawnT: 0.6,
+      chopperT: 1.5,
+      score: 0,
+      landed: 0,
+      maxLanded: 3,
+      over: false
+    };
+  }
+
+  function openGame(name) {
+    G.active = name;
+    G.lastT = performance.now();
+    if (name === 'brick') G.st = initBrick();
+    else if (name === 'pong') G.st = initPong();
+    else G.st = initParachute();
+    scr = 'game';
+    render();
+  }
+
+  function gameMove(deltaDeg) {
+    if (scr !== 'game' || !G.st) return;
+    const st = G.st;
+    if (G.active === 'brick') {
+      st.px = Math.max(4, Math.min(GW - st.pw - 4, st.px + deltaDeg * 1.45));
+      if (!st.launched) st.bx = st.px + st.pw / 2;
+    } else if (G.active === 'pong') {
+      st.py = Math.max(20, Math.min(GH - st.ph - 4, st.py + deltaDeg * 1.25));
+    } else if (G.active === 'parachute') {
+      st.ang = Math.max(-Math.PI + 0.22, Math.min(-0.22, st.ang + deltaDeg * 0.018));
+    }
+  }
+
+  function gameAction() {
+    if (scr !== 'game' || !G.st) return;
+    const st = G.st;
+    if (G.active === 'brick') {
+      if (st.over || st.win) { G.st = initBrick(); sfx(900, 0.05); return; }
+      if (!st.launched) { st.launched = true; sfx(880, 0.04); }
+    } else if (G.active === 'pong') {
+      if (st.over) { G.st = initPong(); sfx(900, 0.05); return; }
+      if (st.paused) { st.paused = false; sfx(880, 0.04); }
+    } else if (G.active === 'parachute') {
+      if (st.over) { G.st = initParachute(); sfx(900, 0.05); return; }
+      if (st.bullets.length < 5) {
+        const cx = GW / 2, cy = GH - 14;
+        st.bullets.push({
+          x: cx + Math.cos(st.ang) * 14,
+          y: cy + Math.sin(st.ang) * 14,
+          vx: Math.cos(st.ang) * 240,
+          vy: Math.sin(st.ang) * 240
+        });
+        sfx(1100, 0.03);
+      }
+    }
+  }
+
+  function updateGame(dt) {
+    const st = G.st;
+    if (!st) return;
+
+    if (G.active === 'brick') {
+      if (st.over || st.win || !st.launched) return;
+      st.bx += st.vx * dt;
+      st.by += st.vy * dt;
+      if (st.bx - st.br < 0) { st.bx = st.br; st.vx = Math.abs(st.vx); sfx(520, 0.025); }
+      if (st.bx + st.br > GW) { st.bx = GW - st.br; st.vx = -Math.abs(st.vx); sfx(520, 0.025); }
+      if (st.by - st.br < 18) { st.by = 18 + st.br; st.vy = Math.abs(st.vy); sfx(520, 0.025); }
+
+      // Paddle collision
+      const py = 170;
+      if (st.vy > 0 && st.by + st.br >= py && st.by - st.br <= py + st.ph &&
+          st.bx >= st.px - 2 && st.bx <= st.px + st.pw + 2) {
+        const hit = ((st.bx - (st.px + st.pw / 2)) / (st.pw / 2));
+        st.vx = hit * 185;
+        st.vy = -Math.max(125, Math.abs(st.vy) * 1.015);
+        st.by = py - st.br;
+        sfx(680, 0.03);
+      }
+
+      // Brick collisions
+      let rem = 0;
+      for (const b of st.bricks) {
+        if (!b.alive) continue;
+        rem++;
+        if (st.bx + st.br > b.x && st.bx - st.br < b.x + b.w &&
+            st.by + st.br > b.y && st.by - st.br < b.y + b.h) {
+          b.alive = false;
+          rem--;
+          st.vy = -st.vy;
+          st.score += 10;
+          if (st.score > SCORES.brick) { SCORES.brick = st.score; saveScores(); }
+          sfx(980, 0.03);
+          break;
+        }
+      }
+      if (rem === 0) { st.win = true; sfx(1200, 0.09); }
+
+      // Missed ball
+      if (st.by - st.br > GH) {
+        st.lives--;
+        sfx(220, 0.08);
+        if (st.lives <= 0) {
+          st.over = true;
+        } else {
+          st.launched = false;
+          st.bx = st.px + st.pw / 2;
+          st.by = 162;
+          st.vx = (Math.random() < 0.5 ? 1 : -1) * 115;
+          st.vy = -145;
+        }
+      }
+    } else if (G.active === 'pong') {
+      if (st.over || st.paused) return;
+      st.bx += st.vx * dt;
+      st.by += st.vy * dt;
+      if (st.by - st.br < 18) { st.by = 18 + st.br; st.vy = Math.abs(st.vy); sfx(480, 0.02); }
+      if (st.by + st.br > GH - 2) { st.by = GH - 2 - st.br; st.vy = -Math.abs(st.vy); sfx(480, 0.02); }
+
+      // AI paddle
+      const aiCenter = st.ay + st.ph / 2;
+      const aiSpeed = 128;
+      if (aiCenter < st.by - 4) st.ay += aiSpeed * dt;
+      else if (aiCenter > st.by + 4) st.ay -= aiSpeed * dt;
+      st.ay = Math.max(20, Math.min(GH - st.ph - 4, st.ay));
+
+      // Player paddle (left)
+      if (st.vx < 0 && st.bx - st.br <= 16 && st.bx + st.br >= 8 &&
+          st.by >= st.py - 2 && st.by <= st.py + st.ph + 2) {
+        const hit = (st.by - (st.py + st.ph / 2)) / (st.ph / 2);
+        st.vx = Math.min(260, Math.abs(st.vx) * 1.05);
+        st.vy = hit * 170;
+        st.bx = 16 + st.br;
+        sfx(720, 0.03);
+      }
+      // AI paddle (right)
+      if (st.vx > 0 && st.bx + st.br >= GW - 16 && st.bx - st.br <= GW - 8 &&
+          st.by >= st.ay - 2 && st.by <= st.ay + st.ph + 2) {
+        const hit = (st.by - (st.ay + st.ph / 2)) / (st.ph / 2);
+        st.vx = -Math.min(260, Math.abs(st.vx) * 1.05);
+        st.vy = hit * 170;
+        st.bx = GW - 16 - st.br;
+        sfx(580, 0.03);
+      }
+
+      // Scoring
+      if (st.bx < 0) {
+        st.aScore++;
+        sfx(240, 0.08);
+        if (st.aScore >= 7) { st.over = true; st.win = false; }
+        else { st.bx = GW / 2; st.by = GH / 2; st.vx = 155; st.vy = (Math.random() - 0.5) * 120; st.paused = true; }
+      } else if (st.bx > GW) {
+        st.pScore++;
+        if (st.pScore > SCORES.pong) { SCORES.pong = st.pScore; saveScores(); }
+        sfx(980, 0.06);
+        if (st.pScore >= 7) { st.over = true; st.win = true; }
+        else { st.bx = GW / 2; st.by = GH / 2; st.vx = -155; st.vy = (Math.random() - 0.5) * 120; st.paused = true; }
+      }
+    } else if (G.active === 'parachute') {
+      if (st.over) return;
+
+      // Spawn choppers
+      st.chopperT -= dt;
+      if (st.chopperT <= 0) {
+        const fromLeft = Math.random() < 0.5;
+        st.choppers.push({
+          x: fromLeft ? -22 : GW + 22,
+          y: 26 + Math.random() * 24,
+          vx: (fromLeft ? 1 : -1) * (44 + Math.min(40, st.score * 0.4)),
+          dropX: 34 + Math.random() * (GW - 68),
+          dropped: false
+        });
+        st.chopperT = Math.max(0.85, 2.2 - st.score * 0.012);
+      }
+
+      // Update choppers & drop troopers
+      for (let i = st.choppers.length - 1; i >= 0; i--) {
+        const c = st.choppers[i];
+        c.x += c.vx * dt;
+        if (!c.dropped && ((c.vx > 0 && c.x >= c.dropX) || (c.vx < 0 && c.x <= c.dropX))) {
+          c.dropped = true;
+          st.troopers.push({
+            x: c.x, y: c.y + 8,
+            vy: 26 + Math.min(34, st.score * 0.35),
+            sway: Math.random() * 6.28
+          });
+        }
+        if (c.x < -30 || c.x > GW + 30) st.choppers.splice(i, 1);
+      }
+
+      // Update bullets
+      for (let i = st.bullets.length - 1; i >= 0; i--) {
+        const b = st.bullets[i];
+        b.x += b.vx * dt;
+        b.y += b.vy * dt;
+        if (b.x < 0 || b.x > GW || b.y < 16 || b.y > GH) {
+          st.bullets.splice(i, 1);
+          continue;
+        }
+        // Hit troopers
+        let hit = false;
+        for (let j = st.troopers.length - 1; j >= 0; j--) {
+          const t = st.troopers[j];
+          if (Math.abs(b.x - t.x) < 10 && Math.abs(b.y - t.y) < 12) {
+            st.troopers.splice(j, 1);
+            st.bullets.splice(i, 1);
+            st.score += 5;
+            if (st.score > SCORES.parachute) { SCORES.parachute = st.score; saveScores(); }
+            sfx(920, 0.035);
+            hit = true;
+            break;
+          }
+        }
+        if (hit) continue;
+        // Hit choppers
+        for (let j = st.choppers.length - 1; j >= 0; j--) {
+          const c = st.choppers[j];
+          if (Math.abs(b.x - c.x) < 13 && Math.abs(b.y - c.y) < 8) {
+            st.choppers.splice(j, 1);
+            st.bullets.splice(i, 1);
+            st.score += 10;
+            if (st.score > SCORES.parachute) { SCORES.parachute = st.score; saveScores(); }
+            sfx(1240, 0.05);
+            break;
+          }
+        }
+      }
+
+      // Update troopers
+      for (let i = st.troopers.length - 1; i >= 0; i--) {
+        const t = st.troopers[i];
+        t.y += t.vy * dt;
+        t.sway += dt * 3;
+        t.x += Math.sin(t.sway) * 10 * dt;
+        if (t.y >= GH - 12) {
+          st.troopers.splice(i, 1);
+          st.landed++;
+          sfx(200, 0.09);
+          if (st.landed >= st.maxLanded) st.over = true;
+        }
+      }
+    }
+  }
+
+  function drawGame() {
+    const cv = $('gameCv');
+    if (!cv || !G.st) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (cv.width !== Math.round(GW * dpr) || cv.height !== Math.round(GH * dpr)) {
+      cv.width = Math.round(GW * dpr);
+      cv.height = Math.round(GH * dpr);
+    }
+    const ctx = cv.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const cs = getComputedStyle($('lcd'));
+    const ink = cs.getPropertyValue('--li').trim() || '#3a2200';
+    const bg = cs.getPropertyValue('--lb').trim() || '#e7a93a';
+    ctx.clearRect(0, 0, GW, GH);
+    ctx.fillStyle = ink;
+    ctx.strokeStyle = ink;
+    ctx.font = '18px VT323, monospace';
+
+    const st = G.st;
+
+    if (G.active === 'brick') {
+      ctx.fillText('SCORE ' + st.score, 6, 14);
+      ctx.fillText('HI ' + SCORES.brick, 118, 14);
+      ctx.fillText('BALLS ' + st.lives, 224, 14);
+      ctx.fillRect(0, 17, GW, 1);
+
+      for (const b of st.bricks) {
+        if (b.alive) ctx.fillRect(b.x, b.y, b.w, b.h);
+      }
+      ctx.fillRect(st.px, 170, st.pw, st.ph);
+      ctx.beginPath();
+      ctx.arc(st.bx, st.by, st.br, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (!st.launched && !st.over && !st.win) {
+        ctx.textAlign = 'center';
+        ctx.fillText('PRESS CENTER TO LAUNCH', GW / 2, 134);
+        ctx.textAlign = 'left';
+      } else if (st.over || st.win) {
+        ctx.fillStyle = bg;
+        ctx.fillRect(46, 72, GW - 92, 54);
+        ctx.strokeRect(46, 72, GW - 92, 54);
+        ctx.fillStyle = ink;
+        ctx.textAlign = 'center';
+        ctx.font = '24px VT323, monospace';
+        ctx.fillText(st.win ? 'YOU WIN!' : 'GAME OVER', GW / 2, 97);
+        ctx.font = '17px VT323, monospace';
+        ctx.fillText('CENTER = PLAY AGAIN', GW / 2, 118);
+        ctx.textAlign = 'left';
+      }
+    } else if (G.active === 'pong') {
+      ctx.fillText('YOU ' + st.pScore, 14, 14);
+      ctx.fillText('FIRST TO 7', 108, 14);
+      ctx.fillText('CPU ' + st.aScore, 232, 14);
+      ctx.fillRect(0, 17, GW, 1);
+
+      // Center dashed net
+      for (let y = 22; y < GH; y += 10) ctx.fillRect(GW / 2 - 1, y, 2, 5);
+      ctx.fillRect(10, st.py, st.pw, st.ph);
+      ctx.fillRect(GW - 16, st.ay, st.pw, st.ph);
+      ctx.fillRect(st.bx - st.br, st.by - st.br, st.br * 2, st.br * 2);
+
+      if (st.paused && !st.over) {
+        ctx.textAlign = 'center';
+        ctx.fillText('PRESS CENTER TO SERVE', GW / 2, 136);
+        ctx.textAlign = 'left';
+      } else if (st.over) {
+        ctx.fillStyle = bg;
+        ctx.fillRect(46, 72, GW - 92, 54);
+        ctx.strokeRect(46, 72, GW - 92, 54);
+        ctx.fillStyle = ink;
+        ctx.textAlign = 'center';
+        ctx.font = '24px VT323, monospace';
+        ctx.fillText(st.win ? 'YOU WIN!' : 'CPU WINS', GW / 2, 97);
+        ctx.font = '17px VT323, monospace';
+        ctx.fillText('CENTER = PLAY AGAIN', GW / 2, 118);
+        ctx.textAlign = 'left';
+      }
+    } else if (G.active === 'parachute') {
+      ctx.fillText('SCORE ' + st.score, 6, 14);
+      ctx.fillText('HI ' + SCORES.parachute, 116, 14);
+      ctx.fillText('MISS ' + st.landed + '/' + st.maxLanded, 222, 14);
+      ctx.fillRect(0, 17, GW, 1);
+
+      // Ground & Turret
+      ctx.fillRect(0, GH - 6, GW, 6);
+      const cx = GW / 2, cy = GH - 14;
+      ctx.fillRect(cx - 12, GH - 14, 24, 8);
+      ctx.beginPath();
+      ctx.arc(cx, cy, 7, Math.PI, 0);
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + Math.cos(st.ang) * 16, cy + Math.sin(st.ang) * 16);
+      ctx.stroke();
+      ctx.lineWidth = 1;
+
+      // Choppers
+      for (const c of st.choppers) {
+        ctx.fillRect(c.x - 10, c.y - 3, 20, 6);
+        ctx.fillRect(c.x - 14, c.y - 6, 28, 2);
+      }
+
+      // Paratroopers
+      for (const t of st.troopers) {
+        ctx.beginPath();
+        ctx.arc(t.x, t.y - 6, 6, Math.PI, 0);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(t.x - 6, t.y - 6); ctx.lineTo(t.x, t.y + 1);
+        ctx.moveTo(t.x + 6, t.y - 6); ctx.lineTo(t.x, t.y + 1);
+        ctx.stroke();
+        ctx.fillRect(t.x - 2, t.y + 1, 4, 6);
+      }
+
+      // Bullets
+      for (const b of st.bullets) ctx.fillRect(b.x - 1.5, b.y - 1.5, 3, 3);
+
+      if (st.over) {
+        ctx.fillStyle = bg;
+        ctx.fillRect(46, 72, GW - 92, 54);
+        ctx.strokeRect(46, 72, GW - 92, 54);
+        ctx.fillStyle = ink;
+        ctx.textAlign = 'center';
+        ctx.font = '24px VT323, monospace';
+        ctx.fillText('GAME OVER', GW / 2, 97);
+        ctx.font = '17px VT323, monospace';
+        ctx.fillText('CENTER = PLAY AGAIN', GW / 2, 118);
+        ctx.textAlign = 'left';
+      }
+    }
+  }
+
+  // =========================================================================
   // 6. MENUS & LCD RENDERING
   // =========================================================================
   const uniq = k => [...new Set(allTracks().map(t => t[k]))];
@@ -1560,9 +1843,11 @@
         { l: 'Music', sub: M.music },
         { l: 'Load My Music', go: triggerFilePicker },
         { l: 'Beat Lab', go: openBeatLab },
+        { l: 'Games', sub: M.games },
         { l: 'Extras', sub: M.extras },
         { l: 'Settings', sub: M.settings },
         { l: 'Shuffle Songs', go: () => { P.q = shuf(allTracks()); P.qi = 0; P.off = 0; start(0); openNow(); } },
+        { l: 'About This Device', go: () => { scr = 'about'; render(); } },
         ...(cur() ? [{ l: 'Now Playing', go: openNow }] : [])
       ]
     }),
@@ -1592,11 +1877,19 @@
         { l: 'Everything', sub: songs('Everything', allTracks()) }
       ]
     }),
+    games: () => ({
+      title: 'Games',
+      items: [
+        { l: 'Brick', r: SCORES.brick ? String(SCORES.brick) : '', go: () => openGame('brick') },
+        { l: 'Retro Pong', go: () => openGame('pong') },
+        { l: 'Parachute', r: SCORES.parachute ? String(SCORES.parachute) : '', go: () => openGame('parachute') }
+      ]
+    }),
     extras: () => ({
       title: 'Extras',
       items: [
         { l: 'Clock', go: () => { scr = 'clock'; render(); } },
-        { l: 'About', go: () => { scr = 'about'; render(); } }
+        { l: 'About This Device', go: () => { scr = 'about'; render(); } }
       ]
     }),
     settings: () => ({
@@ -1681,19 +1974,25 @@
           <div class="bl-grid">${rowsHtml}</div>
           <div class="bl-foot">Tap cell or Center • menu=Opts</div>
         </div>`;
+    } else if (scr === 'game') {
+      const titles = { brick: 'Brick', pong: 'Retro Pong', parachute: 'Parachute' };
+      $('hT').textContent = titles[G.active] || 'Game';
+      el.innerHTML = '<canvas class="game-cv" id="gameCv"></canvas>';
+      drawGame();
     } else if (scr === 'clock') {
       $('hT').textContent = 'Clock';
       el.innerHTML = '<div class="big" id="ck"></div><div class="sm" id="dt"></div>';
       tick(true);
     } else {
-      $('hT').textContent = 'About';
+      $('hT').textContent = 'About This Device';
       el.innerHTML = `
         <div class="np" style="text-align:left;font-size:22px;line-height:1.3">
           <div>THE POCKET DECK</div>
           <div>Tracks: ${allTracks().length} (${LOCAL_TRACKS.length} Local)</div>
           <div>Artists: ${uniq('a').length}</div>
           <div>Saved Beats: ${USER_BEATS.length}</div>
-          <div>Version 3.4</div>
+          <div>Shell: ${esc(S.color)}</div>
+          <div>Version 3.6</div>
         </div>`;
     }
   }
@@ -1713,13 +2012,21 @@
 
   let lastX = '';
   function tick(force) {
+    const now = performance.now();
+    if (scr === 'game') {
+      const dt = Math.min(0.05, (now - G.lastT) / 1000);
+      G.lastT = now;
+      if (!locked) updateGame(dt);
+      drawGame();
+      return;
+    }
     if (scr === 'now' && cur()) {
       const x = $('npx');
       if (!x) return;
       const e = elapsed();
       const L = cur().g.len || (cur().engine === 'local' ? localAudio.duration : 0) || 1;
       let h;
-      if (performance.now() < volShow) {
+      if (now < volShow) {
         h = `<div class="vol">${spk}<div class="pb"><i style="width:${S.vol * 100}%"></i></div>${spk2}</div><div class="tm" style="justify-content:center">Volume</div>`;
       } else {
         h = `<div class="pb"><i style="width:${Math.min(100, (e / L) * 100)}%"></i></div><div class="tm"><span>${fmt(e)}</span><span>-${fmt(Math.max(0, L - e))}</span></div>`;
@@ -1757,7 +2064,7 @@
   (function loop() { tick(false); requestAnimationFrame(loop); })();
 
   // =========================================================================
-  // 7. INPUT, CLASSIC CLICK WHEEL, SWATCHES & FILE LOADER
+  // 7. INPUT, CLASSIC CLICK WHEEL & FILE LOADER
   // =========================================================================
   let lightT = 0, toastT = 0;
   function wake() {
@@ -1797,6 +2104,7 @@
 
   function canTurn(dir) {
     if (locked || !dir) return false;
+    if (scr === 'game') return true;
     if (scr === 'menu') {
       const m = stack[stack.length - 1];
       const n = m.fn().items.length;
@@ -1821,6 +2129,7 @@
   function turn(d) {
     if (!guard()) return false;
     if (!canTurn(d)) return false;
+    if (scr === 'game') { gameMove(d * 14); return true; }
     click();
     if (scr === 'now') {
       S.vol = Math.max(0, Math.min(1, +(S.vol + d * 0.05).toFixed(2)));
@@ -1841,6 +2150,7 @@
 
   function select() {
     if (!guard()) return;
+    if (scr === 'game') { audio(); gameAction(); return; }
     click(1400);
     if (scr === 'now') { npMode = npMode === 'bar' ? 'viz' : 'bar'; render(); return; }
     if (scr === 'beatlab') {
@@ -1858,6 +2168,13 @@
   function back() {
     if (!guard()) return;
     click(1200);
+    if (scr === 'game') {
+      G.active = null;
+      G.st = null;
+      scr = 'menu';
+      render();
+      return;
+    }
     if (scr === 'beatlab') {
       stack.push({ fn: M.blOpts, sel: 0, top: 0 });
       scr = 'menu';
@@ -1874,32 +2191,9 @@
     if (stack.length > 1) { stack.pop(); render(); }
   }
 
-  function renderSwatches() {
-    const box = $('swatches');
-    if (!box) return;
-    box.innerHTML = '';
-    Object.entries(THEMES).forEach(([name, th]) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'sw-dot';
-      btn.style.background = th.body;
-      btn.title = name;
-      btn.setAttribute('aria-label', name + ' shell');
-      btn.setAttribute('aria-pressed', String(S.color === name));
-      btn.onclick = () => {
-        S.color = name;
-        saveSettings();
-        apply();
-        render();
-        toast(name);
-      };
-      box.appendChild(btn);
-    });
-  }
-
   function apply() {
-    const th = THEMES[S.color] || THEMES['Burnt Orange'];
-    const w = th.wheel || WHEEL_DARK;
+    const th = THEMES[S.color] || THEMES['White'];
+    const w = th.wheel || WHEEL_LIGHT;
     const rs = document.documentElement.style;
     rs.setProperty('--body', th.body);
     rs.setProperty('--body-hi', th.hi);
@@ -1925,7 +2219,6 @@
     l.classList.toggle('green', S.tint === 'Green');
     l.classList.toggle('gray', S.tint === 'Gray');
     wake();
-    renderSwatches();
   }
 
   // Classic Scroll Wheel Pointer & Mouse-Wheel Controls
@@ -1971,6 +2264,12 @@
     drag = a; moved += Math.abs(d);
     if (locked) {
       if (!lockToastSent && moved > 10) { lockToastSent = true; guard(); }
+      return;
+    }
+    if (scr === 'game') {
+      wake();
+      spinWheel(d);
+      gameMove(d);
       return;
     }
     const dir = d > 0 ? 1 : (d < 0 ? -1 : 0);
@@ -2020,8 +2319,7 @@
     toast(locked ? 'Locked' : 'Unlocked');
   };
 
-  // Load My Music button, file input & drag-and-drop on deck
-  $('loadMusicBtn').onclick = triggerFilePicker;
+  // File input & drag-and-drop on deck
   $('musicInput').onchange = e => {
     if (e.target.files && e.target.files.length) importAudioFiles(e.target.files);
   };
@@ -2053,7 +2351,7 @@
       Enter: select,
       Escape: back,
       Backspace: back,
-      ' ': doPlay,
+      ' ': () => scr === 'game' ? select() : doPlay(),
       ']': doNext,
       '[': doPrev
     };
