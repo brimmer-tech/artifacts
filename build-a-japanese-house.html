@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Build a Japanese house</title>
+<meta name="claude:search" content="An interactive 3D lesson on how Japanese buildings are made and where they came from. Students build a five-story pagoda, a castle and a farmhouse step by step, pull them apart, shake the ground, then use move, rotate, scale and duplicate on three roof pieces to design a building of their own. Red roofs, orange trim and cream walls on an indigo page. Also: pagoda simulator, Japanese architecture timeline.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfcfd,#0f1730);--ink:light-dark(#16203f,#eef1fb);--soft:light-dark(#e4eaf8,#1c284d);--mut:light-dark(#4a5578,#b4bfe0);--indigo:light-dark(#28438f,#1b2f6b);--red:#d5381f;--link:light-dark(#28438f,#b9c8ff);--line:light-dark(#c3cde8,#364674)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;overflow-x:clip}
+h1,h2{font-family:"Dela Gothic One","Zen Kaku Gothic New",sans-serif;font-weight:400;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,4.4vw,46px)}h2{font-size:clamp(28px,4vw,42px)}h3{font-size:21px;line-height:1.25;margin:0;font-weight:900}
+p{margin:0;max-width:66ch}a{color:var(--link)}
+.band{padding:clamp(40px,6vw,76px) max(5vw,16px)}.in{max-width:1240px;margin:auto}
+button,input,select{font:inherit}button{min-height:44px;border:0;border-radius:6px;padding:8px 18px;font-weight:700;cursor:pointer}
+canvas{display:block;width:100%;touch-action:pan-y;cursor:grab}canvas:active{cursor:grabbing}
+:focus-visible{outline:3px solid #ff8a5c;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.hero{background:var(--indigo);color:#fff;padding:14px max(5vw,16px) 30px}
+.hero nav{display:flex;flex-wrap:wrap;gap:0 20px;margin-bottom:8px}.hero nav a{color:#fff;font-weight:700;font-size:15px;line-height:44px}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.pick button{background:#fff2;color:#fff}.pick button[aria-pressed=true]{background:#fff;color:#16203f}
+.work{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;margin-top:10px;align-items:start}
+#view{height:clamp(340px,60vh,640px)}
+#tag{min-height:52px;font-size:15px;color:#fff;background:#0003;border-radius:6px;padding:8px 14px;line-height:1.35;display:flex;align-items:center}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.ctl button{background:#fff2;color:#fff;font-size:15px;padding:8px 14px}
+.ctl button[aria-pressed=true]{background:#fff;color:#16203f}
+.steps{display:flex;gap:4px;margin:14px 0 16px}.steps button{flex:1;padding:0;background:#fff2;color:#fff}.steps button[aria-current]{background:var(--red)}
+.panel h2{font-size:clamp(24px,2.8vw,32px)}.panel .jp{color:#dfe6ff;margin:6px 0 12px;font-weight:500}
+.go{display:flex;gap:10px;margin-top:18px}.go button{flex:1;background:var(--red);color:#fff}.go button.b{background:#fff2}.go button:disabled{opacity:.4;cursor:default}
+.panel .why{margin-top:12px;padding:12px 16px;background:#fff;color:#16203f;border-radius:6px}
+@media(max-width:820px){.work{grid-template-columns:minmax(0,1fr);gap:8px}#view{height:44vh;min-height:300px}}
+</style>
+<header class="hero" id="build"><div class="in">
+<nav aria-label="Sections"><a href="#build">Build</a><a href="#roofs">Three pieces</a><a href="#history">History</a><a href="#joint">Joints</a><a href="#own">Design yours</a></nav>
+<h1>How to build a Japanese house, pagoda or castle</h1>
+<div class="pick" id="pick" role="group" aria-label="Choose a building"></div>
+<div class="work">
+ <div><canvas id="view" role="img" aria-label="3D model of the chosen building. Drag sideways to turn it."></canvas>
+ <div id="tag" aria-live="polite"></div>
+ <div class="ctl"><button id="lift" aria-pressed="false">Pull it apart</button><button id="shake">Shake the ground</button><button id="spinL">Turn left</button><button id="spinR">Turn right</button><button id="zin">Closer</button><button id="zout">Farther</button></div></div>
+ <div class="panel"><div class="steps" id="steps" role="group" aria-label="Building steps"></div>
+ <h2 id="st"></h2><p class="jp" id="sj"></p><p id="sb"></p><p class="why" id="sw"></p>
+ <div class="go"><button class="b" id="prev">Back</button><button id="next">Next step</button></div></div>
+</div></div></header>
+
+<style>
+.rf>.in>p{margin:12px 0 24px}.kit{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+.kit img{width:100%;aspect-ratio:4/3;object-fit:contain;background:var(--soft);border-radius:8px;display:block;margin-bottom:12px}.kit p{font-size:16px;margin-top:4px}
+@media(max-width:600px){.kit{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band rf" id="roofs"><div class="in"><h2>Your three pieces are real roofs</h2>
+<p>Your Tinkercad project gives you three pieces of architecture. Builders in Japan have used these same shapes for over a thousand years. Real ones are usually gray tile, thatch or bark.</p>
+<div class="kit" id="kit"></div></div></section>
+
+<style>
+.hist{background:var(--soft)}.hist .in>p{margin:12px 0 26px}
+.era{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:34px 24px}
+.era svg{width:100%;height:auto;display:block;border-radius:8px}
+.era .yr{font-weight:900;color:var(--link);margin:12px 0 2px}.era p{font-size:16px;margin-top:6px}
+@media(max-width:1100px){.era{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.era{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band hist" id="history"><div class="in"><h2>From a pit in the ground to paper walls</h2>
+<p>Each kind of building solved a problem: cold, damp, privacy, snow, enemies or a crowded street.</p>
+<div class="era" id="era"></div></div></section>
+
+<style>
+.jt{background:#b9321b;color:#fff}.jt .g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:36px;align-items:center}
+.jt svg{width:100%;height:auto;display:block}.jt input{width:100%;accent-color:#fff;height:44px}.jt h2~p{margin-top:14px}
+@media(max-width:820px){.jt .g{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band jt" id="joint"><div class="in g">
+<div><svg viewBox="0 0 460 400" role="img" aria-label="A post with a tenon sliding down into a beam with a matching slot, locked by a wooden peg">
+<path d="M20 290 90 250H440L370 290Z" fill="#f0d19c"/><path d="M370 290 440 250V340L370 380Z" fill="#a97538"/><rect x="20" y="290" width="350" height="90" fill="#d9a55f"/>
+<path d="M175 280 199 266H269L245 280Z" fill="#4c2c12"/><circle cx="210" cy="335" r="9" fill="#4c2c12"/>
+<g id="ten"><path d="M175 168H245V252H175Z" fill="#e3b26c"/><path d="M245 168 269 154V238L245 252Z" fill="#a97538"/><circle cx="210" cy="215" r="9" fill="#4c2c12"/>
+<path d="M150 10H270V178H150Z" fill="#e8bb78"/><path d="M270 10 312 -14V154L270 178Z" fill="#b98343"/></g>
+<rect id="cov" x="20" y="290" width="350" height="90" fill="#d9a55f" opacity="0"/>
+<g id="peg"><circle cx="210" cy="335" r="9" fill="#fff"/></g>
+<g fill="#fff" font-size="17" font-weight="700" font-family="inherit"><text x="326" y="100">Post</text><text x="30" y="215" id="tl">Tenon</text><text x="30" y="240" font-weight="400" font-size="15" id="tl2">the tongue</text><text x="20" y="400" font-weight="400" font-size="15"></text></g></svg>
+<label for="jr" style="font-weight:700">Slide to push the joint together</label><input type="range" id="jr" min="0" max="100" value="0"><p id="js" aria-live="polite"></p></div>
+<div><h2>How it stays up with few nails</h2><p>Carpenters cut a tongue, called a tenon, on one timber and a matching slot, called a mortise, in the other. A peg or wedge locks them.</p><p>A pegged joint can flex a little when the ground shakes. It can also be taken apart, so one rotten timber can be swapped without tearing the building down.</p><p>The pagoda, the castle and the farmhouse all use joints like this one.</p></div>
+</div></section>
+
+<style>
+.own .g{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:32px;margin-top:16px;align-items:start}
+.pad{background:#dcebfa;border-radius:8px;overflow:hidden}#mine{height:clamp(360px,68vh,660px)}
+.plan{padding:12px 18px;background:var(--indigo);color:#fff;font-weight:500;max-width:none;min-height:52px}
+.pre{display:flex;flex-wrap:wrap;gap:8px}.pre button{background:var(--soft);color:var(--ink);font-size:16px;padding:8px 14px}.pre button:disabled{opacity:.45;cursor:default}
+.pre .hot{background:var(--red);color:#fff}
+.own fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:10px 0 12px}.own legend{font-weight:900;font-size:19px;padding:0 10px 0 0}
+.sl{display:grid;grid-template-columns:78px minmax(0,1fr) 54px;gap:10px;align-items:center;font-weight:700;font-size:16px}.sl output{text-align:right;font-weight:900}.sl input{accent-color:var(--link);width:100%;height:40px;margin:0}
+#x{accent-color:#d92b20}#y{accent-color:#1f9d3a}#z{accent-color:#2a62e0}.goals{list-style:none;padding:0;margin:10px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px 24px}
+.goals li{padding:10px 0;border-top:3px solid var(--line);font-weight:500}.goals li.ok{border-color:var(--red)}.goals li b{display:block}
+.src{font-size:15px;color:var(--mut);margin-top:40px;max-width:90ch}
+@media(max-width:820px){.own .g{grid-template-columns:minmax(0,1fr);gap:14px}#mine{height:46vh;min-height:310px}}
+</style>
+<section class="band own" id="own"><div class="in"><h2>Practice the four tools</h2>
+<p style="margin:12px 0 18px">Move, rotate, scale and duplicate are all you need. Tap a piece to pick it, drag it across the grid, then use the sliders. When you have a design you like, build it in <a href="https://www.tinkercad.com/learn/overview/O662FBWJ70QKRP4">your Tinkercad project</a>.</p>
+<div class="pre" id="pre"><button data-l="start">Three pieces</button><button data-l="pagoda">Example pagoda</button><button data-l="castle">Example castle</button></div>
+<div class="g"><div class="pad"><canvas id="mine" role="img" aria-label="3D practice grid. Drag a piece to move it, or drag the background to turn the view."></canvas><p class="plan" id="plan" aria-live="polite"></p></div>
+<form id="f"><div class="pre" style="margin-bottom:14px"><button type="button" data-a="gable">Add gable</button><button type="button" data-a="tier">Add tier</button><button type="button" data-a="pyr">Add pyramid</button></div>
+<fieldset><legend>Move</legend><label class="sl">X, across<input type="range" id="x" min="-90" max="90"><output id="o-x"></output></label><label class="sl">Y, back<input type="range" id="y" min="-90" max="90"><output id="o-y"></output></label><label class="sl">Z, up<input type="range" id="z" min="0" max="160"><output id="o-z"></output></label></fieldset>
+<fieldset><legend>Rotate</legend><label class="sl">Turn<input type="range" id="r" min="0" max="345" step="15"><output id="o-r"></output></label></fieldset>
+<fieldset><legend>Scale</legend><label class="sl">Size<input type="range" id="s" min="30" max="180"><output id="o-s"></output></label><label class="sl">Height<input type="range" id="h" min="30" max="180"><output id="o-h"></output></label></fieldset>
+<fieldset><legend>Duplicate</legend><div class="pre" style="margin-top:6px"><button type="button" class="hot" id="dup">Duplicate</button><button type="button" id="del">Delete</button><button type="button" id="undo">Undo</button></div></fieldset>
+</form></div>
+<h3 style="margin-top:28px">Can you do all four?</h3><ul class="goals" id="goals"></ul>
+<p class="src">The models are simplified and not to exact scale. Dates are approximate. Read more: <a href="https://web-japan.org/kidsweb/virtual/house/house02.html">Kids Web Japan on house history</a>, <a href="https://web-japan.org/nipponia/nipponia33/en/topic/index02.html">Nipponia on pagodas and earthquakes</a>, <a href="https://www.nippon.com/en/japan-data/h01807/">Nippon.com on castle keeps</a>, <a href="https://www.mlit.go.jp/tagengo-db/common/001781890.pdf">how gasshō houses were built</a>, <a href="https://projects.mcah.columbia.edu/jaanus/node/1294">JAANUS on the central pillar</a>.</p>
+</div></section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>{
+const $=i=>document.getElementById(i),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const grid=(xs,ys,z)=>xs.flatMap(x=>ys.map(y=>[x,y,z]));
+const W='#c98d4b',D='#8a5a2e',P='#efe6c8',RED='#d6322a',OR='#ec9438',STONE='#a3a6ae',GOLD='#e0ac3f',DK='#4a3424';
+/* ===== Buildings: lists of parts. s = step it appears in, lv = level that moves when pulled apart ===== */
+/* at = [x, height of its bottom, z, turn], measured from the center */
+const ground=(w,l)=>({s:0,lv:0,n:'Ground',k:'box',d:[w,l,3],at:[[0,0,0]],c:'#7d9a5b'});
+const four=(half,y,ps)=>ps.flatMap(p=>[[p,y,half,0],[half,y,-p,Math.PI/2],[-p,y,-half,Math.PI],[-half,y,p,-Math.PI/2]]);
+
+const pagoda=()=>{const o=[ground(112,112),
+ {s:1,lv:0,n:'Stone platform (kidan)',k:'box',d:[72,72,5],at:[[0,3,0]],c:STONE,x:'keeps the wood dry'},
+ {s:1,lv:0,n:'Stone steps',k:'box',d:[14,8,2.5],at:[[0,3,39]],c:'#8d929c'}];
+ let y=8;for(let i=0;i<5;i++){const w=38-i*4,h=i?7:15,f=i?6:3,a={lv:i};
+  o.push({...a,s:f,n:`Story ${i+1} walls`,k:'box',d:[w,w,h],at:[[0,y,0]],c:P,x:'a separate box, not nailed to the story below'},
+  {...a,s:f,n:'Posts',k:'box',d:[2.4,2.4,h],at:four(w/2,y,[-w/2,-w/6,w/6]),c:'#a8452c',x:'hold up the brackets and roof'},
+  {...a,s:f,n:i?'Railing':'Doors',k:'box',d:i?[w+7,1,2.4]:[w/3-3,1.4,11],at:four(i?w/2+3:w/2+.3,y,[0]),c:i?OR:DK,x:i?'decoration: the upper stories are rarely entered':''},
+  {...a,s:i?6:4,n:'Brackets (tokyō)',k:'box',d:[w+4,w+4,1.2],at:[[0,y+h,0]],c:D,x:'spread the roof’s weight onto the posts'},
+  {...a,s:i?6:4,n:'Bracket arms',k:'box',d:[2.4,9,1.6],at:four(w/2+4,y+h+1,[-w/2+1,-w/6,w/6,w/2-1]),c:W,x:'reach out like open hands to hold the eaves'},
+  {...a,s:i?6:5,n:`Roof ${i+1}`,k:'skirt',b:[w+36,w+36],t:i<4?[w-1,w-1]:[2,2],h:i<4?8:13,lift:3,at:[[0,y+h+2.4,0]],c:RED,x:'wide eaves throw rain far from the walls'});
+  y+=h+2.4+(i<4?8:13)}
+ o.push({s:2,lv:0,n:'Central pillar (shinbashira)',k:'cyl',d:[4.5,4.5,y-8],at:[[0,8,0]],c:D,x:'runs up through every story',st:4},
+ {s:7,lv:4,n:'Spire (sōrin)',k:'cyl',d:[1.4,1.4,30],at:[[0,y-1,0]],c:GOLD,x:'bronze, on top of the central pillar'},
+ {s:7,lv:4,n:'Spire base',k:'box',d:[5,5,2.5],at:[[0,y-1.5,0]],c:GOLD},
+ {s:7,lv:4,n:'Nine rings (kurin)',k:'cyl',d:[6,6,.9],at:Array.from({length:9},(_,i)=>[0,y+4+i*2,0]),c:GOLD,x:'nine rings on almost every pagoda spire'},
+ {s:7,lv:4,n:'Jewel',k:'ball',d:[3,3,3],at:[[0,y+27,0]],c:GOLD});return o};
+
+const gableTop=(w,l,h)=>({k:'gable',w,l,h});
+const castle=()=>{const o=[ground(136,122),
+ {s:1,lv:0,n:'Stone base (ishigaki)',k:'skirt',stone:1,cv:1.35,b:[108,92],t:[82,66],h:22,lift:0,at:[[0,3,0]],c:STONE,x:'curves up steeply, so it is hard to climb'},
+ {s:2,lv:0,n:'Posts',k:'box',d:[3,3,14],at:[-34,-17,0,17,34].flatMap(x=>[-26,-9,9,26].map(z=>[x,25,z])),c:W,x:'a wooden frame carries everything'},
+ {s:2,lv:0,n:'Great pillars',k:'cyl',d:[5,5,45],at:[[-8,25,0],[8,25,0]],c:D,x:'whole trunks that tie the floors together',st:2},
+ {s:2,lv:0,n:'Beams',k:'box',d:[74,3,3],at:[-26,-9,9,26].map(z=>[0,39,z]),c:'#b77b3c'}];
+ const L=[[76,60,14],[56,42,12],[36,28,11]];let y=25;
+ L.forEach(([w,l,h],i)=>{const s=[3,4,6][i],a={lv:i},nx=L[i+1],rb=y+h;
+  o.push({...a,s,n:`Floor ${i+1} walls`,k:'box',d:[w,l,h],at:[[0,y,0]],c:'#f4eedb',x:'thick plaster helps protect the wood from fire'},
+  {...a,s,n:`Roof ${i+1}`,k:'skirt',b:[w+24,l+24],t:nx?[nx[0]-1,nx[1]-1]:[w-4,l-6],h:nx?10:7,lift:2.6,at:[[0,rb,0]],c:RED,x:'each floor gets its own ring of roof'});
+  const wx=Array.from({length:4-i},(_,k)=>(k-(3-i)/2)*13),wz=Array.from({length:3-i},(_,k)=>(k-(2-i)/2)*13);
+  o.push({...a,s:7,n:'Barred windows',k:'box',d:[6,1,5],at:[...wx.flatMap(p=>[[p,y+4,l/2+.3],[p,y+4,-l/2-.3]]),...wz.flatMap(p=>[[w/2+.3,y+4,p,Math.PI/2],[-w/2-.3,y+4,p,Math.PI/2]])],c:DK,x:'narrow, so defenders could look and shoot out'});
+  y=rb+(nx?10:7)});
+ o.push({s:5,lv:0,n:'Front gables (chidori-hafu)',k:'gable',w:26,l:34,h:15,at:[[0,41,25,Math.PI/2],[0,41,-25,Math.PI/2]],c:RED,x:'decoration that shows off the lord’s power'},
+ {s:5,lv:1,n:'Side gables (chidori-hafu)',k:'gable',w:20,l:22,h:10,at:[[25,63,0],[-25,63,0]],c:RED,x:'the same triangle, smaller and turned'},
+ {s:6,lv:2,n:'Top gable roof (irimoya)',k:'gable',w:36,l:24,h:13,at:[[0,y-1,0]],c:RED,x:'a gable sitting on a ring of roof'},
+ {s:7,lv:2,n:'Roof fish (shachihoko)',k:'fish',d:[5,3,8],at:[[-16,y+12,0,Math.PI],[16,y+12,0,0]],c:GOLD,x:'a mythical fish said to protect against fire'});return o};
+
+const farmParts=[
+ {s:1,n:'Ground',t:'Box',d:[120,110,4],at:[[0,0,0]],c:'#7d9a5b'},
+ {s:1,n:'Foundation stones',t:'Cylinder',d:[8,8,2],at:[...grid([16,36,56,76,96],[26,86],4),...grid([16,36,96],[46,66],4),[56,66,4],[76,66,4]],c:'#8d929c'},
+ {s:2,n:'Front and back posts',t:'Box',d:[4,4,30],at:grid([18,38,58,78,98],[28,88],6),c:W},
+ {s:2,n:'Side and inside posts',t:'Box',d:[4,4,34],at:[...grid([18,98],[48,68],6),[38,68,6],[58,68,6],[78,68,6]],c:W},
+ {s:2,n:'Main post (daikoku-bashira)',t:'Box',d:[6,6,34],at:[[37,47,6]],c:D},
+ {s:3,n:'Long beams',t:'Box',d:[88,4,4],at:[[16,28,36],[16,88,36]],c:'#b77b3c'},
+ {s:3,n:'Cross beams',t:'Box',d:[4,66,4],at:grid([18,38,58,78,98],[27],40),c:'#b77b3c'},
+ {s:4,n:'Tall roof struts',t:'Box',d:[4,4,22],at:grid([18,38,58,78,98],[58],44),c:W},
+ {s:4,n:'Short roof struts',t:'Box',d:[4,4,8],at:grid([18,38,58,78,98],[41,75],44),c:W},
+ {s:4,n:'Side roof beams (purlins)',t:'Box',d:[88,4,4],at:[[16,41,52],[16,75,52]],c:'#b77b3c'},
+ {s:4,n:'Ridge beam (munagi)',t:'Box',d:[88,4,4],at:[[16,58,66]],c:D},
+ {s:5,n:'Thatched roof',t:'Roof',d:[100,96,40],at:[[10,12,36]],c:'#b39a62',r:1,k:'chev'},
+ {s:5,n:'Ridge cap',t:'Box',d:[104,8,5],at:[[8,56,72]],c:'#7d6838',r:1},
+ {s:6,n:'Earth floor (doma)',t:'Box',d:[20,60,1],at:[[20,30,4]],c:'#a58a68'},
+ {s:6,n:'Raised wooden floor',t:'Box',d:[60,60,2],at:[[40,30,8]],c:'#d9a868'},
+ {s:6,n:'Veranda (engawa)',t:'Box',d:[60,16,2],at:[[40,14,7]],c:'#cf9752'},
+ {s:6,n:'Veranda feet',t:'Box',d:[3,3,3],at:grid([42,68,95],[15],4),c:D},
+ {s:6,n:'Stepping stone',t:'Box',d:[14,6,2],at:[[63,6,4]],c:'#8d929c'},
+ {s:7,n:'Back walls',t:'Box',d:[16,2,32],at:grid([22,42,62,82],[89],4),c:P},
+ {s:7,n:'Side walls',t:'Box',d:[2,16,36],at:grid([19,99],[32,52,72],4),c:P},
+ {s:7,n:'Gable walls',t:'Roof',d:[2,67.2,28],at:[[19,26.4,44],[99,26.4,44]],c:P,k:'prism'},
+ {s:8,n:'Tatami mats, long way across',t:'Box',d:[20,10,1],at:[[60,30,10],[80,30,10],[70,40,10],[70,50,10],[60,60,10],[80,60,10]],c:'#a9b665'},
+ {s:8,n:'Tatami mats, long way back',t:'Box',d:[10,20,1],at:[[60,40,10],[90,40,10]],c:'#9cab58'},
+ {s:8,n:'Paper screens (shoji): paper',t:'Box',d:[8,1,26],at:[[42,29,10],[50,30,10],[62,29,10],[64,30,10],[82,29,10],[90,30,10]],c:'#ffffff'},
+ {s:8,n:'Paper screens: side bars',t:'Box',d:[1,2,26],at:[42,50,62,64,82,90].flatMap((x,i)=>[[x,i%2?30:28,10],[x+7,i%2?30:28,10]]),c:'#5b3a1d'},
+ {s:8,n:'Paper screens: rails',t:'Box',d:[8,2,1],at:[42,50,62,64,82,90].flatMap((x,i)=>[10,16,22,28,35].map(z=>[x,i%2?30:28,z])),c:'#5b3a1d'},
+ {s:8,n:'Solid sliding panels (fusuma), side',t:'Box',d:[2,18,26],at:[[59,32,10],[59,50,10]],c:'#dfe5f3'},
+ {s:8,n:'Solid sliding panels, back',t:'Box',d:[16,2,26],at:[[62,69,10],[82,69,10]],c:'#dfe5f3'},
+ {s:8,n:'Front door',t:'Box',d:[10,2,32],at:[[22,29,4]],c:D},
+ {s:8,n:'Cooking stove (kamado)',t:'Box',d:[8,14,6],at:[[23,70,5]],c:'#6d6a6a'},
+ {s:8,n:'Sunken hearth (irori)',t:'Box',d:[8,8,1],at:[[46,54,10]],c:'#3b3636'}];
+const farmSteps=[
+ {t:'The finished house',j:'Minka: “house of the people”',b:'This is a small farmhouse in the style of the Edo period, 1603 to 1868. Wood does all the carrying. The walls hold nothing up, so they can be thin, or slide, or be left out.',w:'Turn it around, lift the roof and look inside. Then press Next step to build it from the ground up.'},
+ {t:'Set the stones',j:'Soseki: foundation stones',b:'Early posts were planted straight in the soil, where they rotted. Builders learned to stand each post on its own stone instead. Neighbors pounded the stones firm with a heavy log hung from ropes.',w:'Why it matters: stone keeps wood off wet ground. Humble homes switched slowly, and some still used buried posts in the Edo period.'},
+ {t:'Raise the posts',j:'Hashira: posts',b:'Each post stands loose on its stone. Carpenters carved the bottom of the post to match the bumps in the rock. The thickest one, the daikoku-bashira, stands between the earth floor and the raised rooms.',w:'Why it matters: nothing is bolted down, so in an earthquake the frame can shift a little instead of snapping.'},
+ {t:'Lock the beams',j:'Hari and keta: cross beams and long beams',b:'Beams tie the post tops into a stiff box. Timbers slot together with joints and wooden pegs instead of nails. Carpenters liked naturally curved trunks for long spans.',w:'Why it matters: joints can be taken apart, so a damaged timber can be replaced and old houses can be moved.'},
+ {t:'Frame the roof',j:'Koyagumi: roof frame',b:'Short struts stand on the beams and hold up the long side timbers and the ridge beam. Real roofs then add rafters and a lattice of bamboo, all tied with straw rope.',w:'A tradition: when the ridge beam goes up, the builders and family hold a ceremony called jōtōshiki, and many still do today.'},
+ {t:'Cover the roof',j:'Kayabuki: thatched roof',b:'Bundles of tall grass are laid from the eaves up to the ridge, then trimmed. Whole villages thatched together. In towns, builders used wood shingles or clay tiles, which resist fire better.',w:'Why now? The roof goes on before the walls, so the mud plaster and wood below stay out of the rain.'},
+ {t:'Lay the floors',j:'Doma, yuka and engawa: earth floor, raised floor, veranda',b:'Muddy work and cooking happen on the packed earth floor. The living area sits about 50 cm higher. The engawa is a wooden porch under the eaves, half inside and half outside.',w:'Why it matters: air moves under the raised floor, which helps in humid summers. The step up is also where you take off your shoes.'},
+ {t:'Fill in the walls',j:'Tsuchikabe: earth walls',b:'Between the posts, builders weave a lattice of bamboo strips. They press on clay mixed with chopped straw, let it dry, then add finer coats. Drying can take weeks or months.',w:'Why it matters: clay walls soak up damp air and give it back when the air is dry. They also crack before the frame does.'},
+ {t:'Slide in the screens',j:'Shoji, fusuma and tatami',b:'Shoji are wooden lattices covered with paper that lets in soft light. Fusuma are solid sliding panels. Slide them open and small rooms become one big one. Woven tatami mats cover the best room.',w:'Look closely: this room fits exactly 8 mats, and no four corners meet at one point. That layout is thought to be lucky.'}];
+const farm=()=>farmParts.map(p=>{const[w,l,h]=p.d;return{...p,lv:p.r?1:0,k:p.k||(p.t==='Cylinder'?'cyl':'box'),at:p.at.map(a=>[a[0]+w/2-60,a[2],55-a[1]-l/2])}});
+
+const B={
+ pagoda:{t:'Pagoda',parts:pagoda,cy:67,r:372,gap:21,steps:[
+ {t:'A five-story pagoda',j:'Gojū-no-tō: “tower of five stories”',b:'A pagoda is a Buddhist tower built to hold something holy. It looks like five buildings in a stack, and that is almost how it works. Each story is its own box.',w:'Pull it apart to see the separate stories. Then shake the ground and watch them sway against each other.'},
+ {t:'Lay the stone platform',j:'Kidan: platform',b:'The tower begins as a raised square of packed earth faced with stone. It spreads the weight and lifts the wood above wet ground.',w:'Why it matters: damp rots wood. This platform is one reason some towers have lasted over a thousand years.'},
+ {t:'Raise the heart pillar',j:'Shinbashira: “heart pillar”',b:'One long pillar of cypress stands in the center and rises all the way through the roof. At Hōryū-ji temple, it was made from a tree cut down in the year 594.',w:'People disagree: many engineers think the pillar steadies the tower in an earthquake. Others say its real job is just to hold up the spire.'},
+ {t:'Build the first story',j:'Shojū: first story',b:'Posts stand around the pillar, with walls and doors between them. This is the tallest story and often holds statues.',w:'Look closely: the walls don’t touch the heart pillar. It has room to move.'},
+ {t:'Add the brackets',j:'Tokyō: bracket sets',b:'Blocks and arms stack up and step outward on top of each post. They carry the heavy roof far past the walls.',w:'Why it matters: pieces that rest on each other can slide and rub a little, which uses up some of an earthquake’s energy.'},
+ {t:'Set the first roof',j:'Yane: roof',b:'Rafters fan out over the brackets, then layers of boards and tile go on. The corners sweep up.',w:'Why so wide? Japan gets heavy rain. Deep eaves keep it off the walls and away from the base.'},
+ {t:'Stack four more',j:'Each story a little smaller',b:'The same set of pieces repeats four times: walls, brackets, roof. Each story shrinks a bit, so the tower looks tall and stays steady.',w:'For your model: duplicate one tier, move it up, scale it down a little, then keep duplicating.'},
+ {t:'Top it with the spire',j:'Sōrin: spire',b:'A bronze spire sits on the heart pillar, with nine rings and a jewel at the tip. It caps the hole in the roof so rain can’t get in.',w:'Odd numbers: nearly all wooden pagodas have three or five stories.'}]},
+ castle:{t:'Castle',parts:castle,cy:52,r:330,gap:17,steps:[
+ {t:'A castle keep',j:'Tenshu: the main tower',b:'Lords built these towers mostly between the 1570s and 1615, to watch for enemies and to impress everyone who saw them. Under the plaster, they are wood.',w:'Look for the same shapes as the pagoda: boxes, rings of roof, and triangles.'},
+ {t:'Pile up the stone base',j:'Ishigaki: stone wall',b:'Workers fitted huge stones together without mortar and packed small stones behind them so rain could drain out. The wall curves, gentle at the bottom and steep at the top.',w:'Why it matters: after guns arrived in Japan in 1543, big stone walls became common in castles.'},
+ {t:'Raise the frame',j:'Hashira: posts and great pillars',b:'A grid of posts and beams carries the building. Himeji Castle has two giant pillars running up through nearly the whole tower.',w:'Same idea, new building: like the farmhouse, the wood frame does the work and the walls just fill in.'},
+ {t:'Finish the first floor',j:'Shikkui: white plaster',b:'Walls are packed with clay and coated in white plaster, then ringed by a roof. The widest floor is at the bottom.',w:'Why it matters: plaster slows fire and seals out rain, two of the biggest dangers to a wooden building.'},
+ {t:'Stack the second floor',j:'Smaller, on top',b:'The next floor is narrower, so it sits inside the roof ring below. The ring keeps rain out of the seam.',w:'Compare: a pagoda shrinks a little at each story. A castle shrinks a lot, so it looks like a mountain.'},
+ {t:'Add the triangles',j:'Chidori-hafu: triangular gables',b:'These pointed gables poke out of the roof slopes. Some hid small rooms for lookouts, but most were there to look grand.',w:'For your model: this is one gable piece, duplicated, scaled and rotated to face each side.'},
+ {t:'Crown it',j:'Irimoya: hip-and-gable roof',b:'The top floor was the lookout. Its roof joins two shapes: a sloping ring all the way around, with a triangle on top.',w:'Look around: you will find this roof on temples, shrines and houses all over Japan.'},
+ {t:'Windows and roof fish',j:'Shachihoko: tiger-headed fish',b:'Barred windows let defenders see out. A pair of fish on the ridge was said to call up water and protect the castle from fire.',w:'Still standing: only 12 castles in Japan kept their original main towers. The rest are ruins or rebuilt.'}]},
+ farm:{t:'Farmhouse',parts:farm,cy:34,r:300,gap:46,auto:6,steps:farmSteps}};
+
+/* ===== 3D ===== */
+let tx={};
+const tiles=()=>{const mk=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'));const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t};
+ tx.tile=mk(32,8,g=>{const l=g.createLinearGradient(0,0,32,0);l.addColorStop(0,'#b8b0b0');l.addColorStop(.35,'#fff');l.addColorStop(.7,'#f0eaea');l.addColorStop(1,'#b8b0b0');g.fillStyle=l;g.fillRect(0,0,32,8)});
+ tx.thatch=mk(128,128,g=>{g.fillStyle='#fff';g.fillRect(0,0,128,128);for(let i=0;i<500;i++){g.fillStyle=`rgba(${i%2?'70,50,20':'255,255,235'},.22)`;g.fillRect((i*37)%128,(i*53)%128,2,14+i%20)}});tx.thatch.repeat.set(1/24,1/24);
+ tx.stone=mk(256,256,g=>{g.fillStyle='#6d6f78';g.fillRect(0,0,256,256);for(let r=0;r<6;r++){let x=-(r%2)*22;for(let i=0;x<256;i++){const w=34+((r*31+i*47)%26),q=205+((r*53+i*29)%50);g.fillStyle=`rgb(${q},${q},${q})`;g.beginPath();g.moveTo(x+4,r*42.6+2);g.lineTo(x+w-3,r*42.6+4);g.lineTo(x+w-2,r*42.6+38);g.lineTo(x+2,r*42.6+40);g.fill();x+=w}}})};
+const quads=()=>{const p=[],t=[];return{q(a,b,c,d,ua=[0,0],ub=ua,uc=ua,ud=ua){p.push(...a,...b,...c,...a,...c,...d);t.push(...ua,...ub,...uc,...ua,...uc,...ud)},g(){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(t,2));g.computeVertexNormals();return g}}};
+const tube=pts=>new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(a=>new THREE.Vector3(...a))),12,1,6);
+/* curved ring roof: b = eave size, t = top size */
+const skirt=({b,t,h,lift,cv=1.55,stone})=>{const o=quads(),nu=12,nv=6,th=1.6,X=v=>t[0]+(b[0]-t[0])*v,Z=v=>t[1]+(b[1]-t[1])*v,
+ at=(s,u,v,dy=0)=>{const x=X(v)/2,z=Z(v)/2,y=h*Math.max(0,1-v)**cv+lift*Math.abs(u)**4*v*v+dy;return[[u*x,y,z],[x,y,-u*z],[-u*x,y,-z],[-x,y,u*z]][s]},uv=(s,u,v)=>stone?[u*(s%2?Z(v):X(v))/2/40,h*(1-v)**cv/26]:[u*(s%2?Z(v):X(v))/2/3.2,v];
+ for(let s=0;s<4;s++)for(let i=0;i<nu;i++){const u=i/nu*2-1,w=(i+1)/nu*2-1;for(let j=0;j<nv;j++){const v=j/nv,r=(j+1)/nv;o.q(at(s,u,v),at(s,u,r),at(s,w,r),at(s,w,v),uv(s,u,v),uv(s,u,r),uv(s,w,r),uv(s,w,v));if(!stone&&j>1)o.q(at(s,w,v,-th),at(s,w,r,-th),at(s,u,r,-th),at(s,u,v,-th))}if(!stone)o.q(at(s,u,1),at(s,u,1,-th),at(s,w,1,-th),at(s,w,1))}
+ o.q([-t[0]/2,h,t[1]/2],[t[0]/2,h,t[1]/2],[t[0]/2,h,-t[1]/2],[-t[0]/2,h,-t[1]/2]);
+ const r=[{g:o.g(),m:stone?tx.stone:tx.tile}];if(!stone)for(let s=0;s<4;s++)r.push({g:tube([0,.2,.4,.6,.8,1.03].map(v=>at(s,1,v,.5))),c:OR});return r};
+/* triangle roof with the ridge along x */
+const gable=({w,l,h})=>{const o=quads(),n=5,th=1.5,Y=v=>h*(1-v)**1.15,A=(sx,sz,v,dy=0)=>[sx*w/2,Y(v)+dy,sz*l/2*v];
+ for(const z of[1,-1])for(let j=0;j<n;j++){const v=j/n,r=(j+1)/n,k=w/2/3.2;o.q(A(-z,z,v),A(-z,z,r),A(z,z,r),A(z,z,v),[-k,v],[-k,r],[k,r],[k,v]);o.q(A(z,z,v,-th),A(z,z,r,-th),A(-z,z,r,-th),A(-z,z,v,-th));for(const x of[1,-1])o.q(A(x,z,v),A(x,z,v,-th),A(x,z,r,-th),A(x,z,r))}
+ const e=quads(),i=w/2-2.5;for(const x of[1,-1])e.q([x*i,h-1.5,0],[x*i,0,l/2-1.5],[x*i,0,l/2-1.5],[x*i,0,-l/2+1.5]);
+ const r=[{g:o.g(),m:tx.tile},{g:e.g(),c:P}];for(const x of[1,-1])for(const z of[1,-1])r.push({g:tube([0,.25,.5,.75,1.04].map(v=>A(x,z,Math.min(v,1),.4).map((q,k)=>k===2?q*(v>1?1.04:1):q))),c:OR});
+ const rd=new THREE.BoxGeometry(w+3,2.4,2.6);rd.translate(0,h+.6,0);r.push({g:rd,c:OR});return r};
+const extr=(p,hollow)=>{const[w,l,h]=p.d,s=new THREE.Shape();s.moveTo(-l/2,0);if(hollow){s.lineTo(-l*.45,0);s.lineTo(0,h*.9);s.lineTo(l*.45,0)}s.lineTo(l/2,0);s.lineTo(0,h);s.closePath();const e=new THREE.ExtrudeGeometry(s,{depth:w,bevelEnabled:false});e.translate(0,0,-w/2);e.rotateY(Math.PI/2);return[{g:e,m:hollow?tx.thatch:null}]};
+const shape=p=>{const T=THREE,up=(g,h)=>{g.translate(0,h/2,0);return[{g}]},d=p.d;
+ switch(p.k){case'skirt':return skirt(p);case'gable':return gable(p);case'chev':return extr(p,1);case'prism':return extr(p);
+ case'cyl':return up(new T.CylinderGeometry(d[0]/2*.92,d[0]/2,d[2],20),d[2]);case'ball':return up(new T.SphereGeometry(d[0]/2,16,12),d[2]);
+ case'fish':{const c=new T.CatmullRomCurve3([[-3,0,0],[0,1.5,0],[1.6,4,0],[.6,7.5,0]].map(a=>new T.Vector3(...a)));const tail=new T.ConeGeometry(2.6,3.4,4);tail.scale(1,1,.35);tail.rotateZ(Math.PI);tail.translate(.5,8.6,0);return[{g:new T.TubeGeometry(c,14,1.25,8)},{g:tail,c:p.c}]}
+ default:return up(new T.BoxGeometry(d[0]-.06,d[2],d[1]-.06),d[2])}};
+const lights=(S,r)=>{const T=THREE;S.add(new T.HemisphereLight(0xffffff,0x9aa0c0,.75));const s=new T.DirectionalLight(0xfff0d8,.72);s.position.set(-100,200,150);s.castShadow=true;s.shadow.mapSize.set(2048,2048);Object.assign(s.shadow.camera,{left:-r,right:r,top:r,bottom:-r,near:10,far:520});s.shadow.bias=-.0006;s.shadow.normalBias=.5;S.add(s)};
+const lin=c=>new THREE.Color(c).convertSRGBToLinear();
+const meshes=p=>{const T=THREE,G=shape(p).map(o=>({...o,e:o.c?null:new T.EdgesGeometry(o.g,32)}));return p.at.map(a=>{let main;G.forEach((o,i)=>{const m=new T.Mesh(o.g,new T.MeshStandardMaterial({color:lin(o.c||p.c),roughness:.85,map:o.m||null,side:p.d&&p.k!=='chev'&&p.k!=='prism'?T.FrontSide:T.DoubleSide}));m.castShadow=m.receiveShadow=true;if(o.e)m.add(new T.LineSegments(o.e,new T.LineBasicMaterial({color:0x2a1210,transparent:true,opacity:.3})));if(i)main.add(m);else main=m});main.position.set(a[0],a[1],a[2]);main.rotation.y=a[3]||0;main.userData={p,y:a[1],x:a[0],o:0};return main})};
+const renderer=o=>{const R=new THREE.WebGLRenderer({antialias:true,alpha:true,...o});R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.outputEncoding=THREE.sRGBEncoding;return R};
+const Stage=(cv,onTap)=>{const T=THREE,R=renderer({canvas:cv});R.setPixelRatio(Math.min(devicePixelRatio||1,2));const S=new T.Scene(),C=new T.PerspectiveCamera(30,1,10,3000);lights(S,150);
+ let M=[],cam={cy:50,r:300,gap:12},th=-.55,tth=th,ph=1.3,z=1,tz=1,ex=0,tex=0,stp=0,sel=null,raf=0,sh=0,cy=null,cr=null;
+ const draw=now=>{raf=0;let more=false;const ez=(a,b,k)=>{const d=b-a;if(Math.abs(d)<.004||still)return b;more=true;return a+d*k};
+  th=ez(th,tth,.16);z=ez(z,tz,.16);ex=ez(ex,tex,.13);const q=sh?Math.max(0,1-(now-sh)/4200):0;if(sh&&!q)sh=0;if(q)more=true;const top=Math.max(0,...M.filter(m=>m.visible).map(m=>m.userData.p.lv));
+  for(const m of M){const u=m.userData,p=u.p;m.visible=!stp||p.s<=stp;if(!m.visible)continue;u.o=ez(u.o,0,.13);m.position.y=u.y+u.o+ex*cam.gap*p.lv;if(p.st)m.scale.y=1+ex*cam.gap*p.st/p.d[2];
+   m.position.x=u.x+(q&&p.s?Math.sin(now/115+p.lv*2.5)*q*(p.lv+1)*(p.st?.5:.95)*(cam.gap>40?.7:1):q?Math.sin(now/115)*q*1.4:0);m.material.emissive.setHex(sel===p?0x7a4a00:0)}
+  const add=ex*cam.gap*top;cy=cam.cy+add/2;cr=cam.r*(1+add/170);const r=cr*(C.aspect<1.05?1.05/C.aspect:1)*z;C.position.set(r*Math.sin(ph)*Math.sin(th),cy+r*Math.cos(ph),r*Math.sin(ph)*Math.cos(th));C.lookAt(0,cy,0);R.render(S,C);if(more)go()};
+ const go=()=>{if(!raf)raf=requestAnimationFrame(draw)};
+ let dn=null;cv.onpointerdown=e=>{dn={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY};cv.setPointerCapture(e.pointerId)};
+ cv.onpointermove=e=>{if(!dn)return;tth-=(e.clientX-dn.x)*.009;th=tth;if(e.pointerType==='mouse')ph=Math.max(.35,Math.min(1.52,ph-(e.clientY-dn.y)*.007));dn.x=e.clientX;dn.y=e.clientY;go()};cv.onpointercancel=()=>dn=null;
+ cv.onpointerup=e=>{if(onTap&&dn&&Math.hypot(e.clientX-dn.sx,e.clientY-dn.sy)<7){const b=cv.getBoundingClientRect(),rc=new T.Raycaster();rc.setFromCamera({x:(e.clientX-b.left)/b.width*2-1,y:1-(e.clientY-b.top)/b.height*2},C);const h=rc.intersectObjects(M.filter(m=>m.visible))[0];sel=h?h.object.userData.p:null;onTap(sel);go()}dn=null};
+ const ro=new ResizeObserver(()=>{const w=cv.clientWidth,h=cv.clientHeight;if(!w)return;R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix();go()});ro.observe(cv);
+ return{load(parts,c){for(const m of M){S.remove(m);m.traverse(o=>{o.geometry&&o.geometry.dispose();o.material&&o.material.dispose()})}M=parts.flatMap(meshes);M.forEach(m=>S.add(m));cam=c;sel=null;go()},
+  step(i){stp=i;sel=null;M.forEach((m,k)=>{m.userData.o=i&&m.userData.p.s===i&&!still?24+(k%9)*4:0});go()},apart(v){tex=v?1:0;go()},shake(){sh=performance.now();go()},turn(d){tth+=d;go()},zoom(k){tz=Math.max(.45,Math.min(1.6,tz*k));go()}}};
+
+/* ===== Builder ===== */
+let which='pagoda',cur=0,apart=false,view=null;
+const setApart=v=>{apart=v;$('lift').setAttribute('aria-pressed',v);$('lift').textContent=v?'Put it together':which==='farm'?'Lift the roof':'Pull it apart';if(view)view.apart(v)};
+const show=i=>{cur=i;const L=B[which].steps,s=L[i];$('st').textContent=s.t;$('sj').textContent=s.j;$('sb').textContent=s.b;$('sw').textContent=s.w;
+ $('steps').querySelectorAll('button').forEach((b,k)=>k===i?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'));
+ $('prev').disabled=!i;$('next').textContent=!i?'Start building':i===L.length-1?'See it finished':'Next step';
+ $('tag').textContent=i?'New parts drop into place. Tap one to see what it is.':'Drag to turn it. Tap any part to see what it is.';
+ if(view)view.step(i);setApart(!!B[which].auto&&i>=B[which].auto)};
+const pick=k=>{which=k;$('pick').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));
+ $('steps').innerHTML=B[k].steps.map((s,i)=>`<button data-i="${i}" aria-label="${i?'Step '+i+': ':''}${s.t}">${i||'All'}</button>`).join('');if(view)view.load(B[k].parts(),B[k]);show(0)};
+$('pick').innerHTML=Object.entries(B).map(([k,b])=>`<button data-k="${k}">${b.t}</button>`).join('');
+$('pick').onclick=e=>{const b=e.target.closest('button');if(b)pick(b.dataset.k)};
+$('steps').onclick=e=>{const b=e.target.closest('button');if(b)show(+b.dataset.i)};
+$('prev').onclick=()=>show(Math.max(0,cur-1));$('next').onclick=()=>show((cur+1)%B[which].steps.length);$('lift').onclick=()=>setApart(!apart);
+$('shake').onclick=()=>{if(view&&!still)view.shake();$('tag').textContent=(still?'Motion is turned off on this device. ':'')+{pagoda:'Each story slides a different way from the one below. Pagodas really sway like this, and very few have fallen in earthquakes.',castle:'The pegged wooden frame gives a little. The stone base has no mortar, so its stones can shift slightly too.',farm:'The posts just rest on their stones, so the house can rock and shift instead of snapping.'}[which]};
+$('spinL').onclick=()=>view&&view.turn(-.6);$('spinR').onclick=()=>view&&view.turn(.6);$('zin').onclick=()=>view&&view.zoom(.82);$('zout').onclick=()=>view&&view.zoom(1/.82);
+
+/* ===== The three project pieces ===== */
+const PR='#e0202c';
+const flap=(b,t,y0,y1)=>{const o=quads(),h=y1-y0,B=b/2,T=t/2,c=B*1.12,ro=(s,[x,y,z])=>[[x,y,z],[z,y,-x],[-x,y,-z],[-z,y,x]][s],tr=[];
+ for(let s=0;s<4;s++){const a=(x,y,z)=>ro(s,[x,y,z]),tl=a(-T,y1,T),tr1=a(T,y1,T),cr=a(c,y0+h*.62,c),dr=a(c*.985,y0-h*.12,c*.985),er=a(B*.74,y0+h*.12,B),el=a(-B*.74,y0+h*.12,B),dl=a(-c*.985,y0-h*.12,c*.985),cl=a(-c,y0+h*.62,c);
+  o.q(tl,el,er,tr1);o.q(tr1,er,dr,cr);o.q(cl,dl,el,tl);tr.push({g:tube([tr1,tr1.map((v,i)=>(v+cr[i])/2),cr]),c:OR,f:1.35},{g:tube([tl,[(tl[0]+tr1[0])/2,y1,(tl[2]+tr1[2])/2],tr1]),c:OR,f:1.35,edge:1})}
+ return[o,tr]};
+const bx=(w,l,h,y=0)=>{const g=new THREE.BoxGeometry(w,h,l);g.translate(0,y+h/2,0);return g};
+const pieceGeo={
+ tier(){const[o,t]=flap(60,38,9,19);const c=quads();c.q([-19,19,19],[19,19,19],[19,19,-19],[-19,19,-19]);return[{g:bx(42,42,14),c:P},{g:o.g(),c:PR},{g:c.g(),c:PR},...t]},
+ gable(){const[o,t]=flap(56,38,4,13),r=quads(),e=quads(),H=33;for(const x of[1,-1]){r.q([x*1,H,20],[x*20,12.5,20],[x*20,12.5,-20],[x*1,H,-20]);r.q([x*1,H,20],[x*1,H-3.5,20],[x*17,12.5,20],[x*20,12.5,20]);r.q([x*1,H,-20],[x*1,H-3.5,-20],[x*17,12.5,-20],[x*20,12.5,-20]);e.q([0,H-1.5,x*17],[-19,12.5,x*17],[19,12.5,x*17],[0,H-1.5,x*17])}
+  const c=new THREE.CylinderGeometry(1.9,1.9,43,14);c.rotateX(Math.PI/2);c.translate(0,H,0);return[{g:bx(40,40,8),c:P},{g:o.g(),c:PR},{g:r.g(),c:PR},{g:e.g(),c:P},...t.filter(q=>!q.edge),{g:c,c:OR}]},
+ pyr(){const o=quads(),n=5,T=(u,v)=>{const w=20*v*(1+.1*Math.abs(u)**3*v);return[u*w,26*(1-v)**1.35+3*Math.abs(u)**3*v*v,w]};for(let s=0;s<4;s++){const a=(u,v)=>{const[x,y,z]=T(u,v);return[[x,y,z],[z,y,-x],[-x,y,-z],[-z,y,x]][s]};for(let i=0;i<4;i++)for(let j=0;j<n;j++){const u=i/2-1,w=u+.5,v=j/n,r=(j+1)/n;o.q(a(u,v),a(u,r),a(w,r),a(w,v))}}return[{g:o.g(),c:PR}]}};
+let geos={};const HT={tier:19,gable:34.5,pyr:26},NM={tier:'Tier',gable:'Gable',pyr:'Pyramid'};
+const piece=k=>{const G=new THREE.Group();(geos[k]=geos[k]||pieceGeo[k]().map(o=>({...o,e:o.f?null:new THREE.EdgesGeometry(o.g,20)}))).forEach(o=>{const m=new THREE.Mesh(o.g,new THREE.MeshStandardMaterial({color:lin(o.c),roughness:.8,side:THREE.DoubleSide}));m.castShadow=m.receiveShadow=true;if(o.e)m.add(new THREE.LineSegments(o.e,new THREE.LineBasicMaterial({color:0x222a4a,transparent:true,opacity:.55})));G.add(m)});return G};
+const kit=[['gable','The gable piece','Real name: irimoya, the hip-and-gable roof','A triangle roof sits on a roof that slopes down on all four sides. Castles, temples and grand houses wear it. Turn it, and the triangle faces a new way.'],
+ ['tier','The tier piece','The repeating story of a tower','A ring of roof with a flat top, so another piece can stand on it. Stack it five times and you have the body of a pagoda.'],
+ ['pyr','The pyramid piece','Real name: hōgyō, the pyramid roof','Four sides meet at one point. It caps square buildings, so it belongs at the very top of a pagoda.']];
+const shots=()=>{const R=renderer({preserveDrawingBuffer:true});R.setSize(640,480);const C=new THREE.PerspectiveCamera(24,4/3,10,2000);C.position.set(-85,85,165);C.lookAt(0,14,0);
+ const u=kit.map(k=>{const S=new THREE.Scene();lights(S,60);const p=piece(k[0]);if(k[0]==='pyr')p.scale.setScalar(1.3);S.add(p);R.render(S,C);return R.domElement.toDataURL()});R.dispose();R.forceContextLoss&&R.forceContextLoss();return u};
+
+/* ===== History ===== */
+const sky=(c,g)=>`<rect width="300" height="190" fill="${c}"/><rect y="150" width="300" height="40" fill="${g}"/>`;
+const eras=[
+ ['About 14,000 to 300 BCE','Pit house','Tateana jūkyo, Jōmon period','People dug a round pit about knee deep, set posts in it and leaned a grass roof down to the ground. The earth kept the room warmer in winter and cooler in summer.','Cone, Cylinder hole for the pit, small Box for the door',
+ sky('#9cc4e8','#6f8f4e')+'<ellipse cx="150" cy="158" rx="112" ry="13" fill="#4f6b36"/><path d="M50 158Q118 92 150 38Q182 92 250 158Q150 172 50 158Z" fill="#b5914f"/><path d="M150 38Q182 92 250 158Q210 164 172 165Q176 100 150 38Z" fill="#8c6b34"/><path d="M118 165V126L138 112 158 126V165Z" fill="#2b1c10"/><path d="M110 130 138 104 166 130 160 134 138 114 116 134Z" fill="#d8b878"/><path d="M138 52 160 26M162 52 140 26" stroke="#5b3a1d" stroke-width="5"/>'],
+ ['About 300 BCE to 300 CE','Raised floor','Takayuka, Yayoi period','Rice farming arrived, and grain had to stay dry. Storehouses went up on stilts, with flat discs on the posts to stop rats. Raised floors later became normal in homes.','Boxes for posts, Cylinders for rat guards, Roof',
+ sky('#f3c9a0','#8fa05a')+'<g fill="#7a4f28"><path d="M88 100h10v60h-10zM145 100h10v60h-10zM202 100h10v60h-10z"/></g><g fill="#c98d4b"><rect x="76" y="106" width="34" height="6" rx="3"/><rect x="133" y="106" width="34" height="6" rx="3"/><rect x="190" y="106" width="34" height="6" rx="3"/></g><rect x="78" y="66" width="144" height="34" fill="#c98d4b"/><path d="M78 78h144M78 89h144" stroke="#8a5a2e" stroke-width="2"/><rect x="138" y="70" width="24" height="30" fill="#5b3a1d"/><path d="M78 24H222L250 72H50Z" fill="#b5914f"/><path d="M50 72H250L246 65H54Z" fill="#7d6838"/><path d="M82 14 70 34M88 14 100 34M212 14 200 34M218 14 230 34" stroke="#5b3a1d" stroke-width="4"/><path d="M168 160 186 100" stroke="#5b3a1d" stroke-width="7"/>'],
+ ['794 to 1185','Noble mansion','Shinden-zukuri, Heian period','Nobles in the capital, now Kyoto, lived in open halls joined by covered walkways, facing a garden and pond. Rooms were divided with movable screens instead of walls.','Three Roof buildings, long Box walkways, a pond Hole',
+ sky('#cfdcf5','#8aa86a')+'<g fill="#e9e4d6"><rect x="24" y="106" width="58" height="26"/><rect x="218" y="106" width="58" height="26"/></g><rect x="82" y="112" width="136" height="6" fill="#8a5a2e"/><rect x="92" y="88" width="116" height="42" fill="#f6f1e4"/><g fill="#8a5a2e"><path d="M92 88h5v50h-5zM117 88h5v50h-5zM147 88h5v50h-5zM177 88h5v50h-5zM203 88h5v50h-5zM24 106h4v32h-4zM78 106h4v32h-4zM218 106h4v32h-4zM272 106h4v32h-4z"/><rect x="84" y="126" width="132" height="6"/></g><path d="M112 42H188Q200 74 232 90H68Q100 74 112 42Z" fill="#6e4a32"/><path d="M36 82H70Q76 98 92 108H14Q30 98 36 82ZM230 82H264Q270 98 286 108H208Q224 98 230 82Z" fill="#855d40"/><path d="M60 168Q100 146 160 158T250 164Q230 186 150 184T60 168Z" fill="#4a86c5"/>'],
+ ['1336 to 1573','Study-room house','Shoin-zukuri, Muromachi period','Samurai homes used square posts, wall-to-wall tatami, sliding screens and a display alcove called a tokonoma. Most of what we call a Japanese room starts here.','Boxes for mats and posts, Hole for the alcove',
+ '<rect width="300" height="190" fill="#e7dcc0"/><rect x="150" y="30" width="96" height="104" fill="#a9b28a"/><rect x="142" y="18" width="8" height="122" fill="#8a5a2e"/><rect x="246" y="18" width="8" height="122" fill="#8a5a2e"/><rect y="18" width="300" height="8" fill="#8a5a2e"/><rect x="150" y="128" width="96" height="9" fill="#5b3a1d"/><rect x="182" y="38" width="30" height="72" fill="#fff"/><path d="M197 50Q188 68 200 78T194 100" stroke="#16203f" stroke-width="4" fill="none"/><ellipse cx="228" cy="122" rx="9" ry="8" fill="#28438f"/><path d="M228 114Q224 98 232 90" stroke="#5a7a3a" stroke-width="3" fill="none"/><circle cx="232" cy="89" r="5" fill="#e4452b"/><rect x="10" y="26" width="132" height="112" fill="#fff"/><path d="M10 26V138M43 26V138M76 26V138M109 26V138M142 26V138M10 48H142M10 70H142M10 92H142M10 114H142" stroke="#7a4f28" stroke-width="3"/><path d="M0 140H300V190H0Z" fill="#a9b665"/><path d="M0 163H300M60 140 40 163M150 140V163M240 140 260 163M95 163 82 190M205 163 218 190" stroke="#2f4a35" stroke-width="4"/>'],
+ ['1603 to 1868','Farmhouses and townhouses','Minka and machiya, Edo period','Local styles took off. In snowy Shirakawa, gasshō roofs rise steeply like hands in prayer, with silkworms raised in the attic. In cities, narrow machiya put a shop in front and the home behind.','A very tall Roof, or a long thin Box with a tiny garden',
+ sky('#b8cbea','#f7f9ff')+'<path d="M0 150Q50 92 110 128T220 104T300 130V150Z" fill="#8fa6cf"/><path d="M62 128H172V156H62Z" fill="#8a5a2e"/><g fill="#fff"><rect x="72" y="134" width="22" height="22"/><rect x="100" y="134" width="22" height="22"/></g><rect x="134" y="132" width="22" height="24" fill="#3a2413"/><path d="M117 14 192 134H42Z" fill="#a8894c"/><path d="M117 40 166 128H68Z" fill="#7a5a34"/><rect x="104" y="72" width="26" height="16" fill="#fff"/><rect x="88" y="104" width="58" height="16" fill="#fff"/><path d="M117 14 124 14 200 134H192Z" fill="#fff"/><rect x="212" y="86" width="62" height="70" fill="#6d4627"/><path d="M204 88 216 68H270L282 88ZM204 124 212 112H274L282 124Z" fill="#454f63"/><path d="M220 94v14M228 94v14M236 94v14M244 94v14M252 94v14M260 94v14M266 94v14" stroke="#e8bb78" stroke-width="3"/><path d="M220 124h22v16h-22z" fill="#28438f"/><rect x="248" y="128" width="20" height="28" fill="#f1ead9"/>'],
+ ['1868 to today','Modern house','Meiji period onward','Glass windows, chairs and Western-style rooms arrived. Major earthquakes led to stricter building rules. Many new homes are still wood framed, now with concrete foundations and metal connectors.','Boxes, clear shapes for glass, one tatami room',
+ sky('#a9d3ee','#a7adb8')+'<rect x="60" y="146" width="190" height="10" fill="#7e8592"/><rect x="66" y="92" width="178" height="56" fill="#f4f5f7"/><rect x="92" y="42" width="126" height="50" fill="#5d6b86"/><path d="M80 44 100 24H214L232 44Z" fill="#2f394e"/><path d="M54 94 66 82H92V94ZM218 82H246L256 94H218Z" fill="#2f394e"/><g fill="#cfe9f7"><rect x="106" y="54" width="42" height="26"/><rect x="164" y="54" width="40" height="26"/><rect x="82" y="104" width="72" height="42"/></g><path d="M118 104V146M127 54V80M184 54V80" stroke="#2f394e" stroke-width="3"/><rect x="172" y="104" width="24" height="42" fill="#c98d4b"/><rect x="100" y="84" width="112" height="8" fill="#fff"/><rect x="206" y="108" width="26" height="20" fill="#fff"/><path d="M219 108v20M206 118h26" stroke="#8a5a2e" stroke-width="2"/>']];
+
+eras.splice(2,0,['From about 600','Pagoda','Tō, Asuka period onward','Buddhism came from Korea and China in the 500s, along with new ways to build. Stone and brick towers became flexible wooden ones. The pagoda at Hōryū-ji is one of the oldest wooden towers on Earth.','',
+ sky('#f6d3b4','#8fa05a')+'<path d="M147 4h6v34h-6z" fill="#c9962f"/><path d="M142 12h16M142 18h16M142 24h16" stroke="#c9962f" stroke-width="3"/>'+[0,1,2,3,4].map(i=>{const y=36+i*22,w=34+i*5;return`<rect x="${150-w/2}" y="${y+10}" width="${w}" height="16" fill="#efe6c8"/><path d="M${150-w/2} ${y}H${150+w/2}Q${150+w/2+8} ${y+9} ${150+w/2+22} ${y+8}L${150+w/2+18} ${y+14}H${150-w/2-18}L${150-w/2-22} ${y+8}Q${150-w/2-8} ${y+9} ${150-w/2} ${y}Z" fill="${i%2?'#c22c22':'#d6322a'}"/>`}).join('')+'<rect x="143" y="136" width="14" height="18" fill="#4a3424"/><rect x="104" y="152" width="92" height="8" fill="#8d929c"/>']);
+eras.splice(5,0,['About 1570s to 1615','Castle','Tenshu, Azuchi-Momoyama period','Warring lords built tall keeps on stone walls to defend their land and show their power. Himeji Castle’s white tower was finished in 1609 and still stands.','',
+ sky('#bcd6f2','#7d9a5b')+'<path d="M84 118H216Q222 146 240 164H60Q78 146 84 118Z" fill="#8d929c"/><path d="M80 132H220M72 148H228M110 118v14M150 118v14M190 118v14M96 132v16M130 132v16M170 132v16M204 132v16M112 148v16M150 148v16M190 148v16" stroke="#6b707b" stroke-width="2"/><rect x="92" y="96" width="116" height="24" fill="#fbf8ee"/><path d="M106 80H194Q206 94 226 94L220 102H80L74 94Q94 94 106 80Z" fill="#4c5568"/><rect x="110" y="62" width="80" height="20" fill="#fbf8ee"/><path d="M122 48H178Q188 60 204 60L199 67H101L96 60Q112 60 122 48Z" fill="#4c5568"/><rect x="126" y="34" width="48" height="16" fill="#fbf8ee"/><path d="M132 14H168Q174 28 192 31L187 37H113L108 31Q126 28 132 14Z" fill="#4c5568"/><path d="M150 72 172 100H128Z" fill="#4c5568"/><path d="M150 80 162 98H138Z" fill="#fbf8ee"/><path d="M130 14l-4-7 7 3zM170 14l4-7-7 3z" fill="#e0ac3f"/><g fill="#2f394e"><rect x="100" y="106" width="12" height="7"/><rect x="188" y="106" width="12" height="7"/><rect x="118" y="70" width="10" height="7"/><rect x="172" y="70" width="10" height="7"/><rect x="144" y="40" width="12" height="7"/></g>']);
+$('era').innerHTML=eras.map(e=>`<article><svg viewBox="0 0 300 190" role="img" aria-label="Drawing: ${e[1]}">${e[5]}</svg><p class="yr">${e[0]}</p><h3>${e[1]}</h3><p style="color:var(--mut)">${e[2]}</p><p>${e[3]}</p></article>`).join('');
+const jr=()=>{const v=$('jr').value/100;$('ten').setAttribute('transform',`translate(0 ${v*120-10})`);$('cov').setAttribute('opacity',1);$('cov').parentNode.querySelector('#peg').setAttribute('opacity',v>.97?1:0);$('tl').textContent=v<.6?'Tenon':'';$('tl2').textContent=v<.6?'the tongue':'';$('js').textContent=v>.97?'Locked. The white peg goes through both timbers.':'The slot goes right through the beam.'};
+$('jr').oninput=jr;jr();
+
+
+/* ===== Practice grid: pieces are {k,x,y,z,r,s,h}; s and h are percents ===== */
+const mk=(k,x=0,y=0,z=0,r=0,s=100,h=s)=>({k,x,y,z,r,s,h});
+const sets={start:()=>[mk('gable',-66,0),mk('tier',4,0),mk('pyr',66,0)],
+ pagoda:()=>{const o=[];let z=0,s=100;for(let i=0;i<5;i++){o.push(mk('tier',0,0,z,0,s));z+=Math.round(19*s/100);s=Math.round(s*.93)}o.push(mk('pyr',0,0,z-1,0,74));return o},
+ castle:()=>[mk('tier',0,0,0,0,150,170),mk('tier',0,0,17,0,142,110),mk('gable',0,-24,27,0,72),mk('gable',0,24,27,0,72),mk('gable',-24,0,27,90,72),mk('gable',24,0,27,90,72),mk('tier',0,0,37,0,102,150),mk('gable',0,0,65,90,86)]};
+let ps=sets.start(),si=1,hist=[],last=null,rep=0,got={},pg=null;
+try{const m=JSON.parse(localStorage.getItem('jhouse-build'));if(m&&Array.isArray(m.ps)&&m.ps.every(p=>HT[p.k])&&m.ps.length<=40){ps=m.ps;si=Math.min(m.si||0,ps.length-1);got=m.got||{}}}catch(e){}
+const snap=()=>{hist.push(JSON.stringify([ps,si]));if(hist.length>60)hist.shift()};
+const F=['x','y','z','r','s','h'],unit={x:'',y:'',z:'',r:'°',s:'%',h:'%'};
+const goals=[['stack','Stack 5 tiers','Each one higher than the last'],['top','Put a pyramid on top','Lift it above everything else'],['turn','Turn a gable','Make its triangle face a different side'],['dup','Duplicate, change it, duplicate again','The second copy repeats your change']];
+let demo=false;const check=()=>{if(rep)got.dup=1;if(demo)return;const t=ps.filter(p=>p.k==='tier');if(t.some(a=>new Set(t.filter(b=>Math.hypot(a.x-b.x,a.y-b.y)<9).map(b=>b.z)).size>4))got.stack=1;
+ if(ps.length>1&&ps.some(p=>p.k==='pyr'&&p.z>8&&ps.every(q=>q===p||q.z<p.z)&&ps.some(q=>q!==p&&Math.hypot(p.x-q.x,p.y-q.y)<12)))got.top=1;if(ps.some(p=>p.k==='gable'&&p.r%180))got.turn=1;if(rep)got.dup=1};
+const sync=(msg,learn=1)=>{const p=ps[si];for(const f of F){$(f).disabled=!p;if(p)$(f).value=p[f];$('o-'+f).textContent=p?p[f]+unit[f]:''}$('dup').disabled=$('del').disabled=!p;$('undo').disabled=!hist.length;if(learn)check();
+ $('goals').innerHTML=goals.map(g=>`<li class="${got[g[0]]?'ok':''}"><b>${got[g[0]]?'Done: ':''}${g[1]}</b>${g[2]}</li>`).join('');
+ $('plan').textContent=msg||(p?`${NM[p.k]} selected. ${ps.length} ${ps.length>1?'pieces':'piece'} on the grid.`:'Tap a piece to pick it, or add one.');
+ try{localStorage.setItem('jhouse-build',JSON.stringify({ps,si,got}))}catch(e){}if(pg)pg.sync()};
+$('f').onsubmit=e=>e.preventDefault();let open=false;
+$('f').oninput=e=>{const f=e.target.id,p=ps[si];if(!p||!F.includes(f))return;if(!open){snap();open=true}const v=+e.target.value;if(f==='s')p.h=Math.max(30,Math.min(180,Math.round(p.h*v/p.s)));p[f]=v;sync()};
+$('f').onchange=()=>open=false;
+$('f').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;if(ps.length>39)return sync('The grid is full. Delete a piece first.');snap();ps.push(mk(b.dataset.a,0,-62));si=ps.length-1;sync(`${NM[b.dataset.a]} added at the front of the grid.`)};
+$('dup').onclick=()=>{const p=ps[si];if(!p)return;if(ps.length>39)return sync('The grid is full. Delete a piece first.');snap();const n={...p};let msg='The copy is in the same spot as the original. Move it, turn it or scale it, then press Duplicate again.';
+ if(last&&last.p===p){const q=last.src,cl=(v,a,b)=>Math.max(a,Math.min(b,Math.round(v)));if(F.some(f=>p[f]!==q[f])){const k=p.s/q.s;n.x=cl(p.x+(p.x-q.x)*k,-90,90);n.y=cl(p.y+(p.y-q.y)*k,-90,90);n.z=cl(p.z+(p.z-q.z)*k,0,160);n.r=(p.r+p.r-q.r+720)%360;n.s=cl(p.s*k,30,180);n.h=cl(p.h*p.h/q.h,30,180);rep=1;msg='It repeated your last change. Keep pressing Duplicate to continue the pattern.'}}
+ ps.push(n);si=ps.length-1;last={src:{...p},p:n};sync(msg)};
+$('del').onclick=()=>{if(!ps[si])return;snap();ps.splice(si,1);si=ps.length-1;sync()};
+$('undo').onclick=()=>{if(!hist.length)return;[ps,si]=JSON.parse(hist.pop());last=null;sync('Undone.')};
+$('pre').onclick=e=>{const b=e.target.closest('button');if(!b)return;snap();const k=b.dataset.l;ps=sets[k]();demo=k!=='start';si=k==='start'?1:-1;last=null;sync(k==='start'?'':'This is an example. Tap a piece to see its numbers, then try making your own.',0)};
+const Grid=cv=>{const T=THREE,R=renderer({canvas:cv});R.setPixelRatio(Math.min(devicePixelRatio||1,2));const S=new T.Scene(),C=new T.PerspectiveCamera(30,1,10,3000);lights(S,150);
+ const pl=new T.Mesh(new T.PlaneGeometry(200,200),new T.MeshStandardMaterial({color:lin('#bfe3f5'),roughness:1}));pl.rotation.x=-Math.PI/2;pl.position.y=-.3;pl.receiveShadow=true;S.add(pl);const gh=new T.GridHelper(200,20,0x3a8fc0,0x86c3e0);gh.position.y=-.1;S.add(gh);
+ const bh=new T.Box3Helper(new T.Box3(),0x0a84d6),ax=new T.Group();[[1,0,0,0xd92b20],[0,0,-1,0x1f9d3a],[0,1,0,0x1d4fd8]].forEach(a=>ax.add(new T.ArrowHelper(new T.Vector3(a[0],a[1],a[2]),new T.Vector3(),26,a[3],8,5)));S.add(bh,ax);
+ let G=[],th=-.5,ph=1.12,z=1,raf=0,dn=null;const rc=new T.Raycaster();
+ const draw=()=>{raf=0;const top=Math.max(40,...ps.map(p=>p.z+HT[p.k]*p.h/100)),cy=Math.min(top*.45,60),r=Math.max(345,top*2.9)*(C.aspect<1.15?1.15/C.aspect:1)*z;C.position.set(r*Math.sin(ph)*Math.sin(th),cy+r*Math.cos(ph),r*Math.sin(ph)*Math.cos(th));C.lookAt(0,cy,0);R.render(S,C)},go=()=>{if(!raf)raf=requestAnimationFrame(draw)};
+ const sy=()=>{while(G.length>ps.length)S.remove(G.pop());ps.forEach((p,i)=>{if(!G[i]||G[i].userData.k!==p.k){if(G[i])S.remove(G[i]);G[i]=piece(p.k);G[i].userData.k=p.k;S.add(G[i])}const g=G[i];g.position.set(p.x,p.z,-p.y);g.rotation.y=p.r*Math.PI/180;g.scale.set(p.s/100,p.h/100,p.s/100);g.updateMatrixWorld(true)});
+  const s=G[si];bh.visible=ax.visible=!!(s&&ps[si]);if(bh.visible){bh.box.setFromObject(s);ax.position.set(ps[si].x,bh.box.max.y+3,-ps[si].y)}go()};
+ const ray=e=>{const b=cv.getBoundingClientRect();rc.setFromCamera({x:(e.clientX-b.left)/b.width*2-1,y:1-(e.clientY-b.top)/b.height*2},C);return rc},hit=e=>{const h=ray(e).intersectObjects(G,true).find(h=>h.object.isMesh);if(!h)return null;let o=h.object;while(o&&!G.includes(o))o=o.parent;return{i:G.indexOf(o),p:h.point}};
+ cv.addEventListener('touchstart',e=>{if(e.touches.length===1&&hit(e.touches[0]))e.preventDefault()},{passive:false});
+ cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);const h=hit(e);dn={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY};if(h){si=h.i;dn.pl=new T.Plane(new T.Vector3(0,1,0),-h.p.y);dn.o={x:ps[si].x-h.p.x,y:ps[si].y+h.p.z};sync()}};
+ cv.onpointermove=e=>{if(!dn)return;if(dn.pl){if(!dn.on){if(Math.hypot(e.clientX-dn.sx,e.clientY-dn.sy)<6)return;dn.on=1;snap()}const v=new T.Vector3();if(ray(e).ray.intersectPlane(dn.pl,v)){const c=q=>Math.max(-90,Math.min(90,Math.round(q)));ps[si].x=c(v.x+dn.o.x);ps[si].y=c(-v.z+dn.o.y);sync()}return}
+  th-=(e.clientX-dn.x)*.009;if(e.pointerType==='mouse')ph=Math.max(.3,Math.min(1.5,ph-(e.clientY-dn.y)*.007));dn.x=e.clientX;dn.y=e.clientY;go()};
+ cv.onpointerup=cv.onpointercancel=()=>dn=null;
+ const rz=new ResizeObserver(()=>{const w=cv.clientWidth,h=cv.clientHeight;if(!w)return;R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix();go()});rz.observe(cv);return{sync:sy}};
+
+let urls=[];try{tiles();urls=shots();view=Stage($('view'),p=>$('tag').textContent=p?`${p.n}${p.x?': '+p.x:''}.`:'Tap any part to see what it is.');pg=Grid($('mine'))}catch(e){console.error(e)}
+$('kit').innerHTML=kit.map((k,i)=>`<article>${urls[i]?`<img src="${urls[i]}" alt="${k[1]}">`:''}<h3>${k[1]}</h3><p style="color:var(--mut)">${k[2]}</p><p>${k[3]}</p></article>`).join('');
+pick('pagoda');sync('',0);if(!view)$('tag').textContent='The 3D view could not start in this browser. The steps and history still work.';
+}</script></body></html>
